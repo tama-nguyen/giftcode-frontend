@@ -172,9 +172,9 @@ export const giftcodeTheme = {
     "--color-data-gray-5": "light-dark(#474747, #474747)",
     "--color-background-surface": "var(--surface)",
     "--color-background-body": "var(--canvas)",
-    "--color-background-card": "light-dark(#ffffff, #1b1b1b)",
+    "--color-background-card": "var(--surface)",
     "--color-background-popover": "light-dark(#ffffff, #1b1b1b)",
-    "--color-background-muted": "light-dark(#f1f1f1, #1b1b1b)",
+    "--color-background-muted": "var(--surface-sunken)",
     "--color-background-inverted": "light-dark(#1b1b1b, #ffffff)",
     "--color-background-error-inverted": "light-dark(#af1320, #be4e49)",
     "--color-accent": "var(--brand)",
@@ -214,7 +214,7 @@ export const giftcodeTheme = {
     "--color-success-muted": "light-dark(#bce0bb, #90ca903D)",
     "--color-error-muted": "light-dark(#ffc4be, #ff98903D)",
     "--color-warning-muted": "light-dark(#fae19e, #e2b6233D)",
-    "--color-border": "light-dark(#00000014, #ffffff1A)",
+    "--color-border": "var(--border)",
     "--color-border-emphasized": "light-dark(#d4d4d4, #525252)",
     "--color-border-control": "light-dark(#d4d4d4, #525252)",
     "--color-skeleton": "light-dark(#d4d4d4, #525252)",
@@ -408,8 +408,8 @@ export const giftcodeTheme = {
     },
     "badge": {
       "variant:neutral": {
-        "backgroundColor": "var(--color-background-gray)",
-        "color": "var(--color-text-gray)"
+        "backgroundColor": "var(--surface-sunken)",
+        "color": "var(--fg-muted)"
       },
       "variant:red": {
         "backgroundColor": "var(--color-background-red)",
@@ -450,6 +450,22 @@ export const giftcodeTheme = {
       "variant:gray": {
         "backgroundColor": "var(--color-background-gray)",
         "color": "var(--color-text-gray)"
+      },
+      "variant:success": {
+        "backgroundColor": "var(--success-subtle)",
+        "color": "var(--success)"
+      },
+      "variant:error": {
+        "backgroundColor": "var(--danger-subtle)",
+        "color": "var(--danger)"
+      },
+      "variant:warning": {
+        "backgroundColor": "var(--warning-subtle)",
+        "color": "var(--warning)"
+      },
+      "variant:info": {
+        "backgroundColor": "var(--info-subtle)",
+        "color": "var(--info)"
       }
     },
     "segmented-control": {

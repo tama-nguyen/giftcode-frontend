@@ -7,11 +7,11 @@
  * #6d28d9 on white is 7.1:1, and #0f0a1f text on the dark-mode #a78bfa is 7.6:1.
  */
 :root {
-  --canvas: #f6f6fb;
+  --canvas: #f6f6f7;
   --surface: #ffffff;
   --surface-raised: #ffffff;
-  --surface-hover: #f1f0f8;
-  --surface-sunken: #ecebf4;
+  --surface-hover: #f1f1f3;
+  --surface-sunken: #eeeef0;
 
   --fg: #14121f;
   --fg-muted: #4b4860;
@@ -48,9 +48,10 @@
   /* Two series on a chart: the brand and a cool contrast. */
   --chart-1: #6d28d9;
   --chart-2: #0e9fb8;
+  --chart-3: #c2410c;
 
-  --border: #e2e0ec;
-  --border-strong: #c3c0d4;
+  --border: #e4e4e8;
+  --border-strong: #c8c8cf;
   --ring: #6d28d9;
   --overlay: rgb(12 10 24 / 0.45);
   --on-overlay: #ffffff;
@@ -102,6 +103,7 @@
 
   --chart-1: #a78bfa;
   --chart-2: #38c6dc;
+  --chart-3: #fb923c;
 
   --border: #2a2739;
   --border-strong: #3d3952;

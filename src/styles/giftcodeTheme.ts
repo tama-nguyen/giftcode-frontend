@@ -19,11 +19,23 @@ export const giftcodeTheme = defineTheme({
     '--color-background-body': 'var(--canvas)',
     '--color-background-surface': 'var(--surface)',
     '--color-text-primary': 'var(--fg)',
+    // one neutral family for every surface: page, sidebar and top bar share the canvas, cards sit on it
+    '--color-background-card': 'var(--surface)',
+    '--color-background-muted': 'var(--surface-sunken)',
+    '--color-border': 'var(--border)',
     '--radius-element': '0.5rem',
     '--radius-container': '0.75rem',
     '--radius-page': '1.25rem',
   },
   components: {
+    // status badges are tinted, not solid: a page full of statuses stays calm and readable
+    badge: {
+      'variant:success': { backgroundColor: 'var(--success-subtle)', color: 'var(--success)' },
+      'variant:error': { backgroundColor: 'var(--danger-subtle)', color: 'var(--danger)' },
+      'variant:warning': { backgroundColor: 'var(--warning-subtle)', color: 'var(--warning)' },
+      'variant:info': { backgroundColor: 'var(--info-subtle)', color: 'var(--info)' },
+      'variant:neutral': { backgroundColor: 'var(--surface-sunken)', color: 'var(--fg-muted)' },
+    },
     toast: {
       base: {
         backgroundColor: 'var(--surface)',

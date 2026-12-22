@@ -68,7 +68,7 @@ export function AdminShell({ siteName, children }: { siteName: string; children:
       <ConfirmProvider>
         <AppShell
           height="fill"
-          variant="wash"
+          variant="surface"
           contentPadding={0}
           sideNav={<AdminSideNav siteName={siteName} isCollapsed={collapsed} onCollapsedChange={onCollapsedChange} />}
           mobileNav={{ hasToggle: false, isOpen: drawer, onOpenChange: setDrawer, breakpoint: 'lg', content: <MobileNav data-testid="admin-drawer" label={m.nav.label} isOpen={drawer} onOpenChange={setDrawer}><AdminSideNav siteName={siteName} isCollapsed={false} drawer /></MobileNav> }}
