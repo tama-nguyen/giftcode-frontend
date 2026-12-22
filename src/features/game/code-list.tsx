@@ -1,44 +1,54 @@
 import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Section } from '@astryxdesign/core/Section';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
+import { CodeRows, rowLabels } from '@/features/site/code-row';
 import type { Locale, Messages } from '@/lib/i18n';
-import { CalendarDays, Plus, SearchX, TicketX } from '@/ui/icons/lucide';
-import type { CodeGroup } from './model/code-view';
-import { GameCodeCard } from './game-code-card';
+import { Plus, SearchX, TicketX } from '@/ui/icons/lucide';
+import { FeedbackIcons } from './feedback-icons';
+import type { CodeRowGroup } from './model/code-view';
 
-/** The list under the toolbar: one heading per Vietnam calendar day, cards in a one- or two-column grid. */
-export function CodeGroups({ groups, gameSlug, locale, m, redeemUrl }: { groups: CodeGroup[]; gameSlug: string; locale: Locale; m: Messages; redeemUrl: string | null }) {
-  let n = 0;
+/**
+ * The game's codes in one section: a quiet label per Vietnam calendar day, then that day's rows.
+ * Rows are the shared code rows, plus the vote buttons that only make sense on the game page.
+ */
+export function CodeGroups({ groups, gameSlug, locale, m, redeemUrl }: { groups: CodeRowGroup[]; gameSlug: string; locale: Locale; m: Messages; redeemUrl: string | null }) {
+  const labels = rowLabels(m);
+  const votes = { group: m.feedbackLabel, worked: m.worked, failed: m.didntWork, thanks: m.thanks };
   return (
-    <div className="space-y-6">
-      {groups.map((g) => (
-        <section key={g.key} aria-labelledby={`day-${g.key}`}>
-          <h3 id={`day-${g.key}`} data-day-group className="mb-3 flex items-center gap-2 text-small font-semibold uppercase tracking-wide text-fg-muted">
-            <CalendarDays className="size-4" aria-hidden />{g.label}
-            <span className="font-mono font-medium normal-case tabular-nums text-fg-subtle">· {g.items.length}</span>
-          </h3>
-          <ul className="grid gap-4 2xl:grid-cols-2">
-            {g.items.map((c) => <GameCodeCard key={c.id} c={c} gameSlug={gameSlug} locale={locale} m={m} redeemUrl={redeemUrl} index={n++} />)}
-          </ul>
-        </section>
-      ))}
-    </div>
+    <VStack gap={8}>
+        {groups.map((g) => (
+          <VStack key={g.key} gap={3} as="section" aria-labelledby={`day-${g.key}`}>
+            <span data-day-group id={`day-${g.key}`}>
+              <HStack gap={1.5} align="center">
+                <Text weight="semibold" color="secondary">{g.label}</Text>
+                <Text type="supporting" hasTabularNumbers>{`· ${g.rows.length}`}</Text>
+              </HStack>
+            </span>
+            <CodeRows rows={g.rows} labels={labels} locale={locale} redeemUrl={redeemUrl}
+              actions={(r) => (r.id ? <FeedbackIcons giftcodeId={r.id} gameSlug={gameSlug} locale={locale} labels={votes} /> : null)} />
+          </VStack>
+        ))}
+    </VStack>
   );
 }
 
 /** No live code: say so and point at the expired tab and the submit form instead of a blank space. */
 export function NoLiveCodes({ expiredHref, submitHref, m }: { expiredHref: string; submitHref: string; m: Messages }) {
   return (
-    <div className="rounded-card border border-dashed border-border-strong bg-surface py-6">
+    <Section padding={6}>
       <EmptyState icon={<TicketX className="size-8" aria-hidden />} title={m.noLiveTitle} description={m.noLiveBody} headingLevel={3}
-        actions={<div className="flex flex-wrap justify-center gap-2"><Button label={m.seeExpired} href={expiredHref} variant="primary" /><Button label={m.submit} href={submitHref} variant="secondary" icon={<Plus className="size-4" aria-hidden />} /></div>} />
-    </div>
+        actions={<HStack gap={2} wrap="wrap" justify="center"><Button label={m.seeExpired} href={expiredHref} variant="primary" /><Button label={m.submit} href={submitHref} variant="secondary" icon={<Plus className="size-4" aria-hidden />} /></HStack>} />
+    </Section>
   );
 }
 
 export function NoMatch({ resetHref, m }: { resetHref: string; m: Messages }) {
   return (
-    <div className="rounded-card border border-dashed border-border-strong bg-surface py-6">
+    <Section padding={6}>
       <EmptyState icon={<SearchX className="size-8" aria-hidden />} title={m.noMatch} description={m.noMatchBody} headingLevel={3} actions={<Button label={m.resetFilters} href={resetHref} variant="secondary" />} />
-    </div>
+    </Section>
   );
 }

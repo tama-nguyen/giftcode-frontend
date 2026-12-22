@@ -1,17 +1,18 @@
 'use client';
 
 import { Button } from '@astryxdesign/core/Button';
+import { useToast } from '@astryxdesign/core/Toast';
 import { useEffect, useRef, useState } from 'react';
 import { track } from '@/lib/client';
-import { Check, Copy } from '@/ui/icons/lucide';
-import { cn } from '@/ui/lib/cn';
+import { Check, Copy, ExternalLink } from '@/ui/icons/lucide';
 
 async function copyText(text: string): Promise<boolean> {
   try { await navigator.clipboard.writeText(text); return true; } catch { /* no permission or an old in-app browser: try the older way */ }
   const area = document.createElement('textarea');
   area.value = text;
   area.setAttribute('readonly', '');
-  area.className = 'fixed left-0 top-0 opacity-0';
+  area.style.position = 'fixed';
+  area.style.opacity = '0';
   document.body.appendChild(area);
   area.select();
   let ok = false;
@@ -20,43 +21,46 @@ async function copyText(text: string): Promise<boolean> {
   return ok;
 }
 
-export type CopyLabels = { copy: string; copied: string; failed: string };
+export type CopyLabels = { copy: string; copied: string; failed: string; copiedToast?: string; openRedeem?: string };
 
 /**
- * Astryx Button that copies a code. On success the label turns to "copied", the icon swaps with a
- * turn, a ring bursts from the button (globals.css .copy-burst) and `onCopied` runs (toast, mark).
+ * Copies a code. The label turns to "copied" for two seconds and an Astryx toast confirms it, with
+ * a link to the official redeem page when the game has one. A failed copy says how to copy by hand.
  */
-export function CopyButton({ text, labels, giftcodeId, gameSlug, locale, all = false, size = 'md', onCopied, className }: {
-  text: string; labels: CopyLabels; giftcodeId?: string; gameSlug?: string; locale?: string; all?: boolean; size?: 'sm' | 'md' | 'lg'; onCopied?: () => void; className?: string;
+export function CopyButton({ text, labels, giftcodeId, gameSlug, locale, all = false, size = 'md', redeemUrl, onCopied }: {
+  text: string; labels: CopyLabels; giftcodeId?: string; gameSlug?: string; locale?: string; all?: boolean; size?: 'sm' | 'md' | 'lg'; redeemUrl?: string | null; onCopied?: () => void; className?: string;
 }) {
-  const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
+  const showToast = useToast();
+  const [done, setDone] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   async function onClick() {
     const ok = await copyText(text);
-    setState(ok ? 'done' : 'failed');
+    if (!ok) {
+      showToast({ body: labels.failed, type: 'error', uniqueID: 'code-copy' });
+      return;
+    }
+    setDone(true);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setState('idle'), ok ? 2000 : 6000);
-    if (ok) { track({ type: all ? 'code_copy_all' : 'code_copy', giftcodeId, gameSlug, locale }); onCopied?.(); }
+    timer.current = setTimeout(() => setDone(false), 2000);
+    track({ type: all ? 'code_copy_all' : 'code_copy', giftcodeId, gameSlug, locale });
+    showToast({
+      body: labels.copiedToast ? labels.copiedToast.replace('{code}', text) : `${labels.copied} ${text}`,
+      uniqueID: 'code-copy',
+      autoHideDuration: 6000,
+      endContent: redeemUrl && labels.openRedeem
+        ? <Button label={labels.openRedeem} href={redeemUrl} target="_blank" rel="noopener nofollow" size="sm" variant="secondary" endContent={<ExternalLink className="size-3.5" aria-hidden />} />
+        : undefined,
+    });
+    onCopied?.();
   }
-  const done = state === 'done';
   return (
-    <>
-      <span data-copied={done} className={cn('copy-burst inline-flex shrink-0 rounded-control', className)}>
-        <Button
-          label={done ? labels.copied : labels.copy}
-          variant={all ? 'secondary' : 'primary'}
-          size={size}
-          onClick={onClick}
-          icon={(
-            <span className="relative grid size-4 place-items-center" aria-hidden>
-              <Copy className={cn('absolute size-4 transition-[rotate,scale,opacity] duration-normal', done ? 'rotate-90 scale-50 opacity-0' : 'opacity-100')} />
-              <Check className={cn('absolute size-4 transition-[rotate,scale,opacity] duration-normal', done ? 'opacity-100' : '-rotate-90 scale-50 opacity-0')} />
-            </span>
-          )}
-        />
-      </span>
-      <span aria-live="polite" className={state === 'failed' ? 'basis-full pb-1 text-meta font-medium text-danger' : 'sr-only'}>{state === 'failed' ? labels.failed : done && !onCopied ? `${labels.copied}${all ? '' : ` ${text}`}` : ''}</span>
-    </>
+    <Button
+      label={done ? labels.copied : labels.copy}
+      variant={all ? 'secondary' : 'primary'}
+      size={size}
+      onClick={onClick}
+      icon={done ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+    />
   );
 }

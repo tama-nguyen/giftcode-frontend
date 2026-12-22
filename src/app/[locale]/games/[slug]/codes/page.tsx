@@ -1,15 +1,23 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { Collapsible, CollapsibleGroup } from '@astryxdesign/core/Collapsible';
+import { Card } from '@astryxdesign/core/Card';
+import { Heading } from '@astryxdesign/core/Heading';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Section } from '@astryxdesign/core/Section';
+import { Text } from '@astryxdesign/core/Text';
+import { Token } from '@astryxdesign/core/Token';
+import { VStack } from '@astryxdesign/core/VStack';
 import { AdSlot } from '@/features/site/ad-slot';
 import { toGameCardView } from '@/entities/game/model/game-card';
-import { GameGrid } from '@/features/site/game-card';
 import { GameInfo } from '@/features/site/game-info';
 import { Guide, Steps } from '@/features/site/guide';
 import { CodeGroups, NoLiveCodes, NoMatch } from '@/features/game/code-list';
 import { CodeToolbar } from '@/features/game/code-toolbar';
-import { categoriesIn, filterLive, groupByDay } from '@/features/game/model/code-view';
+import { categoriesIn, filterLive, groupRowsByDay } from '@/features/game/model/code-view';
 import { GameHero } from '@/features/game/game-hero';
+import { RelatedGames } from '@/features/game/related-games';
 import { ListPager } from '@/features/game/list-pager';
 import { ARCHIVE_PAGE, codeQueryString, isVariant, LIVE_PAGE, parseCodeQuery, type CodeQuery } from '@/features/game/model/query';
 import { getAds, getGame, listCodes, NO_ADS, resolveSlug, type SearchCode } from '@/shared/api/public/catalog';
@@ -18,7 +26,6 @@ import { formatDate, monthYear } from '@/lib/format';
 import { fill, isLocale, t, type Locale } from '@/lib/i18n';
 import { alternates, gameLd, gameModified, jsonLd, url } from '@/lib/seo';
 import type { PublicCode, PublicGameDetail } from '@/shared/api/contracts/public';
-import { ChevronDown } from '@/ui/icons/lucide';
 
 // the view depends on ?status/q/sort/page, so it renders per request; the API reads under it stay cached by tag
 export const dynamic = 'force-dynamic';
@@ -51,8 +58,12 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   };
 }
 
+/** A titled block of the main column: an Astryx Section with a level-2 heading, linkable by anchor. */
 const Block = ({ id, title, anchor, children }: { id: string; title: string; anchor?: string; children: ReactNode }) => (
-  <section aria-labelledby={id} id={anchor} className="mt-10 scroll-mt-20 sm:mt-12"><h2 id={id} className="mb-4 text-section font-bold tracking-tight sm:text-title">{title}</h2>{children}</section>
+  <VStack as="section" aria-labelledby={id} id={anchor} gap={3} className="scroll-mt-20">
+    <Heading level={2} id={id}>{title}</Heading>
+    <Section padding={4}>{children}</Section>
+  </VStack>
 );
 
 type Listed = PublicCode | (SearchCode & Partial<Pick<PublicCode, 'sources' | 'feedback'>>);
@@ -99,42 +110,74 @@ export default async function GameCodes({ params, searchParams }: Props) {
   ]);
   // eslint-disable-next-line react-hooks/purity -- a server component renders once per request; this time is part of that response
   const now = Date.now();
-  const groups = groupByDay(view.items, locale, m, now);
+  const groups = groupRowsByDay(view.items, slug, locale, m, now);
   const base = `/${locale}/games/${slug}/codes`;
   const filtered = !!query.q || !!query.cat;
   const statusOnly = codeQueryString({ ...query, q: '', cat: null, sort: 'newest', page: 1 });
 
   return (
     <>
-      <GameHero g={g} locale={locale} m={m} now={now} />
-      <div className="shell grid items-start gap-x-8 pb-16 pt-4 sm:pt-6 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="min-w-0">
-          <section id="codes" aria-labelledby="codes-title" className="scroll-mt-28">
+      {/* one column on a phone: codes, then how to redeem and the facts, then the rest.
+          From lg the rail sits beside both main blocks and stays in view. */}
+      <div className="shell grid items-start gap-x-8 gap-y-8 pb-12 pt-4 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <VStack gap={8} className="min-w-0 lg:col-start-1">
+          <GameHero g={g} locale={locale} m={m} now={now} />
+          <VStack as="section" id="codes" aria-labelledby="codes-title" gap={5} className="scroll-mt-20">
             <h2 id="codes-title" className="sr-only">{m.listHeading}</h2>
             <CodeToolbar query={query} counts={{ live, expired: expiredCount, all: allCount }} categories={categoriesIn([...g.codes.live, ...view.items])} m={m} />
-            <div className="mt-4">
-              {view.items.length > 0
-                ? <CodeGroups groups={groups} gameSlug={slug} locale={locale} m={m} redeemUrl={g.officialRedeemUrl} />
-                : query.status === 'live' && !filtered
-                  ? <NoLiveCodes expiredHref={`${base}?status=expired`} submitHref={`/${locale}/submit?game=${slug}`} m={m} />
-                  : <NoMatch resetHref={`${base}${statusOnly}`} m={m} />}
-            </div>
+            {view.items.length > 0
+              ? <CodeGroups groups={groups} gameSlug={slug} locale={locale} m={m} redeemUrl={g.officialRedeemUrl} />
+              : query.status === 'live' && !filtered
+                ? <NoLiveCodes expiredHref={`${base}?status=expired`} submitHref={`/${locale}/submit?game=${slug}`} m={m} />
+                : <NoMatch resetHref={`${base}${statusOnly}`} m={m} />}
             <ListPager page={query.page} total={view.total} pageSize={view.pageSize} query={codeQueryString(query).slice(1)} anchor="codes" m={m} />
-          </section>
+          </VStack>
 
           {query.status === 'live' && view.items.length > 0 && <AdSlot ads={ads} slotKey="game-mid" m={m} />}
 
-          {g.redeemInstructions && <Block id="redeem-title" anchor="redeem" title={m.howToRedeem}><Steps text={g.redeemInstructions} /></Block>}
+        </VStack>
 
+        {/* TapTap's right column: grey rounded panels, title inside */}
+        <VStack as="aside" gap={4} className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          {g.redeemInstructions && (
+            <Card variant="muted" padding={4}>
+              <VStack as="section" id="redeem" aria-labelledby="redeem-title" gap={3} className="scroll-mt-20">
+                <Text as="h2" id="redeem-title" size="lg" weight="bold">{m.howToRedeem}</Text>
+                <Steps text={g.redeemInstructions} />
+              </VStack>
+            </Card>
+          )}
+          {g.related.length > 0 && (
+            <Card variant="muted" padding={2}>
+              <VStack as="section" aria-labelledby="related" gap={1}>
+                <span className="block px-2 pt-2"><Text as="h2" id="related" size="lg" weight="bold">{m.related}</Text></span>
+                <RelatedGames games={g.related.slice(0, 8).map(toGameCardView)} locale={locale} m={m} />
+              </VStack>
+            </Card>
+          )}
+          <AdSlot ads={ads} slotKey="game-sidebar" m={m} variant="desktop" />
+        </VStack>
+
+        <VStack gap={8} className="min-w-0 lg:col-start-1">
+          <Card padding={4}>
+            <VStack as="section" aria-labelledby="info" gap={3}>
+              <Text as="h2" id="info" size="lg" weight="bold">{m.gameInfo}</Text>
+              <GameInfo g={g} locale={locale} m={m} />
+            </VStack>
+          </Card>
           {(g.description || g.stats.topRewards.length > 0) && (
             <Block id="about" title={`${m.aboutGame} ${g.name}`}>
-              {g.description && <p className="max-w-prose whitespace-pre-line text-base leading-relaxed text-fg-muted">{g.description}</p>}
-              {g.stats.topRewards.length > 0 && (
-                <div className="mt-5">
-                  <h3 className="text-body font-semibold">{m.topRewards}</h3>
-                  <ul className="mt-2 flex flex-wrap gap-2">{g.stats.topRewards.map((r) => <li key={r.itemName} className="rounded-full bg-tint-amber px-3 py-1 text-small font-semibold">{r.itemName}{r.total ? <span className="font-mono tabular-nums"> ×{r.total.toLocaleString(locale)}</span> : ''}</li>)}</ul>
-                </div>
-              )}
+              <VStack gap={4}>
+                {g.description && <Text as="p" display="block" color="secondary" className="max-w-prose whitespace-pre-line">{g.description}</Text>}
+                {g.stats.topRewards.length > 0 && (
+                  <VStack gap={2}>
+                    <Text weight="semibold">{m.topRewards}</Text>
+                    <HStack gap={2} wrap="wrap">
+                      {g.stats.topRewards.map((r) => <Token key={r.itemName} label={r.total ? `${r.itemName} ×${r.total.toLocaleString(locale)}` : r.itemName} />)}
+                    </HStack>
+                  </VStack>
+                )}
+              </VStack>
             </Block>
           )}
           {g.description && <AdSlot ads={ads} slotKey="game-top" m={m} />}
@@ -143,29 +186,18 @@ export default async function GameCodes({ params, searchParams }: Props) {
 
           {g.faq.length > 0 && (
             <Block id="faq" title={m.faq}>
-              <div className="divide-y divide-border rounded-card border border-border bg-surface">
+              <CollapsibleGroup type="multiple" hasDividers>
                 {g.faq.map((f) => (
-                  <details key={f.q} className="group px-4 sm:px-6">
-                    <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-base font-semibold">{f.q}<ChevronDown className="size-5 shrink-0 text-fg-subtle transition-transform duration-normal group-open:rotate-180" aria-hidden /></summary>
-                    <p className="whitespace-pre-line pb-5 text-base leading-relaxed text-fg-muted">{f.a}</p>
-                  </details>
+                  <Collapsible key={f.q} value={f.q} defaultIsOpen={false} trigger={<Text weight="semibold">{f.q}</Text>}>
+                    <Text as="p" display="block" color="secondary" className="whitespace-pre-line">{f.a}</Text>
+                  </Collapsible>
                 ))}
-              </div>
+              </CollapsibleGroup>
             </Block>
           )}
-        </div>
-
-        <aside className="mt-10 min-w-0 space-y-8 xl:sticky xl:top-20 xl:mt-0">
-          <GameInfo g={g} locale={locale} m={m} />
-          <AdSlot ads={ads} slotKey="game-sidebar" m={m} variant="desktop" />
-        </aside>
+        </VStack>
       </div>
 
-      {g.related.length > 0 && (
-        <section aria-labelledby="related" className="border-t border-border bg-surface py-10 sm:py-14">
-          <div className="shell"><h2 id="related" className="mb-5 text-section font-bold tracking-tight sm:text-title">{m.related}</h2><GameGrid games={(g.related).map(toGameCardView)} locale={locale} m={m} /></div>
-        </section>
-      )}
       {gameLd(g, locale, m).map((d, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(d) }} />)}
     </>
   );
