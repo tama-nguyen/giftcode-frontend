@@ -1,6 +1,9 @@
 'use client';
 
+import { Heading } from '@astryxdesign/core/Heading';
+import { List, ListItem } from '@astryxdesign/core/List';
 import { Skeleton } from '@astryxdesign/core/Skeleton';
+import { VStack } from '@astryxdesign/core/Stack';
 import { useState } from 'react';
 import type { CodeDetail, CodeItem } from '@/shared/api/contracts/admin';
 import { admin } from '@/shared/api/admin/client';
@@ -31,16 +34,15 @@ export function EditCodeDialog({ code, onClose, onDone }: { code: CodeItem; onCl
   }
   return (
     <FormDialog title={`Sửa ${code.code_raw}`} subtitle={code.game_slug} onClose={onClose} onSubmit={submit} submitLabel="Lưu" busy={busy} canSubmit={!!data}>
-      {error ? <Wide><LoadError text={error} onRetry={reload} /></Wide> : !data ? <Wide><div className="flex flex-col gap-3" aria-busy="true"><Skeleton height={40} /><Skeleton height={40} index={1} /><Skeleton height={72} index={2} /></div></Wide> : (
+      {error ? <Wide><LoadError text={error} onRetry={reload} /></Wide> : !data ? <Wide><VStack gap={3} aria-busy="true"><Skeleton height={40} /><Skeleton height={40} index={1} /><Skeleton height={72} index={2} /></VStack></Wide> : (
         <>
           <CodeFormFields v={v} set={(p) => setV((x) => ({ ...x, ...p }))} />
           <Wide>
-            <section aria-labelledby="history">
-              <h3 id="history" className="text-body font-semibold">Lịch sử trạng thái</h3>
-              <ol className="mt-2 flex flex-col gap-1.5 border-l border-border pl-4 text-small">
-                {data.history.slice(-6).reverse().map((h) => <li key={h.id}><span className="font-medium">{CODE_STATUS[h.to_status]?.text ?? h.to_status}</span> <span className="text-fg-muted">{dateTime(h.created_at)}{h.reason ? `. ${h.reason}` : ''}</span></li>)}
-              </ol>
-            </section>
+            <List header={<Heading level={3}>Lịch sử trạng thái</Heading>} density="compact" edge="flush" hasDividers>
+              {data.history.slice(-6).reverse().map((h) => (
+                <ListItem key={h.id} label={CODE_STATUS[h.to_status]?.text ?? h.to_status} description={`${dateTime(h.created_at)}${h.reason ? `. ${h.reason}` : ''}`} />
+              ))}
+            </List>
           </Wide>
         </>
       )}

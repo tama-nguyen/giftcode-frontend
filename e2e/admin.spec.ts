@@ -112,8 +112,8 @@ test('admin: code CRUD, bulk change, quick import, code links', async ({ page })
   await dialog.getByRole('button', { name: 'Thêm code' }).click();
   await toast(page, 'Đã thêm code.');
 
+  // the codes search applies as you type
   await page.getByRole('searchbox', { name: 'Tìm kiếm' }).fill(CODE);
-  await page.getByRole('button', { name: 'Tìm', exact: true }).click();
   const line = row(page, CODE);
   await expect(line).toContainText('Gems x77');
 
@@ -124,7 +124,8 @@ test('admin: code CRUD, bulk change, quick import, code links', async ({ page })
   await expect(line).toContainText('Gems x99');
 
   await line.getByRole('checkbox').check();
-  await page.getByRole('region', { name: 'Thao tác hàng loạt' }).getByRole('button', { name: 'Hết hạn', exact: true }).click();
+  await page.getByLabel('Thao tác hàng loạt').getByRole('button', { name: 'Đổi trạng thái' }).click();
+  await page.getByRole('menuitem', { name: 'Hết hạn', exact: true }).click();
   await confirmBox(page).getByLabel('Lý do').fill('e2e expire');
   await confirmWith(page, 'Chuyển trạng thái');
   await expect(line).toContainText('Hết hạn');
@@ -161,7 +162,9 @@ test('admin: review queue shows pending codes and approves one', async ({ page }
   const pending = page.getByRole('tabpanel').getByRole('row').filter({ has: page.getByRole('button', { name: 'Đăng', exact: true }) });
   await expect(pending.first().or(page.getByText('Đã duyệt hết'))).toBeVisible();
   if (!(await pending.count())) return;
-  const code = (await pending.first().locator('code, [data-code-text]').first().textContent())?.trim() ?? '';
+  // the row checkbox is named "Chọn <code>"
+  const code = /"Chọn (.+)"/.exec(await pending.first().getByRole('checkbox').ariaSnapshot())?.[1] ?? '';
+  expect(code).not.toBe('');
   await pending.first().getByRole('button', { name: 'Đăng', exact: true }).click();
   await confirmWith(page, 'Chuyển trạng thái');
   await toast(page, 'Đã chuyển sang');
