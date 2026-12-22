@@ -1,7 +1,10 @@
 'use client';
 
 import { Badge, type BadgeVariant } from '@astryxdesign/core/Badge';
+import { Divider } from '@astryxdesign/core/Divider';
+import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { pixel, proportional, Table } from '@astryxdesign/core/Table';
+import { Text } from '@astryxdesign/core/Text';
 import type { ImportResult } from '@/shared/api/contracts/admin';
 import { num } from '../labels';
 
@@ -26,8 +29,9 @@ export function ImportResults({ results, committed }: { results: ImportResult[];
     : `${num(count('new'))} code mới sẽ được thêm. ${num(count('duplicate'))} đã có, ${num(count('invalid'))} dòng lỗi.`;
   return (
     <>
-      <p role="status" className="border-b border-border px-5 py-3 text-body font-semibold">{summary}</p>
-      <div className="sticky-table">
+      <VStack paddingInline={5} paddingBlock={3}><Text weight="semibold" role="status">{summary}</Text></VStack>
+      <Divider />
+      <VStack className="sticky-table">
         <Table
           data={results as Row[]}
           idKey={(r) => String(r.line)}
@@ -35,12 +39,12 @@ export function ImportResults({ results, committed }: { results: ImportResult[];
           dividers="rows"
           hasHover
           columns={[
-            { key: 'line', header: 'Dòng', width: pixel(72), align: 'end', renderCell: (r) => <span className="tabular-nums text-fg-muted">{r.line}</span> },
-            { key: 'code', header: 'Code', width: proportional(1, { minWidth: 160 }), renderCell: (r) => r.code ? <span className="font-mono font-bold">{r.code}</span> : <span className="text-fg-subtle">(trống)</span> },
-            { key: 'state', header: 'Kết quả', width: proportional(2, { minWidth: 220 }), renderCell: (r) => <div className="flex flex-wrap items-center gap-2" data-line={r.line}><Badge variant={STATE[r.state].tone} label={STATE[r.state].text} />{r.error && <span className="text-small text-danger">{lineError(r.error)}</span>}</div> },
+            { key: 'line', header: 'Dòng', width: pixel(72), align: 'end', renderCell: (r) => <Text color="secondary" hasTabularNumbers>{r.line}</Text> },
+            { key: 'code', header: 'Code', width: proportional(1, { minWidth: 160 }), renderCell: (r) => r.code ? <Text type="code" weight="semibold">{r.code}</Text> : <Text color="secondary">(trống)</Text> },
+            { key: 'state', header: 'Kết quả', width: proportional(2, { minWidth: 220 }), renderCell: (r) => <HStack gap={2} vAlign="center" wrap="wrap" data-line={r.line}><Badge variant={STATE[r.state].tone} label={STATE[r.state].text} />{r.error && <Text type="supporting">{lineError(r.error)}</Text>}</HStack> },
           ]}
         />
-      </div>
+      </VStack>
     </>
   );
 }
