@@ -40,6 +40,20 @@ Bản dựng đầu dùng component Astryx nhưng tự vẽ phần còn lại b�
    - lint chặn các class ở mục 2 và mục 4 trong `features/` và `app/`;
    - so ảnh chụp với Trellis (http://localhost:3210/vi, chỉ xem, không khởi động lại hay dừng server) và với bản render của template Astryx.
 
+### 2b.1 Trang công khai theo mẫu TapTap (chủ dự án chốt 2026-12-22)
+
+Bản phẳng hoàn toàn bị chê "nhạt". Bản thêm chip màu, đếm ngược, aurora và thẻ nghiêng 3D bị chê "rối, chả có gì đặc sắc". Chủ dự án chọn lấy TapTap (taptap.io) làm mẫu, còn dòng code thì theo Prydwen. Nguyên tắc: **cái đặc sắc là ảnh thật của game, giao diện quanh nó phải gọn**.
+
+1. **Khung trang:** như TapTap. Desktop có thanh điều hướng dọc bên trái (`SideNav` của Astryx: trang chủ, game và các thể loại, code mới, đang hot, tìm, gửi code, ngôn ngữ, giao diện; chữ nhỏ ở đáy). Header có logo, ô tìm kiếm rộng ở giữa và một nút chính. Điện thoại giữ menu ở header và footer.
+2. **Mặc định tối:** trang công khai mở ở chế độ tối (`publicBootScript`); người đọc chọn sáng thì giữ lựa chọn đó. Admin vẫn theo hệ điều hành.
+3. **Hai lớp nền:** khung ngoài và mục bên trong luôn khác nền. Hoặc khung ngoài trong suốt trên nền trang và mỗi mục là `Card` nổi lên, hoặc khung ngoài là `Card variant="muted"` và mục bên trong là `Card` thường. Các mục cách nhau bằng khoảng trống, không dùng đường kẻ để chia một mảng nền liền.
+4. **Thẻ game:** ảnh bìa 16:9 bo góc, bên dưới là tên đậm cỡ lớn với thể loại và nhà phát triển, bên phải là số code còn hạn cỡ lớn màu thương hiệu (chỗ TapTap đặt điểm số). Lưới tối đa 3 cột. Game chưa có ảnh bìa thì hiện icon lớn trên `Card` có `variant` màu, chọn theo slug.
+5. **Trang chủ:** mở thẳng vào khối "Đang hot" (h1 chỉ cho trình đọc màn hình). Ảnh lớn có tên và số code đè trên lớp tối (`media-scrim` cùng `MediaTheme mode="dark"`), bên cạnh là panel xám liệt kê 5 game. Rê chuột vào mục nào thì ảnh lớn đổi theo; tự chuyển sau 6 giây, dừng khi rê chuột hoặc khi người dùng giảm chuyển động.
+6. **Trang game:** ảnh bìa (ẩn trên điện thoại để code đầu tiên hiện ở 375×667), icon 80px, tên, nhà phát hành và một nút chính, rồi đến code. Ô "Thông tin game" dạng lưới 3 cột (nhãn trên, giá trị dưới) như "Game Details" của TapTap, đặt sau code. Cột phải là các panel xám bo góc: cách nhập code, game liên quan.
+7. **Dòng code (Prydwen):** mỗi code là một thẻ. Mã code đậm với nút Sao chép bên phải, bên dưới là giờ đăng và hạn dùng, rồi phần thưởng (chữ thường kèm icon vật phẩm, không tô màu), cuối là trạng thái (`StatusDot`, hoặc `Badge variant="warning"` đếm ngược khi còn dưới 24 giờ) và nút vote.
+8. Các cấm của mục 2b vẫn giữ, trừ một lớp tối `media-scrim` dưới chữ đè lên ảnh (lớp này để đủ tương phản, không để trang trí): không bóng, không ruy-băng, không chuyển động trang trí, chữ chỉ qua `Text`/`Heading`, một màu thương hiệu.
+9. **Chưa có:** API chưa có ảnh chụp màn hình hay video của game, nên trang game chưa có dải ảnh nhỏ như TapTap.
+
 ## 3. Admin
 
 - **Khung:** AppShell + SideNav của Astryx.

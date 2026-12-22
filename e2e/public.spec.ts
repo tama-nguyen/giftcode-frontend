@@ -43,10 +43,13 @@ test('root redirects by Accept-Language', async ({ browser }) => {
 test('search by game and reward, expired filter, sort (vi)', async ({ page }) => {
   await choose(page, 'denied');
   await page.goto('/vi/search');
-  const form = page.getByRole('main').getByRole('search');
-  await form.getByLabel('Tìm code').fill('genshin');
-  await pick(page, form, 'Sắp xếp', 'Sắp hết hạn');
+  // one field on the page; the header hides its own here
+  const form = page.getByRole('main').getByRole('search').first();
+  await form.getByRole('searchbox', { name: 'Tìm code' }).fill('genshin');
   await form.getByRole('button', { name: 'Tìm' }).click();
+  await expect(page).toHaveURL(/q=genshin/);
+  // status and order sit over the results, as on the latest page
+  await pick(page, page.getByRole('search', { name: 'Lọc theo game' }), 'Sắp xếp', 'Sắp hết hạn');
   await expect(page).toHaveURL(/sort=expiring/);
   await expect(page.getByText('Genshin Impact').first()).toBeVisible();
   await page.goto('/en/search?q=primogems');
@@ -63,13 +66,13 @@ test('game page: first code visible without scrolling, copy, feedback', async ({
   const copy = page.getByRole('button', { name: 'Sao chép', exact: true }).first();
   const box = await copy.boundingBox();
   expect(box && box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height);
-  const code = await page.locator('li[data-code]').first().getAttribute('data-code');
+  const code = await page.locator('[data-code]').first().getAttribute('data-code');
   await copy.click();
   await expect(page.getByRole('button', { name: 'Đã chép' }).first()).toBeVisible();
   // a toast confirms the copy, and the card remembers it on this device
   await expect(page.getByRole('region', { name: 'Thông báo' }).getByText(`Đã chép ${code}`)).toBeVisible();
   await page.reload();
-  await expect(page.locator(`li[data-code="${code}"]`).getByText('Đã copy')).toBeVisible();
+  await expect(page.locator(`[data-code="${code}"]`).getByText('Đã copy')).toBeVisible();
   await page.getByRole('button', { name: 'Dùng được' }).first().click();
   await expect(page.getByText('Cảm ơn')).toBeVisible();
 });
@@ -77,7 +80,7 @@ test('game page: first code visible without scrolling, copy, feedback', async ({
 test('submit a code', async ({ page }) => {
   await choose(page, 'denied');
   await page.goto('/vi/submit');
-  await page.getByRole('textbox', { name: /^Code/ }).fill(`SUB${Date.now().toString().slice(-8)}`);
+  await page.getByRole('textbox', { name: /^Code/ }).fill(`E2ESUB${Date.now().toString().slice(-8)}`);
   await page.getByRole('button', { name: 'Gửi', exact: true }).click();
   await expect(page.getByText('Đã nhận')).toBeVisible();
 });
@@ -156,7 +159,7 @@ async function ensureExpiredCodes(request: APIRequestContext, slug: string, want
   const run = Date.now().toString().slice(-6);
   const ids: string[] = [];
   for (let i = have.total; i < want; i++) {
-    const r = await request.post('/admin-api/giftcodes', { headers, data: { gameId, code: `OLD${run}${String(i).padStart(2, '0')}`, status: 'ACTIVE', rewards: [{ itemName: 'Primogems', quantity: 10 + i }] } });
+    const r = await request.post('/admin-api/giftcodes', { headers, data: { gameId, code: `E2EOLD${run}${String(i).padStart(2, '0')}`, status: 'ACTIVE', rewards: [{ itemName: 'Primogems', quantity: 10 + i }] } });
     expect(r.ok(), await r.text()).toBe(true);
     ids.push(((await r.json()) as { id: string }).id);
   }
@@ -182,7 +185,7 @@ test('game page: status tab, sort and search live in the URL and Back undoes the
   await expect(page.getByRole('heading', { name: 'Không có code nào khớp bộ lọc' })).toBeVisible();
   await page.getByRole('link', { name: 'Bỏ bộ lọc' }).click();
   await expect(page).toHaveURL(/\/codes$/);
-  await expect(page.locator('li[data-code]').first()).toBeVisible();
+  await expect(page.locator('[data-code]').first()).toBeVisible();
   // a filtered view is never indexed, and points its canonical at the plain page
   await page.goto('/vi/games/genshin-impact/codes?q=gem');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
@@ -207,14 +210,14 @@ test('game page: the expired tab pages by 20', async ({ page, request }) => {
     await page.goto('/vi/games/genshin-impact/codes?status=expired');
     await expect(page.locator('[data-pager]')).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 90_000 });
-  await expect(page.locator('li[data-code]')).toHaveCount(20);
-  const first = await page.locator('li[data-code]').first().getAttribute('data-code');
+  await expect(page.locator('[data-code]')).toHaveCount(20);
+  const first = await page.locator('[data-code]').first().getAttribute('data-code');
   const pager = page.locator('[data-pager]');
   const more = pager.getByRole('link', { name: 'Xem thêm' });
   if (await more.isVisible()) await more.click();
   else await pager.getByRole('button', { name: 'Đến trang 2' }).click();
   await expect(page).toHaveURL(/status=expired&page=2/);
-  await expect(page.locator('li[data-code]').first()).not.toHaveAttribute('data-code', first!);
+  await expect(page.locator('[data-code]').first()).not.toHaveAttribute('data-code', first!);
   await page.goBack();
   await expect(page).toHaveURL(/status=expired$/);
 });
