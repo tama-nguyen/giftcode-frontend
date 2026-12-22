@@ -3,7 +3,9 @@
 import { Tab, TabList } from '@astryxdesign/core/TabList';
 import { useState } from 'react';
 import type { GameDetail, Translation } from '@/shared/api/contracts/admin';
+import { VStack } from '@astryxdesign/core/Stack';
 import { Panel } from '@/ui/panel';
+import { SettingsSection } from '../shared/page-section';
 import { FArea, FText } from '../shared/fields';
 import { formatFaq, tName } from './game-form-body';
 import { LOCALES, type FormLocale } from './game-options';
@@ -12,12 +14,14 @@ import { LOCALES, type FormLocale } from './game-options';
 export function GameContentCard({ game }: { game?: GameDetail }) {
   const [tab, setTab] = useState<string>('vi');
   return (
-    <Panel id="game-content" title="Nội dung" subtitle="Một ngôn ngữ chỉ được lưu khi có tên. Cần ít nhất một ngôn ngữ để đăng game.">
-      <div className="px-5 pb-5">
-        <TabList value={tab} onChange={setTab} hasDivider role="tablist">{LOCALES.map((l) => <Tab key={l.value} value={l.value} label={l.label} panelId={`lang-${l.value}`} />)}</TabList>
-        {LOCALES.map((l) => <div key={l.value} id={`lang-${l.value}`} role="tabpanel" hidden={tab !== l.value} className="mt-5"><LocaleFields locale={l.value} label={l.label} t={game?.translations.find((x) => x.locale === l.value)} /></div>)}
-      </div>
-    </Panel>
+    <SettingsSection id="game-content" title="Nội dung" description="Tên, giới thiệu, cách nhập code và SEO cho từng ngôn ngữ. Một ngôn ngữ chỉ được lưu khi có tên; cần ít nhất một ngôn ngữ để đăng game.">
+      <Panel>
+        <VStack gap={5}>
+          <TabList value={tab} onChange={setTab} hasDivider role="tablist">{LOCALES.map((l) => <Tab key={l.value} value={l.value} label={l.label} panelId={`lang-${l.value}`} />)}</TabList>
+          {LOCALES.map((l) => <div key={l.value} id={`lang-${l.value}`} role="tabpanel" hidden={tab !== l.value}><LocaleFields locale={l.value} label={l.label} t={game?.translations.find((x) => x.locale === l.value)} /></div>)}
+        </VStack>
+      </Panel>
+    </SettingsSection>
   );
 }
 

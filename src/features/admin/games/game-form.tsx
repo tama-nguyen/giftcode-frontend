@@ -2,9 +2,15 @@
 
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { Icon } from '@astryxdesign/core/Icon';
+import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
+import type { ReactNode } from 'react';
 import { useState, type FormEvent } from 'react';
 import { Save } from '@/ui/icons/lucide';
 import { FCheck } from '../shared/fields';
+import { PageSections } from '../shared/page-section';
 import { useAdminToast } from '../shared/toast';
 import { admin, adminUpload } from '@/shared/api/admin/client';
 import { useAction, useAdmin } from '../hooks';
@@ -17,7 +23,7 @@ import { GameSettingsCard } from './game-settings-card';
 import { GameTaxonomyCard } from './game-taxonomy-card';
 
 /** One form for a new game and an existing one. Uncontrolled: values are read from the form when it is sent. */
-export function GameForm({ game, onSaved }: { game?: GameDetail; onSaved: (id: string) => void }) {
+export function GameForm({ game, onSaved, after }: { game?: GameDetail; onSaved: (id: string) => void; /** Groups shown after the form's own, above the save bar (the links of an existing game). */ after?: ReactNode }) {
   const editing = !!game;
   const { data: taxonomy } = useAdmin<Taxonomy>('/taxonomy');
   const { run, busy } = useAction();
@@ -52,24 +58,31 @@ export function GameForm({ game, onSaved }: { game?: GameDetail; onSaved: (id: s
 
   return (
     <form onSubmit={submit} onChange={() => setDirty(true)} aria-label={editing ? 'Sửa game' : 'Thêm game'}>
-      {game?.catalog_managed && <div className="mb-4"><Banner status="info" title="Game này đang lấy dữ liệu từ danh mục." description="Khi bạn lưu, lệnh nhập danh mục sẽ không ghi đè thay đổi của bạn nữa." /></div>}
-      {problem && <div role="alert" className="mb-4"><Banner status="error" title={problem} /></div>}
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] 2xl:grid-cols-[minmax(0,1fr)_28rem]">
-        <div className="flex min-w-0 flex-col gap-4">
+      <VStack gap={8}>
+        {(game?.catalog_managed || problem) && (
+          <VStack gap={3}>
+            {game?.catalog_managed && <Banner status="info" title="Game này đang lấy dữ liệu từ danh mục." description="Khi bạn lưu, lệnh nhập danh mục sẽ không ghi đè thay đổi của bạn nữa." />}
+            {problem && <Banner status="error" title={problem} />}
+          </VStack>
+        )}
+        <PageSections>
           <GameBasicsCard game={game} />
           <GameContentCard game={game} />
           <GameTaxonomyCard game={game} taxonomy={taxonomy} />
-        </div>
-        <div className="flex min-w-0 flex-col gap-4">
           <GameSettingsCard game={game} />
           <GameMediaCard game={game} />
-        </div>
-      </div>
-      <div className="sticky bottom-0 z-sticky -mx-4 mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-border bg-surface/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 xl:-mx-8 xl:px-8">
-        {dirty && <p className="mr-auto text-small font-medium text-warning" role="status">Có thay đổi chưa lưu</p>}
-        {!editing && <FCheck name="publish" label="Đăng ngay (cần ít nhất một ngôn ngữ)" />}
-        <Button type="submit" label={editing ? 'Lưu thay đổi' : 'Tạo game'} variant="primary" isLoading={busy} icon={<Save className="size-4" aria-hidden />} />
-      </div>
+          {after}
+        </PageSections>
+        <VStack className="sticky bottom-4 z-sticky">
+          <Card padding={3} elevation="med">
+            <HStack gap={3} vAlign="center" wrap="wrap">
+              <StackItem size="fill">{dirty ? <Text weight="medium" role="status">Có thay đổi chưa lưu</Text> : <Text color="secondary">Chưa có thay đổi</Text>}</StackItem>
+              {!editing && <FCheck name="publish" label="Đăng ngay (cần ít nhất một ngôn ngữ)" />}
+              <Button type="submit" label={editing ? 'Lưu thay đổi' : 'Tạo game'} variant="primary" isLoading={busy} icon={<Icon icon={Save} />} />
+            </HStack>
+          </Card>
+        </VStack>
+      </VStack>
     </form>
   );
 }

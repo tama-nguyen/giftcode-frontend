@@ -1,10 +1,13 @@
 'use client';
 
 import { Button } from '@astryxdesign/core/Button';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
+import { Icon } from '@astryxdesign/core/Icon';
+import { VStack } from '@astryxdesign/core/Stack';
 import { useState } from 'react';
-import { ExternalLink } from '@/ui/icons/lucide';
+import { ExternalLink, Link2 } from '@/ui/icons/lucide';
 import { PageHeader } from '@/ui/page-header';
-import { Panel } from '@/ui/panel';
+import { Collection, FilterBar } from '../shared/collection';
 import { GameSelect, gameName, useGames } from '../shared/game-select';
 import { LoadError } from '../shared/states';
 import { GameLinks } from './game-links';
@@ -16,13 +19,15 @@ export function LinksPage() {
   const game = games.find((g) => g.id === gameId);
   return (
     <>
-      <PageHeader title="Nơi lấy code" description="Mở nhanh các trang game đăng code, rồi đánh dấu đã xem để biết lần kiểm tra gần nhất." />
-      {error && <div className="mb-4"><LoadError text={error} onRetry={reload} /></div>}
-      <div className="mb-4 flex flex-wrap items-end gap-3">
-        <div className="w-full sm:w-80"><GameSelect games={games} value={gameId} onChange={setGameId} /></div>
-        {game && <Button label="Mở trang sửa game" href={`/admin/games/${game.id}`} icon={<ExternalLink className="size-4" aria-hidden />} />}
-      </div>
-      {game && <Panel id="links" title={gameName(game)} subtitle="Link mở ở tab mới."><GameLinks key={game.id} gameId={game.id} /></Panel>}
+      <PageHeader
+        title="Nơi lấy code"
+        description="Mở nhanh các trang game đăng code, rồi đánh dấu đã xem để biết lần kiểm tra gần nhất."
+        actions={game && <Button label="Mở trang sửa game" href={`/admin/games/${game.id}`} icon={<Icon icon={ExternalLink} />} />}
+      />
+      {error && <LoadError text={error} onRetry={reload} />}
+      <Collection label={game ? `Link của ${gameName(game)}` : 'Link'} toolbar={<FilterBar label="Chọn game"><GameSelect games={games} value={gameId} onChange={setGameId} isLabelHidden width={320} /></FilterBar>}>
+        {game ? <GameLinks key={game.id} gameId={game.id} /> : <VStack paddingBlock={10}><EmptyState icon={<Link2 />} title="Chọn một game" description="Link của game đó hiện ở đây, mở ở tab mới." /></VStack>}
+      </Collection>
     </>
   );
 }
