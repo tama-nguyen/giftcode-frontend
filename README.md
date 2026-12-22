@@ -4,6 +4,8 @@ The public gift-code site (vi / en) and the admin panel, in one Next.js 16 App R
 UI is built with the [Astryx](https://www.npmjs.com/package/@astryxdesign/core) design system plus
 Tailwind CSS 4 for layout, following the conventions in `AGENTS.md`.
 
+UI rules and page flows: `docs/FRONTEND.md`.
+
 ## Requirements
 
 - Node.js 22.12+ and npm 11
@@ -18,7 +20,9 @@ npm run dev                  # http://localhost:3000 (public: /vi, /en; admin: /
 ```
 
 Production build: `npm run build && npm run start -- -p 3000`. Container images set
-`NEXT_OUTPUT=standalone` and run `node .next/standalone/server.js`.
+`NEXT_OUTPUT=standalone` and run `node .next/standalone/server.js`. The image is built from `Dockerfile`
+(`docker build -t giftcode-frontend --build-arg PUBLIC_WEB_URL=https://example.com .`); the backend repo's
+`docker-compose.prod.yml` runs it behind Caddy.
 
 ## Scripts
 

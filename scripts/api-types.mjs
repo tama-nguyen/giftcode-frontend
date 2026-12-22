@@ -2,7 +2,7 @@
 //   npm run api:types   write the types
 //   npm run api:check   fail when the committed types differ from the contract
 // Until the backend publishes openapi.json this is a no-op that says so; the UI runs on the NestJS
-// shapes in src/shared/api/contracts meanwhile (docs/decisions/0010).
+// shapes in src/shared/api/contracts meanwhile (../backend/docs/decisions/0010).
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

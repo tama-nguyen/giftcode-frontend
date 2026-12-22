@@ -5,7 +5,7 @@ description: Quy tắc UI và code cho frontend Next.js của giftcode (Astryx +
 
 # Quy tắc frontend giftcode
 
-Giải thích đầy đủ ở `../docs/FRONTEND.md` (sau khi tách repo: `docs/FRONTEND.md`). Khối Astryx trong `AGENTS.md` là hướng dẫn dùng CLI. Chỗ nào khác với file này thì file này thắng.
+Giải thích đầy đủ ở `docs/FRONTEND.md`. Khối Astryx trong `AGENTS.md` là hướng dẫn dùng CLI. Chỗ nào khác với file này thì file này thắng.
 
 ## Giao diện
 - **Component:** mọi control dùng Astryx. Không tự viết button, input, select, dialog, table, badge, toast hay tabs. `src/ui/` chỉ chứa thứ Astryx không có, và chỉ tạo nhóm khi có từ ba component trở lên dùng chung.
