@@ -22,7 +22,8 @@ export type SeriesLine = { key: SeriesKey; name: string; color: string };
 export function CodesChart({ className }: { className?: string }) {
   const { m } = useAdminI18n();
   const d = m.dashboard;
-  const [days, setDays] = useState('30');
+  // a week reads best while the site is young; 30 and 90 are one click away
+  const [days, setDays] = useState('7');
   const { data, error, loading } = useAdmin<{ days: SeriesDay[] }>(`/dashboard/series?days=${days}`);
   const rows = data?.days ?? [];
   const lines: SeriesLine[] = [{ key: 'codesNew', name: d.codesNew, color: 'var(--chart-1)' }, { key: 'codesExpired', name: d.codesExpired, color: 'var(--chart-2)' }, { key: 'copies', name: d.copies, color: 'var(--fg-subtle)' }];
