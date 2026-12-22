@@ -2,17 +2,16 @@
 
 import { Icon } from '@astryxdesign/core/Icon';
 import { Badge } from '@astryxdesign/core/Badge';
-import { Button } from '@astryxdesign/core/Button';
-import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden';
 import { pixel, proportional, Table, useTableSelection, type TableColumn } from '@astryxdesign/core/Table';
 import { CODE_STATUSES, type CodeItem, type CodeStatus } from '@/shared/api/contracts/admin';
-import { Check, Ellipsis, PencilLine, ScanSearch, Trash2, X } from '@/ui/icons/lucide';
+import { Check, PencilLine, ScanSearch, Trash2, X } from '@/ui/icons/lucide';
 import { useAdminI18n } from '../i18n';
-import { CODE_STATUS, dateOnly, num } from '../labels';
+import { CODE_STATUS, dateShort, num } from '../labels';
+import { RowActions } from '../shared/row-actions';
 import { CodeStatusBadge } from '../shared/status';
 import { When } from '../shared/when';
 
@@ -50,29 +49,30 @@ export function CodeTable({ items, names, selected, onSelect, onEdit, onStatus, 
     },
     { key: 'rewards', header: 'Phần thưởng', width: proportional(1.4, { minWidth: 150 }), renderCell: (c) => c.rewards ? <Text maxLines={1}>{c.rewards}</Text> : muted('Chưa ghi') },
     { key: 'status', header: m.common.status, width: pixel(150), renderCell: (c) => <HStack wrap="wrap" gap={1} vAlign="center"><CodeStatusBadge status={c.status} />{c.needs_review && <Badge variant="warning" label="Cần xem lại" />}</HStack> },
-    { key: 'expires_at', header: 'Hết hạn', width: pixel(108), renderCell: (c) => c.expires_at ? <Text hasTabularNumbers>{dateOnly(c.expires_at)}</Text> : muted('Chưa rõ') },
-    { key: 'discovered_at', header: 'Phát hiện', width: pixel(108), renderCell: (c) => <Text color="secondary"><When iso={c.discovered_at} /></Text> },
-    { key: 'last_verified_at', header: 'Xác minh', width: pixel(108), renderCell: (c) => <Text color="secondary"><When iso={c.last_verified_at} /></Text> },
-    { key: 'confidence_score', header: 'Tin cậy', width: pixel(72), align: 'end', renderCell: (c) => <Text hasTabularNumbers>{num(Math.round(Number(c.confidence_score)))}</Text> },
-    { key: 'source_count', header: 'Nguồn', width: pixel(64), align: 'end', renderCell: (c) => <Text color="secondary" hasTabularNumbers>{num(c.source_count)}</Text> },
+    { key: 'expires_at', header: 'Hết hạn', width: pixel(112), renderCell: (c) => c.expires_at ? <Text hasTabularNumbers>{dateShort(c.expires_at)}</Text> : muted('Chưa rõ') },
+    { key: 'last_verified_at', header: 'Xác minh', width: pixel(120), renderCell: (c) => <VStack gap={0.5}><Text color="secondary"><When iso={c.last_verified_at} /></Text><Text type="supporting" color="secondary">thấy <When iso={c.discovered_at} /></Text></VStack> },
+    { key: 'confidence_score', header: 'Tin cậy', width: pixel(88), align: 'end', renderCell: (c) => <VStack gap={0.5} hAlign="end"><Text hasTabularNumbers>{num(Math.round(Number(c.confidence_score)))}</Text><Text type="supporting" color="secondary" hasTabularNumbers>{num(c.source_count)} nguồn</Text></VStack> },
     {
-      key: 'actions', header: <VisuallyHidden>{m.common.actions}</VisuallyHidden>, width: pixel(review ? 264 : 80), align: 'end',
+      key: 'actions', header: <VisuallyHidden>{m.common.actions}</VisuallyHidden>, width: pixel(review ? 136 : 80), align: 'end',
       renderCell: (c) => (
-        <HStack gap={1} vAlign="center" hAlign="end">
-          {review && c.status === 'PENDING' && <><Button label="Đăng" size="sm" variant="primary" icon={<Icon icon={Check} />} onClick={() => onStatus(c, 'ANNOUNCED')} /><Button label="Từ chối" size="sm" icon={<Icon icon={X} />} onClick={() => onStatus(c, 'REJECTED')} /></>}
-          {review && c.status !== 'PENDING' && <><Button label="Còn hạn" size="sm" variant="primary" isDisabled={c.status === 'ACTIVE'} onClick={() => onStatus(c, 'ACTIVE')} /><Button label="Hết hạn" size="sm" isDisabled={c.status === 'EXPIRED'} onClick={() => onStatus(c, 'EXPIRED')} /></>}
-          <IconButton label={`Sửa ${c.code_raw}`} size="sm" variant="ghost" icon={<Icon icon={PencilLine} />} onClick={() => onEdit(c)} />
-          <DropdownMenu
-            alignment="end"
-            hasChevron={false}
-            button={{ label: `Thao tác với ${c.code_raw}`, variant: 'ghost', size: 'sm', isIconOnly: true, icon: <Icon icon={Ellipsis} /> }}
-            items={[
-              ...CODE_STATUSES.filter((s) => s !== c.status && s !== 'PENDING').map((s) => ({ label: `Chuyển sang ${CODE_STATUS[s].text}`, icon: ScanSearch, onClick: () => onStatus(c, s) })),
-              { type: 'divider' as const },
-              { label: 'Xóa code', icon: Trash2, variant: 'destructive' as const, onClick: () => onDelete(c) },
-            ]}
-          />
-        </HStack>
+        <RowActions
+          label={c.code_raw}
+          menu={[
+            ...CODE_STATUSES.filter((s) => s !== c.status && s !== 'PENDING').map((s) => ({ label: `Chuyển sang ${CODE_STATUS[s].text}`, icon: ScanSearch, onClick: () => onStatus(c, s) })),
+            { type: 'divider' as const },
+            { label: 'Xóa code', icon: Trash2, variant: 'destructive' as const, onClick: () => onDelete(c) },
+          ]}
+        >
+          {review && c.status === 'PENDING' && <>
+            <IconButton label={`Đăng ${c.code_raw}`} tooltip="Đăng" size="sm" variant="primary" icon={<Icon icon={Check} />} onClick={() => onStatus(c, 'ANNOUNCED')} />
+            <IconButton label={`Từ chối ${c.code_raw}`} tooltip="Từ chối" size="sm" variant="secondary" icon={<Icon icon={X} />} onClick={() => onStatus(c, 'REJECTED')} />
+          </>}
+          {review && c.status !== 'PENDING' && <>
+            <IconButton label={`Đánh dấu ${c.code_raw} còn hạn`} tooltip="Còn hạn" size="sm" variant="primary" icon={<Icon icon={Check} />} isDisabled={c.status === 'ACTIVE'} onClick={() => onStatus(c, 'ACTIVE')} />
+            <IconButton label={`Đánh dấu ${c.code_raw} hết hạn`} tooltip="Hết hạn" size="sm" variant="secondary" icon={<Icon icon={X} />} isDisabled={c.status === 'EXPIRED'} onClick={() => onStatus(c, 'EXPIRED')} />
+          </>}
+          <IconButton label={`Sửa ${c.code_raw}`} tooltip="Sửa" size="sm" variant="ghost" icon={<Icon icon={PencilLine} />} onClick={() => onEdit(c)} />
+        </RowActions>
       ),
     },
   ];
