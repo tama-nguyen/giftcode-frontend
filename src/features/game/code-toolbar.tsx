@@ -54,7 +54,7 @@ export function CodeToolbar({ query, counts, categories, m }: { query: CodeQuery
         </TabList>
         <div className="flex w-full min-w-0 items-center gap-2 pb-1 sm:w-auto">
           <div className="min-w-0 flex-1 sm:w-64">
-            <TextInput type="search" label={m.searchCodes} isLabelHidden placeholder={m.searchCodes} value={text} onChange={setText} size="sm" startIcon={<Search className="size-4" aria-hidden />} htmlName="q" autoComplete="off" />
+            <TextInput type="search" label={m.searchCodes} isLabelHidden placeholder={m.searchCodesShort} value={text} onChange={setText} size="sm" startIcon={<Search className="size-4" aria-hidden />} htmlName="q" autoComplete="off" />
           </div>
           <div className="w-36 shrink-0">
             <Selector label={m.sortBy} isLabelHidden size="sm" value={query.sort} onChange={(v) => go({ sort: v === 'expiring' ? 'expiring' : 'newest' })}
