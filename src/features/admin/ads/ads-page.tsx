@@ -4,12 +4,16 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Skeleton } from '@astryxdesign/core/Skeleton';
 import { Switch } from '@astryxdesign/core/Switch';
 import type { AdsOverview, Placement } from '@/shared/api/contracts/admin';
-import { Lock, Megaphone } from '@/ui/icons/lucide';
-import { cn } from '@/ui/lib/cn';
+import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack';
+import { StatusDot } from '@astryxdesign/core/StatusDot';
+import { Text } from '@astryxdesign/core/Text';
+import { Lock } from '@/ui/icons/lucide';
+import { Panel } from '@/ui/panel';
 import { PageHeader } from '@/ui/page-header';
 import { admin } from '@/shared/api/admin/client';
 import { useAction, useAdmin } from '../hooks';
 import { useConfirm } from '../shared/confirm';
+import { PageSections, SettingsSection } from '../shared/page-section';
 import { useGames } from '../shared/game-select';
 import { LoadError } from '../shared/states';
 import { useMe } from '../shell/admin-shell';
@@ -18,7 +22,7 @@ import { PlacementsCard } from './placements-card';
 
 export function AdsPage() {
   const { owner } = useMe();
-  if (!owner) return <><PageHeader title="Quảng cáo" /><div className="rounded-card border border-border bg-surface py-10"><EmptyState icon={<Lock />} title="Chỉ owner được xem mục này" description="Editor nhập và duyệt code; cấu hình quảng cáo do owner quản lý." /></div></>;
+  if (!owner) return <><PageHeader title="Quảng cáo" /><Panel><EmptyState icon={<Lock />} title="Chỉ owner được xem mục này" description="Editor nhập và duyệt code; cấu hình quảng cáo do owner quản lý." /></Panel></>;
   return <AdsOwnerView />;
 }
 
@@ -42,21 +46,24 @@ function AdsOwnerView() {
       {error && <LoadError text={error} onRetry={reload} />}
       {!data && !error && <Skeleton height={112} />}
       {data && (
-        <div className="flex flex-col gap-4">
-          <section className={cn('flex flex-wrap items-center gap-4 rounded-card border p-5', data.adsEnabled ? 'border-border bg-surface' : 'border-warning bg-warning-subtle')}>
-            <span className={cn('grid size-11 place-items-center rounded-control', data.adsEnabled ? 'bg-success-subtle text-success' : 'bg-surface text-warning')}><Megaphone className="size-5" aria-hidden /></span>
-            <div className="min-w-0 flex-1">
-              <p className="text-section font-semibold" role="status">{data.adsEnabled ? 'Quảng cáo đang bật' : 'Quảng cáo đang tắt'}</p>
-              <p className="text-body text-fg-muted">Công tắc tổng thắng mọi cài đặt bên dưới. Tắt thì trang công khai không còn thẻ hay script quảng cáo nào.</p>
-            </div>
-            <Switch label="Công tắc quảng cáo toàn trang" isLabelHidden value={data.adsEnabled} isDisabled={busy} onChange={() => setGlobal(!data.adsEnabled)} />
-          </section>
+        <PageSections>
+          <SettingsSection id="ads-global" title="Công tắc tổng" description="Thắng mọi cài đặt bên dưới. Tắt thì trang công khai không còn thẻ hay script quảng cáo nào.">
+            <Panel>
+              <HStack gap={4} vAlign="center">
+                <StackItem size="fill">
+                  <VStack gap={1}>
+                    <HStack gap={2} vAlign="center"><StatusDot variant={data.adsEnabled ? 'success' : 'warning'} label={data.adsEnabled ? 'Đang bật' : 'Đang tắt'} /><Text weight="semibold" role="status">{data.adsEnabled ? 'Quảng cáo đang bật' : 'Quảng cáo đang tắt'}</Text></HStack>
+                    <Text type="supporting" color="secondary">{`${data.placements.filter((p) => p.enabled).length} vị trí đang bật sẽ ${data.adsEnabled ? 'hiện' : 'hiện khi bật công tắc'}.`}</Text>
+                  </VStack>
+                </StackItem>
+                <Switch label="Công tắc quảng cáo toàn trang" isLabelHidden value={data.adsEnabled} isDisabled={busy} onChange={() => setGlobal(!data.adsEnabled)} />
+              </HStack>
+            </Panel>
+          </SettingsSection>
           <PlacementsCard items={data.placements} busy={busy} onToggle={(p) => toggle('placements', p.id, !p.enabled)} onDelete={removePlacement} onAdded={reload} />
-          <div className="grid items-start gap-4 xl:grid-cols-2">
-            <PartnerCard kind="sponsored" d={data} games={games} busy={busy} onToggle={toggle} onDelete={removeItem} onAdded={reload} />
-            <PartnerCard kind="affiliates" d={data} games={games} busy={busy} onToggle={toggle} onDelete={removeItem} onAdded={reload} />
-          </div>
-        </div>
+          <PartnerCard kind="sponsored" d={data} games={games} busy={busy} onToggle={toggle} onDelete={removeItem} onAdded={reload} />
+          <PartnerCard kind="affiliates" d={data} games={games} busy={busy} onToggle={toggle} onDelete={removeItem} onAdded={reload} />
+        </PageSections>
       )}
     </>
   );
