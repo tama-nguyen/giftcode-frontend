@@ -16,11 +16,19 @@ Giải thích đầy đủ ở `../docs/FRONTEND.md` (sau khi tách repo: `docs/
 - **Thứ tự layer CSS:** `globals.css` là stylesheet nạp đầu tiên, khai báo `@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;` trước mọi `@import`. Không thêm reset ngoài layer.
 - **Font:** Inter (latin, vietnamese) và JetBrains Mono cho mã code. Dùng thang cỡ chữ sẵn có, không cỡ tùy ý. Số dùng `tabular-nums`.
 - **Admin:** nội dung chiếm toàn bộ chiều rộng, không có `max-w`. Thanh bên cao hết màn hình. Bảng dùng Table của Astryx theo `docs/FRONTEND.md` mục 3.
-- **Trang công khai:** làm đúng luồng ở `docs/FRONTEND.md` mục 4. Hai điều bắt buộc:
+- **Trang công khai:** phẳng, tối giản như Trellis (không dùng màu "gamer"). Làm đúng luồng ở `docs/FRONTEND.md` mục 4. Hai điều bắt buộc:
   - code đầu tiên hiện ra mà không phải cuộn ở khổ 375×667;
   - quảng cáo không nằm giữa các code còn dùng được và cách nút Copy ít nhất 32px.
 - **Chuyển động:** tôn trọng `prefers-reduced-motion`. Phần tử có `reveal` không được đồng thời là phần tử di chuyển khi rê chuột.
 - **Thiết kế cho khổ 375px trước.** Trang không được cuộn ngang.
+
+## Astryx trước, Tailwind sau (bắt buộc; chi tiết `docs/FRONTEND.md` mục 2b)
+- Mỗi trang bắt đầu từ `astryx build` và `astryx template`. Tìm component (`astryx search`) trước khi tự viết.
+- Chữ chỉ qua `Text`/`Heading` của Astryx. Cấm `text-<cỡ>`, `font-*`, `tracking-*`, `uppercase` trong `features/` và `app/`.
+- Tailwind chỉ cho bố cục. Cấm `bg-*`, `border-*`, `rounded-*`, `shadow-*`, gradient, màu tự chế, ruy-băng, stagger.
+- Trạng thái chỉ dùng `Badge` `variant`. Một màu thương hiệu duy nhất.
+- Thẻ tối giản: thông tin phụ đặt trong Tooltip hoặc phần mở rộng.
+- `astryx doctor --built` phải đạt. Lint chặn các class bị cấm.
 
 ## Code
 - **Lớp API:**
