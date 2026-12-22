@@ -40,3 +40,11 @@ Giải thích đầy đủ ở `../docs/FRONTEND.md` (sau khi tách repo: `docs/
   - admin ở 1440 và 1920px, sáng và tối;
   - trang công khai ở 375 và 1440px.
 - Không chạm tới thư mục Trellis và cổng 3210. Không commit khi chủ dự án chưa đồng ý.
+
+## Commit theo tính năng (chủ dự án yêu cầu 2026-12-22, để rollback được)
+- Làm trên nhánh `rebuild/fastapi-astryx`. Không đổi nhánh, không rebase, reset, stash, amend hay push.
+- Mỗi tính năng hoặc module xong và mọi kiểm tra đều đạt thì commit một lần. Không commit code đang đỏ.
+- Message theo Conventional Commits: `refactor(backend): ads module ...`, `feat(frontend): game page date grouping ...`, có phần thân nói vì sao.
+- Chỉ commit đường dẫn của mình, dùng `git add <đường dẫn>` rồi `git commit -m "..." -- <đường dẫn>`. Không dùng `git add -A` hay `git add .`, vì agent khác đang làm chung cây thư mục.
+- Gặp `index.lock` thì chờ vài giây rồi thử lại, không xóa file khóa.
+- Không commit `.env`, secret, file nháp hay ảnh chụp test.
