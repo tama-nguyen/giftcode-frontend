@@ -1,0 +1,406 @@
+/*
+ * Cascade layers, declared once and first (Astryx guide: styling-libraries/tailwind). The Astryx
+ * reset and component styles sit below Tailwind's `components` and `utilities`, so utility
+ * classes still win over an Astryx component. This must be the first stylesheet the page loads.
+ */
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+
+@import "tailwindcss" source("..");
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "@astryxdesign/theme-neutral/theme.css";
+@import "./giftcode.css";
+@import "./tokens.css";
+
+/* Class-based dark mode: .dark on <html>, set before paint (lib/boot-script.ts). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Drop Tailwind's default palette so `bg-gray-800` and friends do not exist at all. Only the
+ * semantic names below generate colour utilities; local/no-hardcoded-colors reads this block.
+ */
+@theme {
+  --color-*: initial;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-fg-brand: var(--fg-brand);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-on-brand: var(--on-brand);
+  --color-hot: var(--hot);
+  --color-hot-subtle: var(--hot-subtle);
+  --color-on-hot: var(--on-hot);
+  --color-danger: var(--danger);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-on-danger: var(--on-danger);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+  --color-tint-amber: var(--tint-amber);
+  --color-tint-mint: var(--tint-mint);
+  --color-tint-rose: var(--tint-rose);
+  --color-tint-sky: var(--tint-sky);
+  --color-tint-violet: var(--tint-violet);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+  --color-on-overlay: var(--on-overlay);
+
+  --shadow-raised: var(--shadow-raised);
+  --shadow-float: var(--shadow-float);
+
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-dialog: 1.25rem;
+
+  /* next/font sets --font-inter and --font-mono-src on <html> (lib/fonts.ts). */
+  --font-sans:
+    var(--font-inter, ui-sans-serif), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-mono-src, ui-monospace), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /*
+   * Type scale. Every text size in the app is one of these; no arbitrary sizes.
+   *   text-meta 12px     timestamps, captions, table meta
+   *   text-small 13px    secondary text, badges, help text
+   *   text-body 14px     table cells, admin body, form controls
+   *   text-base 16px     public body copy
+   *   text-section 18px  section and card titles
+   *   text-title 24px    admin page title
+   *   text-display-num 30px KPI figures; public headings add display 36px and hero 48px
+   */
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1rem;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.125rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.25rem;
+  --text-section: 1.125rem;
+  --text-section--line-height: 1.5rem;
+  --text-title: 1.5rem;
+  --text-title--line-height: 2rem;
+  /* KPI figures on the dashboard */
+  --text-display-num: 1.875rem;
+  --text-display-num--line-height: 2.25rem;
+  /* public page headings only: the admin never goes above display-num */
+  --text-display: 2.25rem;
+  --text-display--line-height: 2.625rem;
+  --text-hero: 3rem;
+  --text-hero--line-height: 3.25rem;
+}
+
+/* Motion, layering and breakpoints; `static` emits them even when no utility uses them. */
+@theme static {
+  /* Named --motion-* because Astryx owns --duration-fast and --duration-slow. */
+  --motion-fast: 120ms;
+  --motion-normal: 200ms;
+  --motion-slow: 320ms;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+
+  --duration-entrance: 560ms;
+  --stagger-step: 60ms;
+
+  --animate-fade-in: fade-in var(--motion-normal) var(--ease-standard);
+  --animate-rise: rise var(--duration-entrance) var(--ease-emphasized) both;
+  --animate-pop: pop var(--motion-slow) var(--ease-emphasized);
+  --animate-shimmer: shimmer 2.4s var(--ease-standard) infinite;
+
+  --z-base: 0;
+  --z-dropdown: 10;
+  --z-sticky: 20;
+  --z-overlay: 40;
+  --z-dialog: 50;
+  --z-toast: 60;
+  --z-tooltip: 70;
+
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+  --breakpoint-3xl: 112rem;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 0.875rem;
+    }
+  }
+  @keyframes pop {
+    40% {
+      scale: 1.06;
+    }
+  }
+  @keyframes shimmer {
+    from {
+      translate: -120% 0;
+    }
+    60%,
+    to {
+      translate: 220% 0;
+    }
+  }
+}
+
+/* `stagger-<n>` delays an entrance by n steps so siblings arrive in reading order. */
+@utility stagger-* {
+  animation-delay: calc(var(--stagger-step) * --value(integer));
+}
+
+/* Rises into place as it scrolls into view; never hidden without support or with reduced motion. */
+@utility reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+@utility duration-fast {
+  transition-duration: var(--motion-fast);
+}
+@utility duration-normal {
+  transition-duration: var(--motion-normal);
+}
+@utility duration-slow {
+  transition-duration: var(--motion-slow);
+}
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+@utility z-base {
+  z-index: var(--z-base);
+}
+@utility z-dropdown {
+  z-index: var(--z-dropdown);
+}
+@utility z-sticky {
+  z-index: var(--z-sticky);
+}
+@utility z-overlay {
+  z-index: var(--z-overlay);
+}
+@utility z-dialog {
+  z-index: var(--z-dialog);
+}
+@utility z-toast {
+  z-index: var(--z-toast);
+}
+@utility z-tooltip {
+  z-index: var(--z-tooltip);
+}
+
+/* The public page column: full width on phones, capped and centred from tablets up. */
+@utility shell {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  @media (width >= 48rem) {
+    padding-inline: 1.5rem;
+  }
+}
+
+/*
+ * Astryx Table has no sticky header option: inside a `sticky-table` wrapper the table's own scroll
+ * container gets a height cap and the header cells stick to its top. Horizontal scroll stays inside it.
+ */
+@utility sticky-table {
+  & .astryx-table-scroll-wrapper {
+    max-height: var(--sticky-table-max, 70dvh);
+    overflow: auto;
+    overscroll-behavior-x: contain;
+  }
+  & thead th {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    background-color: var(--surface-sunken);
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--canvas);
+    color: var(--fg);
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    min-height: 100dvh;
+    @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    @apply font-mono;
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--brand-subtle);
+    color: var(--fg-brand);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+/* The Astryx theme styles h1-h6 itself; the pages keep the site's own type scale, so headings inherit. */
+@layer components {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    text-wrap: balance;
+  }
+
+  /* AdSense units take space only once the visitor has allowed ads, so nobody sees an empty box. */
+  [data-ad-unit] {
+    display: none;
+  }
+  html[data-consent="granted"] [data-ad-unit] {
+    display: block;
+  }
+  html[data-consent="granted"] [data-ad-unit="desktop"] {
+    display: none;
+  }
+  @media (width >= 64rem) {
+    html[data-consent="granted"] [data-ad-unit="desktop"] {
+      display: block;
+    }
+  }
+  html[data-consent] [data-ad-unit]:has(ins[data-ad-status="unfilled"]) {
+    display: none;
+  }
+
+  /*
+   * Code cards: a lift and a glow in the game's own colour (--accent, set inline per card) on hover.
+   * Only transform and opacity move; the glow is a pre-painted shadow that fades in.
+   */
+  .code-card {
+    transition:
+      translate var(--motion-normal) var(--ease-standard),
+      border-color var(--motion-normal) var(--ease-standard);
+  }
+  .code-card::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--motion-normal) var(--ease-standard);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--accent) 55%, transparent),
+      0 14px 36px -12px color-mix(in oklab, var(--accent) 60%, transparent);
+  }
+  .code-card:hover,
+  .code-card:focus-within {
+    border-color: color-mix(in oklab, var(--accent) 45%, var(--border));
+  }
+  .code-card:hover::after,
+  .code-card:focus-within::after {
+    opacity: 1;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .code-card:hover {
+      translate: 0 -3px;
+    }
+  }
+
+  /* Copy feedback: the code panel flashes in the success colour and a ring bursts from the button. */
+  .code-ticket:has([data-copied="true"]) {
+    animation: ticket-flash 0.7s var(--ease-standard);
+  }
+  .copy-burst {
+    position: relative;
+  }
+  .copy-burst[data-copied="true"]::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 0.75rem;
+    border: 2px solid var(--success);
+    pointer-events: none;
+    animation: burst 0.55s var(--ease-emphasized) both;
+  }
+}
+
+@keyframes burst {
+  from {
+    opacity: 0.9;
+    scale: 0.85;
+  }
+  to {
+    opacity: 0;
+    scale: 1.25;
+  }
+}
+@keyframes ticket-flash {
+  30% {
+    background-color: var(--success-subtle);
+    border-color: var(--success);
+  }
+}
+
+/* Motion is decoration: honour the OS setting by removing it everywhere (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,117 @@
+/*
+ * Semantic colour tokens: the only place raw colour values are allowed.
+ *
+ * Components never name a palette colour; they name a role (surface, fg-muted, danger).
+ * Light is :root, dark is .dark on <html> (set before first paint by lib/boot-script.ts).
+ * The brand is an electric violet that reads as "gaming" and keeps AA contrast:
+ * #6d28d9 on white is 7.1:1, and #0f0a1f text on the dark-mode #a78bfa is 7.6:1.
+ */
+:root {
+  --canvas: #f6f6fb;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-hover: #f1f0f8;
+  --surface-sunken: #ecebf4;
+
+  --fg: #14121f;
+  --fg-muted: #4b4860;
+  --fg-subtle: #6e6a85;
+  --fg-brand: #6d28d9;
+
+  --brand: #6d28d9;
+  --brand-hover: #5b21b6;
+  --brand-subtle: #f1ebff;
+  --on-brand: #ffffff;
+
+  /* A hot accent for "new" ribbons and highlights. #be185d on white is 6.0:1. */
+  --hot: #be185d;
+  --hot-subtle: #fde7f1;
+  --on-hot: #ffffff;
+
+  --danger: #c4312b;
+  --danger-subtle: #fdecea;
+  --on-danger: #ffffff;
+  --success: #17794a;
+  --success-subtle: #e4f5ec;
+  --warning: #995d00;
+  --warning-subtle: #fff3d9;
+  --info: #2160a8;
+  --info-subtle: #e7f0fb;
+
+  /* Pastel chips for reward categories; text on them is plain `fg`. */
+  --tint-amber: #fde7bd;
+  --tint-mint: #d3f3e4;
+  --tint-rose: #fbdde9;
+  --tint-sky: #dbe8ff;
+  --tint-violet: #ebe2ff;
+
+  /* Two series on a chart: the brand and a cool contrast. */
+  --chart-1: #6d28d9;
+  --chart-2: #0e9fb8;
+
+  --border: #e2e0ec;
+  --border-strong: #c3c0d4;
+  --ring: #6d28d9;
+  --overlay: rgb(12 10 24 / 0.45);
+  --on-overlay: #ffffff;
+
+  --shadow-raised: 0 1px 2px rgb(20 18 31 / 0.04), 0 4px 12px -6px rgb(20 18 31 / 0.08);
+  --shadow-float:
+    0 1px 2px rgb(20 18 31 / 0.05), 0 8px 16px -4px rgb(20 18 31 / 0.08),
+    0 24px 48px -12px rgb(20 18 31 / 0.18);
+
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #0d0c14;
+  --surface: #15131f;
+  --surface-raised: #1c1a29;
+  --surface-hover: #221f31;
+  --surface-sunken: #0a0910;
+
+  --fg: #eeedf5;
+  --fg-muted: #aba8c0;
+  --fg-subtle: #858199;
+  --fg-brand: #c4b5fd;
+
+  --brand: #a78bfa;
+  --brand-hover: #b9a3fc;
+  --brand-subtle: #241c3f;
+  --on-brand: #0f0a1f;
+
+  --hot: #f472b6;
+  --hot-subtle: #3a1529;
+  --on-hot: #1a0610;
+
+  --danger: #ff7a70;
+  --danger-subtle: #3a1715;
+  --on-danger: #0b0d12;
+  --success: #5fd39a;
+  --success-subtle: #12301f;
+  --warning: #f2c14e;
+  --warning-subtle: #33270b;
+  --info: #7ab4ff;
+  --info-subtle: #13243b;
+
+  --tint-amber: #3d2e12;
+  --tint-mint: #133328;
+  --tint-rose: #3d1a2b;
+  --tint-sky: #172a48;
+  --tint-violet: #2a2048;
+
+  --chart-1: #a78bfa;
+  --chart-2: #38c6dc;
+
+  --border: #2a2739;
+  --border-strong: #3d3952;
+  --ring: #b9a3fc;
+  --overlay: rgb(0 0 0 / 0.6);
+  --on-overlay: #ffffff;
+
+  --shadow-raised: none;
+  --shadow-float:
+    0 1px 2px rgb(0 0 0 / 0.5), 0 8px 16px -4px rgb(0 0 0 / 0.45), 0 24px 48px -12px rgb(0 0 0 / 0.6);
+
+  color-scheme: dark;
+}

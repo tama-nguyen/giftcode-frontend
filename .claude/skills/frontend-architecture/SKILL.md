@@ -1,0 +1,42 @@
+---
+name: frontend-architecture
+description: Quy tắc UI và code cho frontend Next.js của giftcode (Astryx + Tailwind như Trellis, lớp API tách riêng, luồng trang game). Đọc trước khi thêm hoặc sửa màn hình, component, style, gọi API hoặc test trong frontend/.
+---
+
+# Quy tắc frontend giftcode
+
+Giải thích đầy đủ ở `../docs/FRONTEND.md` (sau khi tách repo: `docs/FRONTEND.md`). Khối Astryx trong `AGENTS.md` là hướng dẫn dùng CLI. Chỗ nào khác với file này thì file này thắng.
+
+## Giao diện
+- **Component:** mọi control dùng Astryx. Không tự viết button, input, select, dialog, table, badge, toast hay tabs. `src/ui/` chỉ chứa thứ Astryx không có, và chỉ tạo nhóm khi có từ ba component trở lên dùng chung.
+- **Trước khi dựng màn hình:** chạy `npx astryx build "<ý tưởng>"`, rồi `npx astryx template <tên>`. Đọc props bằng `npx astryx component <Tên>` trước khi dùng.
+- **Tailwind chỉ lo bố cục và khoảng cách.**
+  - Không viết lại style mà Astryx đã có.
+  - Màu chỉ dùng token ngữ nghĩa (`bg-surface`, `text-fg-muted`…). Không mã màu, không class bảng màu, không giá trị tùy ý cho màu, z-index, duration hay font.
+- **Thứ tự layer CSS:** `globals.css` là stylesheet nạp đầu tiên, khai báo `@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;` trước mọi `@import`. Không thêm reset ngoài layer.
+- **Font:** Inter (latin, vietnamese) và JetBrains Mono cho mã code. Dùng thang cỡ chữ sẵn có, không cỡ tùy ý. Số dùng `tabular-nums`.
+- **Admin:** nội dung chiếm toàn bộ chiều rộng, không có `max-w`. Thanh bên cao hết màn hình. Bảng dùng Table của Astryx theo `docs/FRONTEND.md` mục 3.
+- **Trang công khai:** làm đúng luồng ở `docs/FRONTEND.md` mục 4. Hai điều bắt buộc:
+  - code đầu tiên hiện ra mà không phải cuộn ở khổ 375×667;
+  - quảng cáo không nằm giữa các code còn dùng được và cách nút Copy ít nhất 32px.
+- **Chuyển động:** tôn trọng `prefers-reduced-motion`. Phần tử có `reveal` không được đồng thời là phần tử di chuyển khi rê chuột.
+- **Thiết kế cho khổ 375px trước.** Trang không được cuộn ngang.
+
+## Code
+- **Lớp API:**
+  - HTTP chỉ nằm trong `src/shared/api/<tài_nguyên>.ts`. Kiểu sinh từ `../backend/openapi.json` (`npm run api:types`). Không tự viết kiểu trùng với kiểu đã sinh.
+  - Dữ liệu API được đổi sang kiểu giao diện ở `src/entities/<x>/model` hoặc `features/<x>/model`. Component không nhận dữ liệu API thô.
+- **Trạng thái trên URL:** lọc, tìm, sắp xếp và trang đều nằm trên URL search params, qua một adapter chung.
+- **Server và client component:**
+  - Trang công khai là Server Component có ISR. Chỉ phần tương tác mới dùng `"use client"`.
+  - Không truyền hàm từ Server Component sang Client Component. Icon lấy qua `src/ui/icons`. Không dùng `as={Link}`; LinkProvider đã định tuyến mọi `href`.
+- **i18n:** mọi chữ hiện ra đều qua `t()`, ở cả vi và en. `src/ui/` không gọi `useTranslations`; nó nhận chữ đã dịch qua props.
+- **Kích thước file:** mỗi component một file, nên dưới 250 dòng; quá thì tách theo trách nhiệm.
+- **Phân tầng thư mục:** `app/` (route) → `features/` → `entities/` → `shared/` và `ui/`. Tầng dưới không import tầng trên.
+
+## Kiểm tra trước khi báo xong
+- `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` đều đạt. E2E Playwright đạt trên desktop và Pixel 7.
+- Chụp ảnh và tự xem lại:
+  - admin ở 1440 và 1920px, sáng và tối;
+  - trang công khai ở 375 và 1440px.
+- Không chạm tới thư mục Trellis và cổng 3210. Không commit khi chủ dự án chưa đồng ý.

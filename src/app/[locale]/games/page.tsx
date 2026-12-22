@@ -1,0 +1,36 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { AdSlot } from '@/features/site/ad-slot';
+import { PageHeader } from '@/features/site/section';
+import { isGamesVariant, parseGamesQuery } from '@/features/games/model/catalog';
+import { GamesCatalog } from '@/features/games/games-catalog';
+import { getAds, getAllGames } from '@/shared/api/public/catalog';
+import { isLocale, t } from '@/lib/i18n';
+import { pageMeta } from '@/lib/seo';
+
+// the view depends on the filters in the URL, so it renders per request; the API reads under it stay cached by tag
+export const dynamic = 'force-dynamic';
+
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const m = t(locale);
+  const meta = pageMeta(locale, '/games', m.gamesTitle, m.gamesSub);
+  // filtered and paged views keep the plain list as canonical and stay out of the index
+  return isGamesVariant(parseGamesQuery(await searchParams)) ? { ...meta, robots: { index: false, follow: true } } : meta;
+}
+
+export default async function Games({ params, searchParams }: Props) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const m = t(locale);
+  const [games, ads, sp] = await Promise.all([getAllGames(locale), getAds('game_list', locale), searchParams]);
+  return (
+    <div className="shell pb-16">
+      <PageHeader title={m.gamesTitle} subtitle={m.gamesSub} />
+      <GamesCatalog games={games} query={parseGamesQuery(sp)} locale={locale} m={m} base={`/${locale}/games`} midSlot={<AdSlot ads={ads} slotKey="list-mid" m={m} />} />
+    </div>
+  );
+}

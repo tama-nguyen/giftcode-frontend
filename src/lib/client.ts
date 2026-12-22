@@ -1,0 +1,24 @@
+'use client';
+
+import { sendEvent } from '@/shared/api/public/actions';
+
+/** Anonymous per-browser id used only to dedupe feedback votes. Not an identity, never sent with PII. */
+export function clientId(): string {
+  try {
+    let id = localStorage.getItem('cid');
+    if (!id) { id = crypto.randomUUID().replace(/-/g, '').slice(0, 32); localStorage.setItem('cid', id); }
+    return id;
+  } catch { return 'anon'; }
+}
+
+export interface TrackEvent { type: 'code_copy' | 'code_copy_all' | 'redeem_click' | 'feedback_submit' | 'share'; giftcodeId?: string; gameSlug?: string; locale?: string }
+
+/** Business events go to our own table; GA4 gets a copy only when the visitor allowed it (gtag exists only then). */
+export function track(event: TrackEvent) {
+  sendEvent(event);
+  try { window.gtag?.('event', event.type, { game: event.gameSlug, language: event.locale }); } catch { /* same */ }
+}
+
+declare global {
+  interface Window { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void; adsbygoogle?: unknown[] }
+}

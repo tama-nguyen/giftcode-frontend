@@ -1,0 +1,50 @@
+'use client';
+
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import { Selector } from '@astryxdesign/core/Selector';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { useState } from 'react';
+import { admin } from '@/shared/api/admin/client';
+import { useAction } from '../hooks';
+import { PROVIDER } from '../labels';
+import { FormDialog, Wide } from '../shared/form-dialog';
+import { SLOTS } from './ad-slots';
+
+const ANY = 'any';
+
+/** New placement. AdSense needs the ad unit id; a sponsor or affiliate card needs a title and an https link. */
+export function PlacementDialog({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+  const [slotKey, setSlotKey] = useState(SLOTS[0]!.key);
+  const [locale, setLocale] = useState(ANY);
+  const [provider, setProvider] = useState('adsense');
+  const [slotId, setSlotId] = useState('');
+  const [title, setTitle] = useState('');
+  const [url, setUrl] = useState('');
+  const [text, setText] = useState('');
+  const [enabled, setEnabled] = useState(false);
+  const { run, busy } = useAction();
+  const valid = provider === 'adsense' ? /^\d{4,30}$/.test(slotId.trim()) : !!title.trim() && /^https:\/\//.test(url.trim());
+  async function submit() {
+    const slot = SLOTS.find((s) => s.key === slotKey)!;
+    const config = provider === 'adsense' ? { slotId: slotId.trim() } : { title: title.trim(), url: url.trim(), ...(text.trim() && { text: text.trim() }) };
+    const body = { slotKey: slot.key, pageType: slot.page, locale: locale === ANY ? null : locale, provider, config, enabled };
+    if (await run(() => admin('/ads/placements', { method: 'POST', body }), 'Đã thêm vị trí.')) onDone();
+  }
+  return (
+    <FormDialog title="Thêm vị trí quảng cáo" subtitle="Mỗi vị trí và ngôn ngữ chỉ có một cấu hình." onClose={onClose} onSubmit={submit} submitLabel="Thêm vị trí" busy={busy} canSubmit={valid}>
+      <Wide><Selector label="Vị trí" options={SLOTS.map((s) => ({ value: s.key, label: s.key, description: s.where }))} value={slotKey} onChange={setSlotKey} /></Wide>
+      <Selector label="Ngôn ngữ" options={[{ value: ANY, label: 'Mọi ngôn ngữ' }, { value: 'vi', label: 'Tiếng Việt' }, { value: 'en', label: 'English' }]} value={locale} onChange={setLocale} />
+      <Selector label="Loại" options={(['adsense', 'sponsored', 'affiliate'] as const).map((p) => ({ value: p, label: PROVIDER[p]! }))} value={provider} onChange={setProvider} />
+      {provider === 'adsense' ? (
+        <Wide><TextInput label="Mã đơn vị quảng cáo (data-ad-slot)" description="Dãy số trong mã AdSense của đơn vị quảng cáo." value={slotId} onChange={(v) => setSlotId(v.replace(/\D/g, ''))} placeholder="1234567890" isRequired /></Wide>
+      ) : (
+        <>
+          <TextInput label="Tiêu đề" value={title} onChange={setTitle} isRequired />
+          <TextInput label="Đường dẫn" type="url" description="https, mở với rel=sponsored." value={url} onChange={setUrl} placeholder="https://" isRequired />
+          <Wide><TextInput label="Mô tả ngắn" value={text} onChange={setText} isOptional /></Wide>
+        </>
+      )}
+      <Wide><CheckboxInput label="Bật ngay" value={enabled} onChange={setEnabled} /></Wide>
+    </FormDialog>
+  );
+}
