@@ -6,7 +6,7 @@ import type { FeedbackKind } from '@/shared/api/contracts/public';
 export const sendFeedback = (body: { giftcodeId: string; kind: FeedbackKind; locale: string; clientId: string }) =>
   fetch('/v1/feedback', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
 
-export const sendSubmission = (body: { gameSlug: string; code: string; sourceUrl?: string; website: FormDataEntryValue | null; clientId: string }) =>
+export const sendSubmission = (body: { gameSlug: string; code: string; rewardText?: string; sourceUrl?: string; website: FormDataEntryValue | null; clientId: string }) =>
   fetch('/v1/submissions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
 
 /** Fire and forget: survives the page closing, never throws. */
