@@ -33,8 +33,8 @@ async function confirmWith(page: Page, button: string) {
 }
 async function openGame(page: Page) {
   await page.goto('/admin/games');
-  await page.getByRole('searchbox', { name: 'Tìm game' }).fill(SLUG);
-  await page.getByRole('button', { name: 'Tìm', exact: true }).click();
+  // the filter applies as you type, there is no search button
+  await page.getByRole('searchbox', { name: 'Tìm theo tên, tên khác hoặc slug' }).fill(SLUG);
   await row(page, SLUG).getByRole('link').first().click();
   await expect(page.getByRole('heading', { name: GAME, level: 1 })).toBeVisible();
 }
@@ -147,9 +147,11 @@ test('admin: code CRUD, bulk change, quick import, code links', async ({ page })
 
   await page.goto('/admin/links');
   await pick(page, page, 'Game', GAME);
-  await page.getByLabel('Nhãn').fill('E2E source');
-  await page.getByRole('textbox', { name: /^Đường dẫn/ }).fill('https://example.com/codes');
-  await page.getByRole('button', { name: 'Thêm link' }).click();
+  await page.getByRole('button', { name: 'Thêm link' }).first().click();
+  const add = page.getByRole('dialog', { name: 'Thêm link' });
+  await add.getByLabel('Nhãn').fill('E2E source');
+  await add.getByRole('textbox', { name: /^Đường dẫn/ }).fill('https://example.com/codes');
+  await add.getByRole('button', { name: 'Thêm link' }).click();
   await expect(page.getByRole('link', { name: /E2E source/ })).toBeVisible();
   await page.getByRole('button', { name: 'Đã xem' }).first().click();
   await expect(page.getByText(/Đã xem vừa xong/)).toBeVisible();
@@ -158,14 +160,14 @@ test('admin: code CRUD, bulk change, quick import, code links', async ({ page })
 test('admin: review queue shows pending codes and approves one', async ({ page }) => {
   await login(page);
   await page.goto('/admin/review');
-  await expect(page.getByRole('tab', { name: /Chờ duyệt/ })).toHaveAttribute('aria-selected', 'true');
-  const pending = page.getByRole('tabpanel').getByRole('row').filter({ has: page.getByRole('button', { name: 'Đăng', exact: true }) });
+  await expect(page.getByRole('radio', { name: /Chờ duyệt/ })).toBeChecked();
+  const pending = page.getByRole('row').filter({ has: page.getByRole('button', { name: /^Đăng / }) });
   await expect(pending.first().or(page.getByText('Đã duyệt hết'))).toBeVisible();
   if (!(await pending.count())) return;
   // the row checkbox is named "Chọn <code>"
   const code = /"Chọn (.+)"/.exec(await pending.first().getByRole('checkbox').ariaSnapshot())?.[1] ?? '';
   expect(code).not.toBe('');
-  await pending.first().getByRole('button', { name: 'Đăng', exact: true }).click();
+  await pending.first().getByRole('button', { name: /^Đăng / }).click();
   await confirmWith(page, 'Chuyển trạng thái');
   await toast(page, 'Đã chuyển sang');
   await expect(row(page, code)).toHaveCount(0);
@@ -197,10 +199,10 @@ test('admin: ads master switch and placement form (owner only)', async ({ page }
 test('admin: workers view shows a live worker and can run a maintenance job', async ({ page }) => {
   await login(page);
   await page.goto('/admin/workers');
-  await expect(page.getByText('Đang chạy', { exact: true }).first()).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByText(/Tiến trình nền đang chạy/)).toBeVisible({ timeout: 90_000 });
   await expect(row(page, 'scheduler-tick')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Hàng tác vụ' })).toBeVisible();
-  await row(page, 'cleanup').getByRole('button', { name: 'Chạy ngay' }).click();
+  await row(page, 'cleanup').getByRole('button', { name: 'Chạy cleanup ngay' }).click();
   await toast(page, 'Đã xếp lịch chạy cleanup.');
 });
 
