@@ -1,51 +1,48 @@
-import Image from 'next/image';
-import { Badge } from '@astryxdesign/core/Badge';
-import Link from 'next/link';
-import type { CSSProperties } from 'react';
-import { accentFor } from '@/lib/accent';
-import { timeAgo } from '@/lib/format';
-import { fill, type Locale, type Messages } from '@/lib/i18n';
-import { cn } from '@/ui/lib/cn';
+import { ClickableCard } from '@astryxdesign/core/ClickableCard';
+import { Grid } from '@astryxdesign/core/Grid';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
+import { type Locale, type Messages } from '@/lib/i18n';
 import type { GameCardView } from '@/entities/game/model/game-card';
-import { GameIcon } from './game-icon';
+import { GameCover } from './game-cover';
 
 export type GameCardData = GameCardView;
 type Words = Pick<Messages, 'codes' | 'noCodesYet' | 'liveCount' | 'updated' | 'justNow' | 'minutesAgo' | 'hoursAgo' | 'daysAgo'>;
 
 /**
- * Game tile: the key art on top (or the game's colour with its initial), the icon overlapping it,
- * then name, live-code count and when it last changed. The whole tile is one link.
+ * One game, the way TapTap shows one (docs/FRONTEND.md 2b.1): the art leads; under it the name in
+ * bold with game type and developer, and on the right the live-code count large in the brand colour,
+ * where TapTap puts its score. No border or fill; the whole tile is one link.
  */
 export function GameCard({ game, locale, m, eager = false }: { game: GameCardData; locale: Locale; m: Words; eager?: boolean }) {
   const n = game.activeCodeCount;
-  const accent = accentFor(game.slug, game.accentColor);
+  const meta = [game.genre, game.developer].filter(Boolean).join(' · ');
   return (
-    <Link href={`/${locale}/games/${game.slug}/codes`} prefetch={false} className="group flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface transition-[translate,border-color,box-shadow] duration-normal hover:border-brand hover:shadow-float motion-safe:hover:-translate-y-0.5">
-      <span
-        aria-hidden
-        style={{ '--accent': accent, backgroundImage: 'radial-gradient(120% 120% at 20% 0%, color-mix(in oklab, var(--accent) 70%, var(--on-overlay)), var(--accent) 60%, color-mix(in oklab, var(--accent) 65%, var(--fg)))' } as CSSProperties}
-        className="relative block aspect-video overflow-hidden"
-      >
-        {game.coverUrl
-          ? <Image unoptimized src={game.coverUrl} alt="" width={320} height={180} loading={eager ? 'eager' : 'lazy'} decoding="async" referrerPolicy="no-referrer" className="size-full object-cover transition-transform duration-slow group-hover:scale-105" />
-          : <span className="grid size-full place-items-center text-title font-bold uppercase text-on-overlay/90">{game.name.trim().slice(0, 2)}</span>}
-        {n > 0 && <span className="absolute right-2 top-2"><Badge variant="success" label={fill(m.liveCount, { n })} /></span>}
-      </span>
-      <span className="flex min-w-0 flex-1 items-start gap-2.5 p-3">
-        <GameIcon game={{ ...game, coverUrl: null }} px={44} className="-mt-7 size-11 shadow-raised ring-2 ring-surface" />
-        <span className="min-w-0 flex-1">
-          <span className="line-clamp-2 break-words text-body font-semibold leading-snug group-hover:text-fg-brand">{game.name}</span>
-          <span className={cn('mt-0.5 block truncate text-meta', n > 0 ? 'text-fg-muted' : 'text-fg-subtle')}>
-            {game.updatedAt ? <><span className="max-sm:hidden">{m.updated} </span><time dateTime={game.updatedAt}>{timeAgo(game.updatedAt, m)}</time></> : n > 0 ? `${n} ${m.codes}` : m.noCodesYet}
-          </span>
-        </span>
-      </span>
-    </Link>
+    <ClickableCard label={game.name} href={`/${locale}/games/${game.slug}/codes`} padding={0} variant="transparent" height="100%">
+      <VStack gap={3}>
+        <GameCover game={game} sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw" isEager={eager} />
+        <HStack gap={3} align="start" justify="between">
+          <VStack gap={0.5} className="min-w-0 flex-1">
+            <Text size="lg" weight="bold" maxLines={1}>{game.name}</Text>
+            <Text type="supporting" maxLines={1}>{meta || '\u00a0'}</Text>
+          </VStack>
+          {n > 0
+            ? (
+              <VStack gap={0} align="end" className="shrink-0">
+                <Text type="supporting" size="xsm" weight="semibold">{m.codes}</Text>
+                <Text size="2xl" weight="bold" color="accent" hasTabularNumbers>{String(n)}</Text>
+              </VStack>
+            )
+            : <Text type="supporting">{m.noCodesYet}</Text>}
+        </HStack>
+      </VStack>
+    </ClickableCard>
   );
 }
 
-export const gameGrid = 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6';
-
-export const GameGrid = ({ games, locale, m, className }: { games: GameCardData[]; locale: Locale; m: Words; className?: string }) => (
-  <ul className={cn(gameGrid, className)}>{games.map((g, i) => <li key={g.slug} className="min-w-0"><GameCard game={g} locale={locale} m={m} eager={i < 4} /></li>)}</ul>
+export const GameGrid = ({ games, locale, m }: { games: GameCardData[]; locale: Locale; m: Words; className?: string }) => (
+  <Grid columns={{ minWidth: 280, max: 3 }} columnGap={6} rowGap={8}>
+    {games.map((g, i) => <GameCard key={g.slug} game={g} locale={locale} m={m} eager={i < 3} />)}
+  </Grid>
 );

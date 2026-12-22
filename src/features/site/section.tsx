@@ -1,35 +1,47 @@
-import { ArrowRight } from '@/ui/icons/lucide';
-import Link from 'next/link';
+import { Button } from '@astryxdesign/core/Button';
+import { Heading } from '@astryxdesign/core/Heading';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
 import type { ReactNode } from 'react';
-import { cn } from '@/ui/lib/cn';
+import { ArrowRight } from '@/ui/icons/lucide';
 
-/** Full-width band with a heading row. `tone="tint"` gives the light grey band that separates neighbours. */
-export function Section({ id, eyebrow, title, subtitle, more, tone = 'plain', children, className }: {
+/**
+ * A titled band on a public page. Every page uses the same heading row (title, one line of support,
+ * an optional "view all" on the right), so the site reads as one system. `tone` is kept for callers;
+ * bands are no longer tinted.
+ */
+export function Section({ id, title, subtitle, more, children }: {
   id: string; eyebrow?: string; title: string; subtitle?: string; more?: { href: string; label: string }; tone?: 'plain' | 'tint'; children: ReactNode; className?: string;
 }) {
   return (
-    <section aria-labelledby={id} className={cn('py-10 sm:py-16', tone === 'tint' && 'border-y border-border bg-surface', className)}>
+    <section aria-labelledby={id} className="py-6 sm:py-8">
       <div className="shell">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 sm:mb-8">
-          <div className="min-w-0">
-            {eyebrow && <p className="mb-1 text-small font-semibold text-fg-brand">{eyebrow}</p>}
-            <h2 id={id} className="text-title font-bold tracking-tight sm:text-display">{title}</h2>
-            {subtitle && <p className="mt-1.5 max-w-xl text-base text-fg-muted">{subtitle}</p>}
-          </div>
-          {more && <Link href={more.href} className="group inline-flex min-h-10 items-center gap-1.5 text-body font-semibold text-fg-brand hover:underline">{more.label}<ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden /></Link>}
-        </div>
-        {children}
+        <VStack gap={4}>
+          {/* "view all" stays on the title's row at every width; the subtitle wraps under the title */}
+          <HStack gap={3} align="start" justify="between">
+            <VStack gap={1} className="min-w-0 flex-1">
+              <Heading level={2} id={id}>{title}</Heading>
+              {subtitle && <Text color="secondary">{subtitle}</Text>}
+            </VStack>
+            {more && <span className="shrink-0"><Button label={more.label} href={more.href} variant="ghost" size="sm" endContent={<ArrowRight className="size-4" aria-hidden />} /></span>}
+          </HStack>
+          {children}
+        </VStack>
       </div>
     </section>
   );
 }
 
-export function PageHeader({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
+/** The first block of a page: its one h1, one line of support, then optional controls. */
+export function PageHeader({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children?: ReactNode }) {
   return (
-    <header className="pb-5 pt-6 sm:pb-8 sm:pt-10">
-      <h1 className="text-title font-bold tracking-tight sm:text-display">{title}</h1>
-      {subtitle && <p className="mt-2.5 max-w-2xl text-base leading-relaxed text-fg-muted">{subtitle}</p>}
-      {children}
+    <header className="pb-4 pt-6 sm:pt-8">
+      <VStack gap={2}>
+        <Heading level={1}>{title}</Heading>
+        {subtitle && <Text color="secondary">{subtitle}</Text>}
+        {children}
+      </VStack>
     </header>
   );
 }
