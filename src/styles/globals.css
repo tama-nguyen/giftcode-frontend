@@ -218,6 +218,15 @@
   z-index: var(--z-tooltip);
 }
 
+/*
+ * Dark fade under text laid over game art (docs/FRONTEND.md 2b.1, the featured block): the text
+ * inside sits in an Astryx MediaTheme, so it switches to light tokens. The one gradient the public
+ * site uses; it carries contrast, not decoration.
+ */
+@utility media-scrim {
+  background: linear-gradient(to top, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.35) 60%, transparent);
+}
+
 /* The public page column: full width on phones, capped and centred from tablets up. */
 @utility shell {
   width: 100%;
