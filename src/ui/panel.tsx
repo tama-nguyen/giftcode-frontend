@@ -1,24 +1,44 @@
+import { Card } from '@astryxdesign/core/Card';
+import { Divider } from '@astryxdesign/core/Divider';
+import { Heading } from '@astryxdesign/core/Heading';
+import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
 import type { ReactNode } from 'react';
 import { cn } from '@/ui/lib/cn';
 
+type PanelProps = {
+  title?: ReactNode; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode; footer?: ReactNode;
+  /** Tables and lists run edge to edge under a divider; anything else gets the card's inner padding. */
+  flush?: boolean; className?: string; id?: string;
+};
+
 /**
- * A titled surface for dashboard widgets and settings sections: header (title, subtitle, actions)
- * over a body. Astryx Card has no header slot, so this is the one place that layout lives.
+ * One block of a page, as the TableCard of the Astryx dashboard template: an Astryx Card with a
+ * heading, one supporting line and the block's actions over its body, and an optional footer.
+ * Every admin block uses it, so blocks look alike from page to page.
  */
-export function Panel({ title, subtitle, actions, children, className, bodyClassName, id }: { title?: ReactNode; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; bodyClassName?: string; id?: string }) {
+export function Panel({ title, subtitle, actions, children, footer, flush = false, className, id }: PanelProps) {
   const headingId = id ? `${id}-title` : undefined;
+  const hasHeader = !!(title || actions);
   return (
-    <section aria-labelledby={headingId} className={cn('flex min-w-0 flex-col rounded-card border border-border bg-surface', className)}>
-      {(title || actions) && (
-        <div className="flex flex-wrap items-start justify-between gap-3 px-5 pb-3 pt-4">
-          <div className="min-w-0">
-            {title && <h2 id={headingId} className="text-section font-semibold text-fg">{title}</h2>}
-            {subtitle && <p className="mt-0.5 text-small text-fg-muted">{subtitle}</p>}
-          </div>
-          {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
-        </div>
-      )}
-      <div className={cn('min-w-0 flex-1', bodyClassName)}>{children}</div>
-    </section>
+    <VStack as="section" aria-labelledby={headingId} className={cn('min-w-0', className)}>
+      <Card padding={0} height="100%">
+        <VStack height="100%">
+          {hasHeader && (
+            <HStack gap={3} vAlign="start" wrap="wrap" paddingInline={5} paddingBlockStart={4} paddingBlockEnd={flush ? 3 : 0}>
+              <StackItem size="fill">
+                <VStack gap={0.5}>
+                  {title && <Heading level={4} accessibilityLevel={3} id={headingId}>{title}</Heading>}
+                  {subtitle && <Text type="supporting" color="secondary">{subtitle}</Text>}
+                </VStack>
+              </StackItem>
+              {actions && <HStack gap={2} vAlign="center" wrap="wrap">{actions}</HStack>}
+            </HStack>
+          )}
+          {flush ? <>{hasHeader && <Divider />}<VStack className="min-w-0">{children}</VStack></> : <VStack gap={4} padding={5}>{children}</VStack>}
+          {footer && <><Divider /><HStack gap={3} vAlign="center" hAlign="between" wrap="wrap" paddingInline={5} paddingBlock={3}>{footer}</HStack></>}
+        </VStack>
+      </Card>
+    </VStack>
   );
 }

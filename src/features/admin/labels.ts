@@ -7,6 +7,8 @@ type Label = { text: string; tone: BadgeVariant };
 export const CODE_TONE: Record<CodeStatus, BadgeVariant> = { PENDING: 'warning', ANNOUNCED: 'info', ACTIVE: 'success', UNKNOWN: 'orange', EXPIRED: 'neutral', INVALID: 'error', REJECTED: 'neutral' };
 export const GAME_TONE: Record<GameStatus, BadgeVariant> = { published: 'success', draft: 'warning', archived: 'neutral' };
 export const HEALTH_TONE: Record<SourceHealth, BadgeVariant> = { ok: 'success', idle: 'neutral', failing: 'error', paused: 'error', stale: 'warning' };
+/** The same health as a StatusDot, where a list row has room for a dot but not a badge. */
+export const HEALTH_DOT: Record<SourceHealth, 'success' | 'warning' | 'error' | 'neutral'> = { ok: 'success', idle: 'neutral', failing: 'error', paused: 'error', stale: 'warning' };
 const RUN_TONE: Record<string, BadgeVariant> = { succeeded: 'success', failed: 'error', running: 'info' };
 export const runTone = (s: string): BadgeVariant => RUN_TONE[s] ?? 'neutral';
 
@@ -28,6 +30,8 @@ const nf = new Intl.NumberFormat('vi');
 export const num = (n: number | string) => nf.format(Number(n));
 export const dateTime = (iso: string) => new Intl.DateTimeFormat('vi', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso));
 export const dateOnly = (iso: string) => new Intl.DateTimeFormat('vi', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(iso));
+/** dd/mm/yyyy, for table cells where the medium date would be cut. */
+export const dateShort = (iso: string) => new Intl.DateTimeFormat('vi', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso));
 
 /** "5 phút trước"; pair it with the absolute time in a tooltip (see shared/when.tsx). */
 export function ago(iso: string | null | undefined, now = Date.now()): string {

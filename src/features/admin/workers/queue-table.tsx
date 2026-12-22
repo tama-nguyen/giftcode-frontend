@@ -1,10 +1,15 @@
 'use client';
 
-import { Button } from '@astryxdesign/core/Button';
+import { Icon } from '@astryxdesign/core/Icon';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { VStack } from '@astryxdesign/core/Stack';
 import { pixel, proportional, Table } from '@astryxdesign/core/Table';
+import { Text } from '@astryxdesign/core/Text';
+import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden';
 import type { Queue } from '@/shared/api/contracts/admin';
 import { Play } from '@/ui/icons/lucide';
 import { num } from '../labels';
+import { RowActions } from '../shared/row-actions';
 import { When } from '../shared/when';
 
 export const QUEUE_TEXT: Record<string, string> = {
@@ -13,7 +18,7 @@ export const QUEUE_TEXT: Record<string, string> = {
 };
 
 type Row = Queue & Record<string, unknown>;
-const n = (v: number, danger = false) => <span className={danger && v ? 'font-semibold tabular-nums text-danger' : 'tabular-nums'}>{num(v)}</span>;
+const n = (v: number, warn = false) => <Text hasTabularNumbers weight={warn && v ? 'semibold' : undefined} color={!v ? 'secondary' : undefined}>{num(v)}</Text>;
 
 export function QueueTable({ queues, owner, busy, onRun }: { queues: Queue[]; owner: boolean; busy: boolean; onRun: (name: string) => void }) {
   return (
@@ -23,18 +28,19 @@ export function QueueTable({ queues, owner, busy, onRun }: { queues: Queue[]; ow
       density="compact"
       dividers="rows"
       hasHover
-      isStriped
       textOverflow="truncate"
       columns={[
-        { key: 'name', header: 'Tác vụ', width: proportional(1.6, { minWidth: 220 }), renderCell: (q) => <div className="min-w-0 py-0.5"><p className="truncate font-mono text-small font-semibold">{q.name}</p><p className="truncate text-meta text-fg-muted">{QUEUE_TEXT[q.name] ?? ''}</p></div> },
-        { key: 'cron', header: 'Lịch', width: pixel(120), renderCell: (q) => <span className="font-mono text-small text-fg-muted">{q.cron ?? '—'}</span> },
+        { key: 'name', header: 'Tác vụ', width: proportional(1.6, { minWidth: 220 }), renderCell: (q) => <VStack gap={0.5}><Text type="code" weight="semibold" maxLines={1}>{q.name}</Text><Text type="supporting" color="secondary" maxLines={1}>{QUEUE_TEXT[q.name] ?? (q.cron ? `Lịch ${q.cron}` : '')}</Text></VStack> },
         { key: 'waiting', header: 'Chờ', width: pixel(72), align: 'end', renderCell: (q) => n(q.counts.created + q.counts.retry) },
-        { key: 'active', header: 'Đang chạy', width: pixel(92), align: 'end', renderCell: (q) => n(q.counts.active) },
+        { key: 'active', header: 'Đang chạy', width: pixel(96), align: 'end', renderCell: (q) => n(q.counts.active) },
         { key: 'completed', header: 'Xong', width: pixel(80), align: 'end', renderCell: (q) => n(q.counts.completed) },
         { key: 'failed', header: 'Lỗi', width: pixel(72), align: 'end', renderCell: (q) => n(q.counts.failed, true) },
-        { key: 'lastOkAt', header: 'Thành công gần nhất', width: pixel(150), renderCell: (q) => <When iso={q.lastOkAt} /> },
-        { key: 'lastFailedAt', header: 'Lỗi gần nhất', width: pixel(130), renderCell: (q) => <When iso={q.lastFailedAt} /> },
-        { key: 'run', header: <span className="sr-only">Thao tác</span>, width: pixel(120), align: 'end', renderCell: (q) => (owner && q.runnable ? <Button label="Chạy ngay" size="sm" icon={<Play className="size-4" aria-hidden />} isDisabled={busy} onClick={() => onRun(q.name)} /> : null) },
+        { key: 'lastOkAt', header: 'Chạy tốt', width: pixel(128), renderCell: (q) => <Text color="secondary"><When iso={q.lastOkAt} /></Text> },
+        { key: 'lastFailedAt', header: 'Lỗi gần nhất', width: pixel(128), renderCell: (q) => <Text color="secondary"><When iso={q.lastFailedAt} /></Text> },
+        {
+          key: 'run', header: <VisuallyHidden>Thao tác</VisuallyHidden>, width: pixel(64), align: 'end',
+          renderCell: (q) => (owner && q.runnable ? <RowActions label={q.name}><IconButton label={`Chạy ${q.name} ngay`} tooltip="Chạy ngay" size="sm" variant="ghost" icon={<Icon icon={Play} />} isDisabled={busy} onClick={() => onRun(q.name)} /></RowActions> : null),
+        },
       ]}
     />
   );

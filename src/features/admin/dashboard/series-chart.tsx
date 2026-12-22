@@ -1,6 +1,9 @@
 'use client';
 
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from 'recharts';
+import { Card } from '@astryxdesign/core/Card';
+import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
 import type { SeriesDay } from '@/shared/api/contracts/admin';
 import { num } from '../labels';
 import type { SeriesLine } from './codes-chart';
@@ -12,10 +15,12 @@ const tick = { fill: 'var(--fg-subtle)', fontSize: 12 };
 export function SeriesChart({ rows, lines, title, dateLabel }: { rows: SeriesDay[]; lines: SeriesLine[]; title: string; dateLabel: string }) {
   const [main, ...rest] = lines;
   const tip = ({ active, payload, label }: Pick<TooltipContentProps, 'active' | 'payload' | 'label'>) => (active && payload?.length ? (
-    <div className="rounded-control border border-border bg-surface px-3 py-2 text-small shadow-float">
-      <p className="mb-1 font-semibold text-fg">{short(String(label))}</p>
-      {lines.map((l) => <p key={l.key} className="flex items-center gap-2 text-fg-muted"><span className="size-2 rounded-full" style={{ background: l.color }} />{l.name}<strong className="ml-auto pl-4 font-semibold text-fg tabular-nums">{num(Number(payload.find((p) => p.dataKey === l.key)?.value ?? 0))}</strong></p>)}
-    </div>
+    <Card padding={3} elevation="med">
+      <VStack gap={1}>
+        <Text weight="semibold">{short(String(label))}</Text>
+        {lines.map((l) => <HStack key={l.key} gap={2} vAlign="center"><svg width="8" height="8" aria-hidden><circle cx="4" cy="4" r="4" fill={l.color} /></svg><Text type="supporting" color="secondary">{l.name}</Text><Text weight="semibold" hasTabularNumbers>{num(Number(payload.find((p) => p.dataKey === l.key)?.value ?? 0))}</Text></HStack>)}
+      </VStack>
+    </Card>
   ) : null);
   return (
     <>
@@ -27,7 +32,7 @@ export function SeriesChart({ rows, lines, title, dateLabel }: { rows: SeriesDay
             <XAxis dataKey="date" tickFormatter={short} tick={tick} tickLine={false} axisLine={{ stroke: 'var(--border)' }} minTickGap={28} dy={6} />
             <YAxis tick={tick} tickLine={false} axisLine={false} allowDecimals={false} width={44} />
             <Tooltip content={tip} cursor={{ stroke: 'var(--border-strong)', strokeWidth: 1 }} />
-            {rest.map((l) => <Area key={l.key} type="monotone" dataKey={l.key} stroke={l.color} strokeWidth={1.75} strokeDasharray={l.key === 'copies' ? '3 4' : undefined} fill="none" dot={false} activeDot={{ r: 3.5, stroke: 'var(--surface)', strokeWidth: 2, fill: l.color }} isAnimationActive={false} />)}
+            {rest.map((l) => <Area key={l.key} type="monotone" dataKey={l.key} stroke={l.color} strokeWidth={1.75} fill="none" dot={false} activeDot={{ r: 3.5, stroke: 'var(--surface)', strokeWidth: 2, fill: l.color }} isAnimationActive={false} />)}
             {main && <Area type="monotone" dataKey={main.key} stroke={main.color} strokeWidth={2.5} fill="url(#fill-main)" dot={false} activeDot={{ r: 4.5, stroke: 'var(--surface)', strokeWidth: 2, fill: main.color }} isAnimationActive={false} />}
           </AreaChart>
         </ResponsiveContainer>
