@@ -33,3 +33,18 @@ export const inlineName = (hub: Hub) => (hub.kind === 'category' && /^\p{Lu}\p{L
 
 /** The category the home page and menu put forward. */
 export const ANIME = 'anime';
+
+/** Categories that say what a game looks or feels like, not how it plays. */
+const THEMES: ReadonlySet<string> = new Set(['anime', 'fantasy', 'sci-fi', 'historical', 'martial-arts', 'horror']);
+
+export type HubGroupKey = 'genre' | 'theme' | 'ecosystem';
+export interface HubGroup { key: HubGroupKey; hubs: Hub[]; more: boolean }
+
+/** The landing pages in three short lists for the side menu, biggest first; `more` when a list was cut to `limit`. */
+export function hubGroups(hubs: Hub[], limit = 6): HubGroup[] {
+  const of = (h: Hub): HubGroupKey => (h.kind === 'ecosystem' ? 'ecosystem' : THEMES.has(h.slug) ? 'theme' : 'genre');
+  return (['genre', 'theme', 'ecosystem'] as const)
+    .map((key) => ({ key, all: hubs.filter((h) => of(h) === key) }))
+    .filter((g) => g.all.length > 0)
+    .map(({ key, all }) => ({ key, hubs: all.slice(0, limit), more: all.length > limit }));
+}

@@ -15,7 +15,7 @@ import { publicBootScript } from '@/lib/boot-script';
 import { env, needsConsent } from '@/lib/env';
 import { fontVars } from '@/lib/fonts';
 import { AstryxProviders } from '@/shared/providers/astryx-providers';
-import { ANIME, hubsFrom } from '@/lib/hubs';
+import { ANIME, hubGroups, hubsFrom } from '@/lib/hubs';
 import { isLocale, LOCALES, t } from '@/lib/i18n';
 import { sitePageMeta } from '@/lib/seo';
 
@@ -36,6 +36,8 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const m = t(locale);
   const [games, site] = await Promise.all([getAllGames(locale).catch(() => []), getSite(locale)]);
   const hubs = hubsFrom(games, locale);
+  const groupLabels = { genre: m.genres, theme: m.navThemes, ecosystem: m.navEcosystems };
+  const navGroups = hubGroups(hubs).map((g) => ({ key: g.key, label: groupLabels[g.key], more: g.more, items: g.hubs.map((h) => ({ href: `/${locale}/games/${h.slug}`, name: h.name })) }));
   const { gaId, adsId, gtmId } = site.tracking;
   const asksConsent = needsConsent(gaId, adsId, gtmId);
   return (
@@ -50,8 +52,8 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <div className="flex-1 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
           <aside className="max-lg:hidden">
             <span className="sticky top-16 block h-[calc(100dvh-4rem)]">
-              <PublicSideNav asksConsent={asksConsent} locale={locale} otherLocale={LOCALES.find((l) => l !== locale)!} hubs={hubs.map((h) => ({ href: `/${locale}/games/${h.slug}`, name: h.name }))}
-                labels={{ home: m.home, games: m.games, allGames: m.allGames, latest: m.latest, trending: m.trending, search: m.searchTitle, submit: m.submit, language: m.language, appearance: m.appearance, about: m.about, contact: m.contact, privacy: m.privacy, terms: m.terms, siteName: site.siteName, cookieSettings: m.cookieSettings }} socials={socialLinks(site.socials, m)} />
+              <PublicSideNav asksConsent={asksConsent} locale={locale} otherLocale={LOCALES.find((l) => l !== locale)!} groups={navGroups}
+                labels={{ home: m.home, games: m.games, latest: m.latest, trending: m.trending, browse: m.browse, viewAll: m.viewAll, language: m.language, appearance: m.appearance, about: m.about, contact: m.contact, privacy: m.privacy, terms: m.terms, siteName: site.siteName, cookieSettings: m.cookieSettings }} socials={socialLinks(site.socials, m)} />
             </span>
           </aside>
           <VStack gap={0} className="min-w-0">
