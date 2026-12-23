@@ -20,11 +20,25 @@ describe('game form body', () => {
     const created = gameBody(f, false);
     expect(created).toMatchObject({ slug: 'my-game', ecosystem: 'other', platformSlugs: ['ios', 'android'] });
     expect(created).not.toHaveProperty('store');
+    expect(created).not.toHaveProperty('screenshots');
     expect(created['developer']).toBeUndefined();
     expect(Object.keys(created['translations'] as object)).toEqual(['vi']);
     const edited = gameBody(f, true);
     expect(edited['developer']).toBeNull();
+    expect(edited['screenshots']).toEqual([]);
+    expect(edited).not.toHaveProperty('coverMediaId');
     expect(edited['accentColor']).toBeNull();
     expect(edited['store']).toEqual({ appStoreId: null, googlePlayId: null, robloxPlaceId: null, steamAppId: null });
+  });
+
+  it('sends every field the API accepts, under its API names', () => {
+    const f = form([
+      ['slug', 'game'], ['category', 'rpg'], ['bannerUrl', 'https://cdn.example/b.png'], ['screenshots', ' https://cdn.example/1.png?a=1,2 \n\nhttps://cdn.example/2.png '],
+      ['removeCover', 'on'], ['name_en', 'Game'], ['seoTitle_en', ''],
+    ]);
+    expect(gameBody(f, true)).toMatchObject({
+      categorySlugs: ['rpg'], platformSlugs: [], bannerUrl: 'https://cdn.example/b.png', screenshots: ['https://cdn.example/1.png?a=1,2', 'https://cdn.example/2.png'], coverMediaId: null,
+      translations: { en: { name: 'Game', seoTitle: null } },
+    });
   });
 });

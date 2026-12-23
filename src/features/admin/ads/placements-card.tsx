@@ -33,12 +33,12 @@ export function PlacementsCard({ items, busy, onToggle, onDelete, onAdded }: { i
           <Table
             data={items as Row[]} idKey="id" density="compact" dividers="rows" hasHover textOverflow="truncate"
             columns={[
-              { key: 'slot_key', header: 'Vị trí', width: proportional(2, { minWidth: 200 }), renderCell: (p) => <VStack gap={0.5}><Text type="code" weight="semibold" maxLines={1}>{p.slot_key}</Text><Text type="supporting" color="secondary" maxLines={1}>{slotWhere(p.slot_key) ?? 'Trang công khai chưa có vị trí này'}</Text></VStack> },
-              { key: 'page_type', header: 'Trang', width: pixel(120), renderCell: (p) => <Text maxLines={1}>{PAGE_TYPE[p.page_type] ?? p.page_type}</Text> },
+              { key: 'slotKey', header: 'Vị trí', width: proportional(2, { minWidth: 200 }), renderCell: (p) => <VStack gap={0.5}><Text type="code" weight="semibold" maxLines={1}>{p.slotKey}</Text><Text type="supporting" color="secondary" maxLines={1}>{slotWhere(p.slotKey) ?? 'Trang công khai chưa có vị trí này'}</Text></VStack> },
+              { key: 'pageType', header: 'Trang', width: pixel(120), renderCell: (p) => <Text maxLines={1}>{PAGE_TYPE[p.pageType] ?? p.pageType}</Text> },
               { key: 'provider', header: 'Loại', width: proportional(1, { minWidth: 140 }), renderCell: (p) => <VStack gap={0.5}><Text maxLines={1}>{PROVIDER[p.provider] ?? p.provider}</Text><Text type="supporting" color="secondary" maxLines={1}>{detail(p)}</Text></VStack> },
               { key: 'locale', header: 'Ngôn ngữ', width: pixel(88), renderCell: (p) => <Text>{p.locale ? p.locale.toUpperCase() : 'Mọi'}</Text> },
-              { key: 'enabled', header: 'Bật', width: pixel(64), renderCell: (p) => <Switch label={`Bật vị trí ${p.slot_key}`} isLabelHidden size="sm" value={p.enabled} isDisabled={busy} onChange={() => onToggle(p)} /> },
-              { key: 'actions', header: <VisuallyHidden>Thao tác</VisuallyHidden>, width: pixel(56), align: 'end', renderCell: (p) => <RowActions label={p.slot_key} isDisabled={busy} menu={[{ label: 'Xóa vị trí', icon: Trash2, variant: 'destructive' as const, onClick: () => onDelete(p) }]} /> },
+              { key: 'enabled', header: 'Bật', width: pixel(64), renderCell: (p) => <Switch label={`Bật vị trí ${p.slotKey}`} isLabelHidden size="sm" value={p.enabled} isDisabled={busy} onChange={() => onToggle(p)} /> },
+              { key: 'actions', header: <VisuallyHidden>Thao tác</VisuallyHidden>, width: pixel(56), align: 'end', renderCell: (p) => <RowActions label={p.slotKey} isDisabled={busy} menu={[{ label: 'Xóa vị trí', icon: Trash2, variant: 'destructive' as const, onClick: () => onDelete(p) }]} /> },
             ]}
           />
         )}

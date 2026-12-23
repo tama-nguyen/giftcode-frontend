@@ -3,15 +3,15 @@
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Skeleton } from '@astryxdesign/core/Skeleton';
 import { Switch } from '@astryxdesign/core/Switch';
-import type { AdsOverview, Placement } from '@/shared/api/contracts/admin';
+import type { AdKind, Placement } from '@/shared/api/contracts/admin';
 import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack';
 import { StatusDot } from '@astryxdesign/core/StatusDot';
 import { Text } from '@astryxdesign/core/Text';
 import { Lock } from '@/ui/icons/lucide';
 import { Panel } from '@/ui/panel';
 import { PageHeader } from '@/ui/page-header';
-import { admin } from '@/shared/api/admin/client';
-import { useAction, useAdmin } from '../hooks';
+import { deletePartner, deletePlacement, getAdsOverview, setAdsEnabled, togglePartner, togglePlacement, type PartnerKind } from '@/shared/api/admin/ads';
+import { useAction, useAdminQuery } from '../hooks';
 import { useConfirm } from '../shared/confirm';
 import { PageSections, SettingsSection } from '../shared/page-section';
 import { useGames } from '../shared/game-select';
@@ -27,18 +27,18 @@ export function AdsPage() {
 }
 
 function AdsOwnerView() {
-  const { data, error, reload } = useAdmin<AdsOverview>('/ads');
+  const { data, error, reload } = useAdminQuery(['ads'], getAdsOverview);
   const { games } = useGames();
   const { run, busy } = useAction();
   const confirm = useConfirm();
   const act = (fn: () => Promise<unknown>, done: string) => run(fn, done).then((ok) => { if (ok) void reload(); });
-  const setGlobal = (enabled: boolean) => act(() => admin('/ads/enabled', { method: 'PUT', body: { enabled } }), enabled ? 'Đã bật quảng cáo trên toàn trang.' : 'Đã tắt quảng cáo trên toàn trang.');
-  const toggle = (kind: 'placements' | 'sponsored' | 'affiliates', id: string, enabled: boolean) => act(() => admin(`/ads/toggle/${kind}/${id}`, { method: 'PATCH', body: { enabled } }), enabled ? 'Đã bật.' : 'Đã tắt.');
+  const setGlobal = (enabled: boolean) => act(() => setAdsEnabled(enabled), enabled ? 'Đã bật quảng cáo trên toàn trang.' : 'Đã tắt quảng cáo trên toàn trang.');
+  const toggle = (kind: AdKind, id: string, enabled: boolean) => act(() => (kind === 'placements' ? togglePlacement(id, enabled) : togglePartner(kind, id, enabled)), enabled ? 'Đã bật.' : 'Đã tắt.');
   async function removePlacement(p: Placement) {
-    if ((await confirm({ title: `Xóa vị trí ${p.slot_key}?`, confirm: 'Xóa', danger: true })).ok) await act(() => admin(`/ads/placements/${p.id}`, { method: 'DELETE' }), 'Đã xóa vị trí.');
+    if ((await confirm({ title: `Xóa vị trí ${p.slotKey}?`, confirm: 'Xóa', danger: true })).ok) await act(() => deletePlacement(p.id), 'Đã xóa vị trí.');
   }
-  async function removeItem(kind: 'sponsored' | 'affiliates', id: string, label: string) {
-    if ((await confirm({ title: `Xóa "${label}"?`, confirm: 'Xóa', danger: true })).ok) await act(() => admin(`/ads/${kind}/${id}`, { method: 'DELETE' }), 'Đã xóa.');
+  async function removeItem(kind: PartnerKind, id: string, label: string) {
+    if ((await confirm({ title: `Xóa "${label}"?`, confirm: 'Xóa', danger: true })).ok) await act(() => deletePartner(kind, id), 'Đã xóa.');
   }
   return (
     <>

@@ -1,0 +1,56 @@
+'use client';
+
+import type { AdKind, AdsOverview, Placement } from '../contracts/admin';
+import type { Schemas } from '../types';
+import { adminApi, unwrap } from './http';
+
+export type PartnerKind = Exclude<AdKind, 'placements'>;
+export type NewPlacement = Schemas['CreatePlacementRequest'];
+
+const toPlacement = (p: Schemas['PlacementResponse']): Placement => ({
+  id: p.id, slotKey: p.slotKey, pageType: p.pageType, locale: p.locale, provider: p.provider, config: p.config, enabled: p.enabled, startsAt: p.startsAt, endsAt: p.endsAt,
+});
+
+export async function getAdsOverview(): Promise<AdsOverview> {
+  const data = unwrap(await adminApi.GET('/api/v1/admin/ads'));
+  return {
+    adsEnabled: data.adsEnabled,
+    placements: data.placements.map(toPlacement),
+    sponsored: data.sponsored.map((s) => ({ id: s.id, gameId: s.gameId, slug: s.slug, label: s.label, enabled: s.enabled })),
+    affiliates: data.affiliates.map((a) => ({ id: a.id, gameId: a.gameId, label: a.label, url: a.url, enabled: a.enabled })),
+  };
+}
+
+export async function setAdsEnabled(adsEnabled: boolean): Promise<void> {
+  unwrap(await adminApi.PATCH('/api/v1/admin/ad-settings', { body: { adsEnabled } }));
+}
+
+export async function createPlacement(body: NewPlacement): Promise<void> {
+  unwrap(await adminApi.POST('/api/v1/admin/ad-placements', { body }));
+}
+
+export async function togglePlacement(id: string, enabled: boolean): Promise<void> {
+  unwrap(await adminApi.PATCH('/api/v1/admin/ad-placements/{placement_id}', { params: { path: { placement_id: id } }, body: { enabled } }));
+}
+
+export async function deletePlacement(id: string): Promise<void> {
+  unwrap(await adminApi.DELETE('/api/v1/admin/ad-placements/{placement_id}', { params: { path: { placement_id: id } } }));
+}
+
+export async function createSponsored(body: Schemas['CreateSponsoredRequest']): Promise<void> {
+  unwrap(await adminApi.POST('/api/v1/admin/sponsored-listings', { body }));
+}
+
+export async function createAffiliate(body: Schemas['CreateAffiliateRequest']): Promise<void> {
+  unwrap(await adminApi.POST('/api/v1/admin/affiliate-links', { body }));
+}
+
+const RESOURCE = { sponsored: 'sponsored-listings', affiliates: 'affiliate-links' } as const;
+
+export async function togglePartner(kind: PartnerKind, id: string, enabled: boolean): Promise<void> {
+  unwrap(await adminApi.PATCH(`/api/v1/admin/${RESOURCE[kind]}/{item_id}`, { params: { path: { item_id: id } }, body: { enabled } }));
+}
+
+export async function deletePartner(kind: PartnerKind, id: string): Promise<void> {
+  unwrap(await adminApi.DELETE(`/api/v1/admin/${RESOURCE[kind]}/{item_id}`, { params: { path: { item_id: id } } }));
+}

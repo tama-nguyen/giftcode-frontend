@@ -7,11 +7,11 @@ import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { GameIcon } from '@/features/site/game-icon';
-import type { GameDetail } from '@/shared/api/contracts/admin';
+import { getAdminGame } from '@/shared/api/admin/games';
 import { ExternalLink } from '@/ui/icons/lucide';
 import { PageHeader } from '@/ui/page-header';
 import { Panel } from '@/ui/panel';
-import { useAdmin } from '../hooks';
+import { useAdminQuery } from '../hooks';
 import { SettingsSection } from '../shared/page-section';
 import { LoadError } from '../shared/states';
 import { GameStatusBadge } from '../shared/status';
@@ -21,16 +21,16 @@ import { GameStatusActions } from './game-status-actions';
 
 /** One game, as the Astryx settings template: the page header, then one group per part of the game, and a save bar that stays in view. */
 export function EditGamePage({ id }: { id: string }) {
-  const { data: game, error, reload } = useAdmin<GameDetail>(`/games/${id}`);
+  const { data: game, error, reload } = useAdminQuery(['game', id], () => getAdminGame(id));
   const [version, setVersion] = useState(0);
   if (error) return <><PageHeader title="Sửa game" /><LoadError text={error} onRetry={reload} /></>;
   if (!game) return <VStack gap={6} aria-busy="true"><Skeleton width={280} height={32} /><Skeleton height={380} index={1} /></VStack>;
-  const name = game.translations.find((t) => t.locale === 'vi')?.name ?? game.translations.find((t) => t.locale === 'en')?.name ?? game.slug;
+  const name = game.translations.vi?.name ?? game.translations.en?.name ?? game.slug;
   const refresh = async () => { await reload(); setVersion((v) => v + 1); };
   return (
     <>
       <HStack gap={4} vAlign="start">
-        <GameIcon game={{ slug: game.slug, name, iconUrl: game.icon_url, coverUrl: game.cover?.url, accentColor: game.accent_color }} px={56} className="hidden size-14 sm:grid" />
+        <GameIcon game={{ slug: game.slug, name, iconUrl: game.iconUrl, coverUrl: game.cover?.url, accentColor: game.accentColor }} px={56} className="hidden size-14 sm:grid" />
         <StackItem size="fill">
           <PageHeader
             title={name}

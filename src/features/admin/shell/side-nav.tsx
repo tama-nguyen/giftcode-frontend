@@ -5,9 +5,9 @@ import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from '@astryxdes
 import { usePathname } from 'next/navigation';
 import { LogOut } from '@/ui/icons/lucide';
 import { LogoMark } from '@/ui/logo-mark';
-import type { DashboardOverview } from '@/shared/api/contracts/admin';
-import { admin } from '@/shared/api/admin/client';
-import { useAdmin } from '../hooks';
+import { getDashboard } from '@/shared/api/admin/dashboard';
+import { logout } from '@/shared/api/admin/auth';
+import { useAdminQuery } from '../hooks';
 import { useAdminI18n } from '../i18n';
 import { useMe } from './admin-shell';
 import { currentHref, NAV } from './nav';
@@ -20,11 +20,11 @@ export function AdminSideNav({ siteName, isCollapsed, onCollapsedChange, drawer 
   const path = usePathname();
   const { m } = useAdminI18n();
   const me = useMe();
-  const { data } = useAdmin<DashboardOverview>('/dashboard');
-  const review = data ? data.review.pendingCodes + data.review.flaggedCodes : 0;
+  const { data } = useAdminQuery(['dashboard'], getDashboard);
+  const review = data ? data.review.pending + data.review.flagged : 0;
   const active = currentHref(path);
-  async function logout() {
-    await admin('/auth/logout', { method: 'POST' }).catch(() => undefined);
+  async function signOut() {
+    await logout().catch(() => undefined);
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load on purpose: the session changed, so no cached admin state may survive
     window.location.href = '/admin/login';
   }
@@ -36,7 +36,7 @@ export function AdminSideNav({ siteName, isCollapsed, onCollapsedChange, drawer 
         header={<SideNavHeading icon={<LogoMark className="size-8" />} heading={siteName} subheading={m.brand} headingHref="/admin" />}
         footer={
           <SideNavSection title={m.shell.account} isHeaderHidden>
-            <SideNavItem label={m.shell.logout} icon={LogOut} onClick={logout} />
+            <SideNavItem label={m.shell.logout} icon={LogOut} onClick={signOut} />
           </SideNavSection>
         }
       >

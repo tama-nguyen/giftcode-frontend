@@ -4,21 +4,15 @@ import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Switch } from '@astryxdesign/core/Switch';
 import { useEffect, useState } from 'react';
-import { CODE_STATUSES, type GameItem } from '@/shared/api/contracts/admin';
+import type { GameItem } from '@/shared/api/contracts/admin';
+import { CODE_STATUSES } from '@/shared/api/types';
 import { useAdminI18n } from '../i18n';
 import { CODE_STATUS } from '../labels';
 import { FilterBar } from '../shared/collection';
 import { GameSelect } from '../shared/game-select';
+import type { Filters } from './url-state';
 
-const ALL = 'all';
 const SORTS = [{ value: 'newest', label: 'Mới nhất' }, { value: 'expiring', label: 'Sắp hết hạn' }, { value: 'review', label: 'Cần xem lại trước' }] as const;
-export type Filters = { q: string; gameId: string; status: string; sort: string; review: boolean };
-export const EMPTY_FILTERS: Filters = { q: '', gameId: '', status: ALL, sort: 'newest', review: false };
-
-/** The API query for the filters, without limit and offset. */
-export const filterQuery = (f: Filters) => new URLSearchParams({
-  sort: f.sort, ...(f.q && { q: f.q }), ...(f.status !== ALL && { status: f.status }), ...(f.gameId && { gameId: f.gameId }), ...(f.review && { needsReview: 'true' }),
-}).toString();
 
 /** The codes filter row (shared FilterBar): search, game, status, the "needs review" switch and sort. The search applies 300 ms after typing stops. */
 export function CodeFilters({ games, value, onChange }: { games: GameItem[]; value: Filters; onChange: (f: Filters) => void }) {
@@ -42,9 +36,9 @@ export function CodeFilters({ games, value, onChange }: { games: GameItem[]; val
         label={m.common.status}
         isLabelHidden
         width={168}
-        options={[{ value: ALL, label: m.common.allStatuses }, ...CODE_STATUSES.map((s) => ({ value: s, label: CODE_STATUS[s].text }))]}
+        options={[{ value: 'all', label: m.common.allStatuses }, ...CODE_STATUSES.map((s) => ({ value: s, label: CODE_STATUS[s].text }))]}
         value={value.status}
-        onChange={(status) => set({ status })}
+        onChange={(status) => set({ status: status as Filters['status'] })}
       />
       <Switch label="Cần xem lại" value={value.review} onChange={(review) => set({ review })} />
       <DropdownMenu

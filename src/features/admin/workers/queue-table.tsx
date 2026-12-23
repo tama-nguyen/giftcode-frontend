@@ -6,7 +6,7 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { pixel, proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden';
-import type { Queue } from '@/shared/api/contracts/admin';
+import type { Queue } from '@/shared/api/admin/workers';
 import { Play } from '@/ui/icons/lucide';
 import { num } from '../labels';
 import { RowActions } from '../shared/row-actions';
@@ -14,7 +14,7 @@ import { When } from '../shared/when';
 
 export const QUEUE_TEXT: Record<string, string> = {
   'sync-source': 'Đồng bộ từng nguồn', 'scheduler-tick': 'Lên lịch đồng bộ (mỗi phút)', 'expire-codes': 'Chuyển code quá hạn sang hết hạn',
-  'decay-confidence': 'Giảm điểm tin cậy code cũ', 'recompute-popularity': 'Tính lại độ phổ biến game', cleanup: 'Dọn dữ liệu cũ',
+  'decay-confidence': 'Giảm điểm tin cậy code cũ', 'recompute-popularity': 'Tính lại độ phổ biến game', cleanup: 'Dọn dữ liệu cũ', 'check-signals': 'Kiểm tra tín hiệu có code mới',
 };
 
 type Row = Queue & Record<string, unknown>;

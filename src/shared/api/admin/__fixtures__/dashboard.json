@@ -1,0 +1,177 @@
+{
+ "games": {
+  "draft": 1,
+  "published": 100
+ },
+ "codes": {
+  "active": 3,
+  "announced": 1,
+  "pending": 1
+ },
+ "liveCodes": 4,
+ "newCodes24h": 5,
+ "openAlerts": 0,
+ "reports24h": {
+  "worked": 3
+ },
+ "syncRuns24h": {},
+ "failingSources": 0,
+ "automationHealth": "healthy",
+ "review": {
+  "pending": 1,
+  "flagged": 0,
+  "submissions": 2
+ },
+ "reviewQueue": [
+  {
+   "id": "8",
+   "gameId": "1",
+   "gameSlug": "blox-fruits",
+   "gameName": "Blox Fruits",
+   "code": "FROMUSER",
+   "status": "pending",
+   "regionScope": "global",
+   "platformScope": "all",
+   "serverScope": "all",
+   "minRequirements": null,
+   "adminNotes": null,
+   "expiresAt": null,
+   "discoveredAt": "2026-12-22T11:48:16.621Z",
+   "publishedAt": null,
+   "lastVerifiedAt": null,
+   "confidenceScore": 0.0,
+   "needsReview": false,
+   "rewards": [
+    {
+     "id": "3",
+     "itemName": "Beli x5",
+     "quantity": null,
+     "descriptions": {},
+     "itemId": null,
+     "itemKey": null,
+     "category": null,
+     "rarity": null,
+     "iconUrl": null
+    }
+   ],
+   "sourceCount": 2
+  }
+ ],
+ "sources": [
+  {
+   "id": "1",
+   "type": "manual",
+   "name": "User submissions",
+   "config": {},
+   "credentialsRef": null,
+   "reliability": "unverified",
+   "enabled": false,
+   "syncIntervalMinutes": 1440,
+   "nextRunAt": null,
+   "lastSuccessAt": null,
+   "consecutiveFailures": 0,
+   "pausedReason": null,
+   "zeroCodeRuns": 0,
+   "catalogKey": null,
+   "catalogManaged": false,
+   "games": [],
+   "lastRun": null,
+   "health": "idle"
+  },
+  {
+   "id": "2",
+   "type": "rss",
+   "name": "Renamed",
+   "config": {
+    "url": "https://example.com/feed.xml",
+    "maxItems": 30
+   },
+   "credentialsRef": null,
+   "reliability": "unverified",
+   "enabled": true,
+   "syncIntervalMinutes": 60,
+   "nextRunAt": "2026-12-22T11:48:17.136Z",
+   "lastSuccessAt": null,
+   "consecutiveFailures": 0,
+   "pausedReason": null,
+   "zeroCodeRuns": 0,
+   "catalogKey": null,
+   "catalogManaged": false,
+   "games": [
+    {
+     "id": "2",
+     "slug": "genshin-impact",
+     "name": "Genshin Impact"
+    }
+   ],
+   "lastRun": null,
+   "health": "idle"
+  },
+  {
+   "id": "3",
+   "type": "public_api",
+   "name": "hoyo-codes (seriaati)",
+   "config": {
+    "url": "https://hoyo-codes.seria.moe/codes?game=genshin",
+    "idField": "id",
+    "codeField": "code",
+    "itemsPath": "codes",
+    "textFields": [
+     "content"
+    ],
+    "titleField": "title",
+    "rewardField": "rewards",
+    "statusField": "status",
+    "activeValues": [
+     "OK"
+    ]
+   },
+   "credentialsRef": null,
+   "reliability": "community",
+   "enabled": true,
+   "syncIntervalMinutes": 60,
+   "nextRunAt": "2026-12-23T03:15:11.157Z",
+   "lastSuccessAt": null,
+   "consecutiveFailures": 0,
+   "pausedReason": null,
+   "zeroCodeRuns": 0,
+   "catalogKey": "genshin-impact:public_api:https://hoyo-codes.seria.moe/codes?game=genshin",
+   "catalogManaged": true,
+   "games": [
+    {
+     "id": "2",
+     "slug": "genshin-impact",
+     "name": "Genshin Impact"
+    }
+   ],
+   "lastRun": null,
+   "health": "idle"
+  }
+ ],
+ "recentActivity": [
+  {
+   "id": "51",
+   "adminEmail": "owner@example.com",
+   "action": "login",
+   "entityType": "admin_user",
+   "entityId": "1",
+   "createdAt": "2026-12-23T03:23:38.230Z"
+  },
+  {
+   "id": "50",
+   "adminEmail": "owner@example.com",
+   "action": "login",
+   "entityType": "admin_user",
+   "entityId": "1",
+   "createdAt": "2026-12-23T03:23:34.774Z"
+  },
+  {
+   "id": "49",
+   "adminEmail": "owner@example.com",
+   "action": "login",
+   "entityType": "admin_user",
+   "entityId": "1",
+   "createdAt": "2026-12-23T03:23:32.136Z"
+  }
+ ]
+}

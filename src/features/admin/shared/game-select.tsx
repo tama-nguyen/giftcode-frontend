@@ -2,18 +2,19 @@
 
 import { Selector } from '@astryxdesign/core/Selector';
 import { useEffect, useMemo } from 'react';
-import type { GameItem, Page } from '@/shared/api/contracts/admin';
-import { useAdmin } from '../hooks';
+import { listAllGames } from '@/shared/api/admin/games';
+import type { GameItem } from '@/shared/api/contracts/admin';
+import { useAdminQuery } from '../hooks';
 
-export const gameName = (g: Pick<GameItem, 'name_en' | 'slug'>) => g.name_en ?? g.slug;
+export const gameName = (g: Pick<GameItem, 'name' | 'slug'>) => g.name ?? g.slug;
 /** The Selector needs a non-empty value for "any game". */
 export const ANY = 'any';
 
-/** Every game (the API allows 200 per call), sorted by name. */
+/** Every game, sorted by name. */
 export function useGames() {
-  const { data, error, loading, reload } = useAdmin<Page<GameItem>>('/games?limit=200&offset=0');
-  const games = useMemo(() => [...(data?.items ?? [])].sort((a, b) => gameName(a).localeCompare(gameName(b))), [data]);
-  return { games, total: data?.total ?? 0, error, loading, reload };
+  const { data, error, loading, reload } = useAdminQuery(['games', 'all'], listAllGames);
+  const games = useMemo(() => [...(data ?? [])].sort((a, b) => gameName(a).localeCompare(gameName(b))), [data]);
+  return { games, total: games.length, error, loading, reload };
 }
 
 /**

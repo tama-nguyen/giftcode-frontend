@@ -3,7 +3,7 @@ import { Icon } from '@astryxdesign/core/Icon';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import type { WorkerOverview } from '@/shared/api/contracts/admin';
+import type { WorkerOverview } from '@/shared/api/admin/workers';
 import { RotateCcw } from '@/ui/icons/lucide';
 import { When } from '../shared/when';
 
@@ -17,7 +17,7 @@ export function FailedJobs({ jobs, owner, busy, onRetry }: { jobs: WorkerOvervie
           key={j.id}
           align="start"
           label={<Text type="code" weight="semibold">{j.name}</Text>}
-          description={<VStack gap={0.5}><Text type="supporting" color="secondary"><When iso={j.failedAt} /> · thử {j.retryCount} lần</Text>{j.message && <Text type="supporting" color="secondary">{j.message}</Text>}</VStack>}
+          description={<VStack gap={0.5}><Text type="supporting" color="secondary"><When iso={j.failedAt} /> · thử {j.attempts} lần</Text>{j.message && <Text type="supporting" color="secondary">{j.message}</Text>}</VStack>}
           endContent={owner ? <Button label="Chạy lại" size="sm" icon={<Icon icon={RotateCcw} />} isDisabled={busy} onClick={() => onRetry(j.name, j.id)} /> : undefined}
         />
       ))}

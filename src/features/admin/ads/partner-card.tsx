@@ -13,14 +13,14 @@ import { useState } from 'react';
 import type { AdsOverview, GameItem } from '@/shared/api/contracts/admin';
 import { Plus, Trash2 } from '@/ui/icons/lucide';
 import { Panel } from '@/ui/panel';
-import { admin } from '@/shared/api/admin/client';
+import { createAffiliate, createSponsored, type PartnerKind } from '@/shared/api/admin/ads';
 import { useAction } from '../hooks';
 import { FormDialog, Wide } from '../shared/form-dialog';
 import { GameSelect, gameName } from '../shared/game-select';
 import { SettingsSection } from '../shared/page-section';
 import { RowActions } from '../shared/row-actions';
 
-type Kind = 'sponsored' | 'affiliates';
+type Kind = PartnerKind;
 type Row = { id: string; label: string; enabled: boolean; game?: string; url?: string };
 
 const TEXT: Record<Kind, { title: string; subtitle: string; empty: string; add: string }> = {
@@ -31,10 +31,10 @@ const TEXT: Record<Kind, { title: string; subtitle: string; empty: string; add: 
 /** Sponsored games and affiliate links share one layout: a list with on/off and a menu, and an add dialog. */
 export function PartnerCard({ kind, d, games, busy, onToggle, onDelete, onAdded }: { kind: Kind; d: AdsOverview; games: GameItem[]; busy: boolean; onToggle: (kind: Kind, id: string, enabled: boolean) => void; onDelete: (kind: Kind, id: string, label: string) => void; onAdded: () => void }) {
   const [adding, setAdding] = useState(false);
-  const name = (id: string | null) => { const g = games.find((x) => x.id === String(id)); return g ? gameName(g) : undefined; };
+  const name = (id: string | null) => { const g = games.find((x) => x.id === id); return g ? gameName(g) : undefined; };
   const rows: Row[] = kind === 'sponsored'
-    ? d.sponsored.map((s) => ({ id: s.id, label: s.label, enabled: s.enabled, game: name(s.game_id) ?? s.slug }))
-    : d.affiliates.map((a) => ({ id: a.id, label: a.label, enabled: a.enabled, url: a.url, game: name(a.game_id) }));
+    ? d.sponsored.map((s) => ({ id: s.id, label: s.label, enabled: s.enabled, game: name(s.gameId) ?? s.slug }))
+    : d.affiliates.map((a) => ({ id: a.id, label: a.label, enabled: a.enabled, url: a.url, game: name(a.gameId) }));
   return (
     <SettingsSection id={`ads-${kind}`} title={TEXT[kind].title} description={TEXT[kind].subtitle} actions={<Button label={TEXT[kind].add} size="sm" icon={<Icon icon={Plus} />} onClick={() => setAdding(true)} />}>
       <Panel flush>
@@ -64,8 +64,10 @@ function PartnerDialog({ kind, games, onClose, onDone }: { kind: Kind; games: Ga
   const { run, busy } = useAction();
   const canAdd = kind === 'sponsored' ? !!gameId : !!label.trim() && /^https:\/\//.test(url.trim());
   async function submit() {
-    const body = kind === 'sponsored' ? { gameId, label: label.trim() || 'Sponsored', enabled } : { gameId: gameId || null, label: label.trim(), url: url.trim(), enabled };
-    if (await run(() => admin(`/ads/${kind}`, { method: 'POST', body }), 'Đã thêm.')) onDone();
+    const create = () => (kind === 'sponsored'
+      ? createSponsored({ gameId, label: label.trim() || 'Sponsored', enabled })
+      : createAffiliate({ gameId: gameId || null, label: label.trim(), url: url.trim(), enabled }));
+    if (await run(create, 'Đã thêm.')) onDone();
   }
   return (
     <FormDialog title={TEXT[kind].add} subtitle={TEXT[kind].subtitle} onClose={onClose} onSubmit={submit} submitLabel="Thêm" busy={busy} canSubmit={canAdd}>

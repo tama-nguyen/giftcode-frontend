@@ -1,3 +1,4 @@
+import type { Schemas } from '@/shared/api/types';
 import { LOCALES, STORE_FIELDS, type FormLocale } from './game-options';
 
 /** Field names of the game form. Kept here so the form and the body builder cannot drift apart. */
@@ -23,9 +24,9 @@ export const splitList = (value: string) => value.split(/[,\n]/).map((x) => x.tr
  * Request body for POST /games (create) or PATCH /games/:id (edit). When editing, an emptied field is sent as null so it is
  * cleared; when creating it is left out. A language is sent only when it has a name.
  */
-export function gameBody(f: FormData, editing: boolean): Record<string, unknown> {
+export function gameBody(f: FormData, editing: boolean): Schemas['UpdateGameRequest'] & { slug: string } {
   const opt = (key: string) => text(f, key) || (editing ? null : undefined);
-  const translations: Record<string, unknown> = {};
+  const translations: Schemas['TranslationsBody'] = {};
   for (const { value: l } of LOCALES) {
     const name = text(f, tName('name', l));
     if (!name) continue;
@@ -37,11 +38,14 @@ export function gameBody(f: FormData, editing: boolean): Record<string, unknown>
   }
   const store: Record<string, string | null> = {};
   for (const s of STORE_FIELDS) { const v = text(f, `store_${s.key}`); if (v || editing) store[s.key] = v || null; }
+  // one URL per line; a URL may contain a comma, so this is not splitList
+  const screenshots = text(f, 'screenshots').split('\n').map((x) => x.trim()).filter(Boolean);
   const unknownAfter = Number(text(f, 'unknownAfterDays'));
   return {
     slug: text(f, 'slug').toLowerCase(), ecosystem: text(f, 'ecosystem') || 'other',
     developer: opt('developer'), publisher: opt('publisher'), releaseDate: opt('releaseDate'),
-    officialUrl: opt('officialUrl'), officialRedeemUrl: opt('officialRedeemUrl'), iconUrl: opt('iconUrl'),
+    officialUrl: opt('officialUrl'), officialRedeemUrl: opt('officialRedeemUrl'), iconUrl: opt('iconUrl'), bannerUrl: opt('bannerUrl'),
+    ...((editing || screenshots.length > 0) && { screenshots }), ...(editing && f.get('removeCover') === 'on' && { coverMediaId: null }),
     accentColor: f.get('useAccent') === 'on' ? text(f, 'accent') : editing ? null : undefined,
     codePattern: opt('codePattern'), ...(unknownAfter > 0 && { unknownAfterDays: unknownAfter }),
     codesCaseSensitive: f.get('caseSensitive') === 'on', isTrending: f.get('trending') === 'on', adsEnabled: f.get('ads') === 'on', autoPublishOfficial: f.get('autoPublish') === 'on',

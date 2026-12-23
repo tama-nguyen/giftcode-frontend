@@ -2,9 +2,10 @@
 
 import { Skeleton } from '@astryxdesign/core/Skeleton';
 import { useState } from 'react';
-import type { Taxonomy, TaxonomyKind, Term } from '@/shared/api/contracts/admin';
+import type { TaxonomyKind, Term } from '@/shared/api/contracts/admin';
 import { PageHeader } from '@/ui/page-header';
-import { useAdmin } from '../hooks';
+import { getTaxonomy } from '@/shared/api/admin/taxonomy';
+import { useAdminQuery } from '../hooks';
 import { PageSections } from '../shared/page-section';
 import { LoadError } from '../shared/states';
 import { TermCard } from './term-card';
@@ -12,7 +13,7 @@ import { TermDialog } from './term-dialog';
 
 /** Platforms and categories, as the Astryx settings template: one group each, a table on the right. */
 export function TaxonomyPage() {
-  const { data, error, reload } = useAdmin<Taxonomy>('/taxonomy');
+  const { data, error, reload } = useAdminQuery(['taxonomy'], getTaxonomy);
   const [editing, setEditing] = useState<{ kind: TaxonomyKind; term?: Term } | null>(null);
   return (
     <>

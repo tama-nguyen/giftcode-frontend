@@ -1,50 +1,64 @@
 'use client';
 
 import { EmptyState } from '@astryxdesign/core/EmptyState';
-import { List, ListItem } from '@astryxdesign/core/List';
 import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { VStack } from '@astryxdesign/core/Stack';
+import { Table, pixel, type TableColumn } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import type { ReactNode } from 'react';
-import type { Analytics } from '@/shared/api/contracts/admin';
+import { getAnalytics } from '@/shared/api/admin/analytics';
 import { BarChart3, SearchX } from '@/ui/icons/lucide';
 import { Panel } from '@/ui/panel';
-import { useAdmin } from '../hooks';
+import { useAdminQuery } from '../hooks';
 import { useAdminI18n } from '../i18n';
 import { num } from '../labels';
-import { TableSkeleton } from '../shared/states';
+import { LoadError, TableSkeleton } from '../shared/states';
+import { dashboardCopy } from './copy';
 
-type Row = { label: string; value: number; extra?: string };
+type GameRow = { slug: string; name: string; copies: number; redeems: number; share: number };
+type SearchRow = { query: string; n: number };
 
-/** A ranked list with a bar per row, scaled to the first row. */
-function Ranked({ rows, empty, icon, unit }: { rows: Row[]; empty: string; icon: ReactNode; unit: string }) {
-  if (!rows.length) return <VStack padding={5}><EmptyState icon={icon} title={empty} isCompact /></VStack>;
-  const max = Math.max(1, rows[0]!.value);
-  return (
-    <List density="compact" hasDividers listStyle="decimal">
-      {rows.map((r) => (
-        <ListItem
-          key={r.label}
-          label={r.label}
-          description={<VStack gap={1} paddingBlockStart={1}><ProgressBar label={`${r.label}: ${num(r.value)} ${unit}`} isLabelHidden value={r.value} max={max} />{r.extra && <Text type="supporting" color="secondary">{r.extra}</Text>}</VStack>}
-          endContent={<Text weight="semibold" hasTabularNumbers>{num(r.value)}</Text>}
-        />
-      ))}
-    </List>
-  );
-}
+const percent = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);
 
-/** Usage from /analytics (last 30 days): most copied games and searches that found nothing. */
-export function TopLists() {
-  const { m } = useAdminI18n();
+/** Usage of the chosen range from /analytics: the most copied games and the searches that found nothing. */
+export function TopLists({ days }: { days: number }) {
+  const { m, locale } = useAdminI18n();
   const d = m.dashboard;
-  const { data, loading } = useAdmin<Analytics>('/analytics?days=30');
-  const games = (data?.games ?? []).slice(0, 6).map((g) => ({ label: g.slug, value: Number(g.copies), extra: `${num(g.redeems)} redeem` }));
-  const zero = (data?.searchesWithoutResults ?? []).slice(0, 6).map((s) => ({ label: s.query, value: Number(s.n) }));
+  const c = dashboardCopy(locale);
+  const { data, error, loading, reload } = useAdminQuery(['analytics', days], () => getAnalytics(days));
+  const copies = (data?.games ?? []).reduce((n, g) => n + g.copies, 0);
+  const games: GameRow[] = (data?.games ?? []).slice(0, 8).map((g) => ({ ...g, share: percent(g.copies, copies) }));
+  const zero: SearchRow[] = (data?.searchesWithoutResults ?? []).slice(0, 8);
+  if (error) return <div className="xl:col-span-12"><LoadError text={error} onRetry={reload} /></div>;
+
+  const gameColumns: TableColumn<GameRow>[] = [
+    {
+      key: 'name',
+      header: c.game,
+      renderCell: (g) => (
+        <VStack gap={1}>
+          <Text weight="medium">{g.name}</Text>
+          <ProgressBar label={c.copyShare(g.share)} isLabelHidden value={g.share} max={100} />
+        </VStack>
+      ),
+    },
+    { key: 'copies', header: d.copies, align: 'end', width: pixel(112), renderCell: (g) => <Text weight="semibold" hasTabularNumbers>{num(g.copies)}</Text> },
+    { key: 'redeems', header: d.redeemClicks, align: 'end', width: pixel(132), renderCell: (g) => <Text color="secondary" hasTabularNumbers>{num(g.redeems)}</Text> },
+  ];
+  const searchColumns: TableColumn<SearchRow>[] = [
+    { key: 'query', header: c.query, renderCell: (s) => <Text weight="medium">{s.query}</Text> },
+    { key: 'n', header: c.times, align: 'end', width: pixel(112), renderCell: (s) => <Text weight="semibold" hasTabularNumbers>{num(s.n)}</Text> },
+  ];
+  const empty = (icon: ReactNode) => <VStack padding={5}><EmptyState icon={icon} title={d.noData} isCompact /></VStack>;
+
   return (
     <>
-      <Panel id="top-games" flush className="xl:col-span-6" title={d.topGames} subtitle={d.days(30)}>{loading ? <TableSkeleton rows={5} /> : <Ranked rows={games} unit={d.copiesLabel} empty={d.noData} icon={<BarChart3 />} />}</Panel>
-      <Panel id="zero-searches" flush className="xl:col-span-6" title={d.topSearches} subtitle={d.days(30)}>{loading ? <TableSkeleton rows={5} /> : <Ranked rows={zero} unit={d.searches} empty={d.noData} icon={<SearchX />} />}</Panel>
+      <Panel id="top-games" flush className="xl:col-span-7" title={d.topGames} subtitle={c.topGamesSub}>
+        {loading ? <TableSkeleton rows={5} /> : <Table data={games} columns={gameColumns} idKey="slug" density="compact" hasHover emptyState={empty(<BarChart3 />)} />}
+      </Panel>
+      <Panel id="zero-searches" flush className="xl:col-span-5" title={d.topSearches} subtitle={c.zeroHint}>
+        {loading ? <TableSkeleton rows={5} /> : <Table data={zero} columns={searchColumns} idKey="query" density="compact" hasHover emptyState={empty(<SearchX />)} />}
+      </Panel>
     </>
   );
 }

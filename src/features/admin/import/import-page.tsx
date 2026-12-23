@@ -9,12 +9,11 @@ import { Selector } from '@astryxdesign/core/Selector';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useState } from 'react';
-import type { ImportResult } from '@/shared/api/contracts/admin';
+import { quickImport, type ImportOutcome } from '@/shared/api/admin/imports';
 import { ClipboardList, Eye, Upload } from '@/ui/icons/lucide';
 import { PageHeader } from '@/ui/page-header';
 import { Panel } from '@/ui/panel';
-import { admin } from '@/shared/api/admin/client';
-import { START_STATUSES } from '../codes/rewards';
+import { START_STATUSES, type StartStatus } from '../codes/rewards';
 import { GameLinks } from '../games/game-links';
 import { useAction } from '../hooks';
 import { CODE_STATUS } from '../labels';
@@ -29,17 +28,16 @@ export function ImportPage() {
   const { games } = useGames();
   const [gameId, setGameId] = useState('');
   const [text, setText] = useState('');
-  const [status, setStatus] = useState('ANNOUNCED');
+  const [status, setStatus] = useState<StartStatus>('announced');
   const [sourceUrl, setSourceUrl] = useState('');
-  const [result, setResult] = useState<{ committed: boolean; results: ImportResult[] } | null>(null);
+  const [result, setResult] = useState<ImportOutcome | null>(null);
   const { run, busy } = useAction();
   const toast = useAdminToast();
   const lines = text.split('\n').filter((l) => l.trim() && !l.trim().startsWith('#')).length;
 
   async function send(commit: boolean) {
     await run(async () => {
-      const r = await admin<{ committed: boolean; results: ImportResult[]; error?: string }>('/giftcodes/quick-import', { method: 'POST', body: { gameId, text, commit, status, sourceUrl: sourceUrl.trim() || undefined } });
-      if (r.error) { toast.error('Không tìm thấy game.'); return; }
+      const r = await quickImport({ gameId, text, commit, status, sourceUrl });
       setResult(r);
       if (commit) { const n = r.results.filter((x) => x.state === 'created').length; toast.success(n ? `Đã thêm ${n} code.` : 'Không có code mới nào để thêm.'); }
     });
@@ -65,7 +63,7 @@ export function ImportPage() {
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <GameSelect games={games} value={gameId} onChange={(v) => change(() => setGameId(v))} />
-              <Selector label="Trạng thái khi lưu" options={START_STATUSES.map((s) => ({ value: s, label: CODE_STATUS[s].text }))} value={status} onChange={(v) => change(() => setStatus(v))} />
+              <Selector label="Trạng thái khi lưu" options={START_STATUSES.map((s) => ({ value: s, label: CODE_STATUS[s].text }))} value={status} onChange={(v) => change(() => setStatus(v as StartStatus))} />
               <div className="sm:col-span-2"><TextInput label="Link nguồn" type="url" description="Bài đăng chứa các code này." placeholder="https://" value={sourceUrl} onChange={setSourceUrl} isOptional /></div>
               <div className="sm:col-span-2"><TextArea label="Các code" value={text} onChange={(v) => change(() => setText(v))} rows={10} placeholder={`# Ví dụ:\n${EXAMPLE}`} maxLength={20000} /></div>
             </div>

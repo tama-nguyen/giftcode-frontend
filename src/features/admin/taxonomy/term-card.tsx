@@ -11,7 +11,7 @@ import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden';
 import type { TaxonomyKind, Term } from '@/shared/api/contracts/admin';
 import { PencilLine, Plus, Tags, Trash2 } from '@/ui/icons/lucide';
 import { Panel } from '@/ui/panel';
-import { admin } from '@/shared/api/admin/client';
+import { deleteTerm } from '@/shared/api/admin/taxonomy';
 import { useAction } from '../hooks';
 import { num } from '../labels';
 import { useConfirm } from '../shared/confirm';
@@ -28,7 +28,7 @@ export function TermCard({ kind, terms, onEdit, onAdd, onChanged }: { kind: Taxo
   const text = KIND_TEXT[kind];
   async function remove(t: Term) {
     if (!(await confirm({ title: `Xóa ${text.one} "${t.names.vi ?? t.slug}"?`, body: 'Chỉ xóa được khi không game nào dùng.', confirm: 'Xóa', danger: true })).ok) return;
-    if (await run(() => admin(`/taxonomy/${kind}/${t.slug}`, { method: 'DELETE' }), `Đã xóa ${text.one}.`)) onChanged();
+    if (await run(() => deleteTerm(kind, t.slug), `Đã xóa ${text.one}.`)) onChanged();
   }
   const missing = <Text color="secondary">Chưa có</Text>;
   return (

@@ -17,9 +17,9 @@ export function GameBasicsCard({ game }: { game?: GameDetail }) {
         <FSelect label="Hệ sinh thái" name="ecosystem" defaultValue={eco} options={[...(!known ? [{ value: eco, label: eco }] : []), ...ECOSYSTEMS]} />
         <FText label="Nhà phát triển" name="developer" defaultValue={game?.developer ?? ''} />
         <FText label="Nhà phát hành" name="publisher" defaultValue={game?.publisher ?? ''} />
-        <FDate label="Ngày ra mắt" name="releaseDate" defaultValue={game?.release_date?.slice(0, 10) ?? ''} />
-        <FText label="Trang chính thức" name="officialUrl" type="url" description={URL_HINT} placeholder="https://" defaultValue={game?.official_url ?? ''} />
-        <div className="sm:col-span-2"><FText label="Trang nhập code chính thức" name="officialRedeemUrl" type="url" description="Chỉ điền khi game có trang nhập code trên web." placeholder="https://" defaultValue={game?.official_redeem_url ?? ''} /></div>
+        <FDate label="Ngày ra mắt" name="releaseDate" defaultValue={game?.releaseDate?.slice(0, 10) ?? ''} />
+        <FText label="Trang chính thức" name="officialUrl" type="url" description={URL_HINT} placeholder="https://" defaultValue={game?.officialUrl ?? ''} />
+        <div className="sm:col-span-2"><FText label="Trang nhập code chính thức" name="officialRedeemUrl" type="url" description="Chỉ điền khi game có trang nhập code trên web." placeholder="https://" defaultValue={game?.officialRedeemUrl ?? ''} /></div>
       </div></Panel>
     </SettingsSection>
   );

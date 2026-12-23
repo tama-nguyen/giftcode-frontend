@@ -15,10 +15,12 @@ export function toBrowserPath(url: string): string {
 }
 
 const middleware: Middleware = {
-  onRequest({ request }) {
+  async onRequest({ request }) {
     const headers = new Headers(request.headers);
     if (WRITES.has(request.method)) headers.set('x-csrf-token', getCsrf());
-    return new Request(new URL(toBrowserPath(request.url), window.location.origin), { method: request.method, headers, body: request.body, credentials: 'same-origin', duplex: 'half' } as RequestInit);
+    // the body is read first: a stream body needs HTTP/2, and Chrome refuses it on a plain HTTP server
+    const body = request.body ? await request.arrayBuffer() : undefined;
+    return new Request(new URL(toBrowserPath(request.url), window.location.origin), { method: request.method, headers, body, credentials: 'same-origin' });
   },
   onResponse({ response }) {
     // the session ended while the page was open

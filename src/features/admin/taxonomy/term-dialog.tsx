@@ -3,7 +3,7 @@
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useState } from 'react';
 import type { TaxonomyKind, Term } from '@/shared/api/contracts/admin';
-import { admin } from '@/shared/api/admin/client';
+import { saveTerm } from '@/shared/api/admin/taxonomy';
 import { useAction } from '../hooks';
 import { FormDialog } from '../shared/form-dialog';
 
@@ -19,7 +19,7 @@ export function TermDialog({ kind, term, onClose, onDone }: { kind: TaxonomyKind
   const [en, setEn] = useState(term?.names.en ?? '');
   const bad = !!slug && !SLUG.test(slug.trim().toLowerCase());
   async function submit() {
-    if (await run(() => admin(`/taxonomy/${kind}/${slug.trim().toLowerCase()}`, { method: 'PUT', body: { vi: vi.trim(), en: en.trim() } }), term ? 'Đã đổi tên.' : `Đã thêm ${one}.`)) onDone();
+    if (await run(() => saveTerm(kind, slug.trim().toLowerCase(), { vi: vi.trim(), en: en.trim() }), term ? 'Đã đổi tên.' : `Đã thêm ${one}.`)) onDone();
   }
   return (
     <FormDialog title={term ? `Đổi tên ${one}` : `Thêm ${one}`} onClose={onClose} onSubmit={submit} submitLabel="Lưu" busy={busy} canSubmit={!!slug && !bad && !!vi.trim() && !!en.trim()} width={460} grid={false}>

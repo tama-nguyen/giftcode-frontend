@@ -7,7 +7,8 @@ import { Skeleton } from '@astryxdesign/core/Skeleton';
 import { useRouter } from 'next/navigation';
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { Me } from '@/shared/api/contracts/admin';
-import { admin, ApiError, setCsrf } from '@/shared/api/admin/client';
+import { getMe } from '@/shared/api/admin/auth';
+import { ApiError } from '@/shared/api/admin/client';
 import { errorText } from '../errors';
 import { useAdminI18n } from '../i18n';
 import { ConfirmProvider } from '../shared/confirm';
@@ -41,7 +42,7 @@ export function AdminShell({ siteName, children }: { siteName: string; children:
   const [drawer, setDrawer] = useState(false);
 
   useEffect(() => {
-    admin<Me>('/auth/me').then((r) => { setCsrf(r.csrfToken); setMe(r); }).catch((e) => { if (e instanceof ApiError && e.status === 401) router.replace('/admin/login'); else setError(errorText(e)); });
+    getMe().then(setMe).catch((e) => { if (e instanceof ApiError && e.status === 401) router.replace('/admin/login'); else setError(errorText(e)); });
   }, [router]);
 
   const onCollapsedChange = (c: boolean) => { try { localStorage.setItem(COLLAPSED, c ? '1' : '0'); } catch { /* ignore */ } window.dispatchEvent(new Event(COLLAPSED)); };

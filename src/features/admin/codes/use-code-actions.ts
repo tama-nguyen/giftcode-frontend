@@ -1,40 +1,53 @@
 'use client';
 
-import { useConfirm } from '../shared/confirm';
-import { useAdminToast } from '../shared/toast';
-import { admin } from '@/shared/api/admin/client';
+import { approveCode, bulkSetStatus, deleteCodes, rejectCode, setCodeStatus, type BulkResult } from '@/shared/api/admin/codes';
+import type { CodeStatus } from '@/shared/api/types';
 import { transitionText } from '../errors';
 import { useAction } from '../hooks';
 import { CODE_STATUS } from '../labels';
-import type { BulkResult, CodeStatus } from '@/shared/api/contracts/admin';
+import { useConfirm } from '../shared/confirm';
+import { useAdminToast } from '../shared/toast';
 
-/** Status changes always ask for a reason; deletes always ask first. One code or many go through the same two functions. */
+export type CodeTarget = { id: string; code: string };
+const REASON = { label: 'Lý do', initial: 'Đã kiểm tra thủ công' };
+
+/** Status changes always ask for a reason; deletes always ask first. */
 export function useCodeActions(onDone: () => void) {
   const confirm = useConfirm();
   const toast = useAdminToast();
   const { run, busy } = useAction();
 
-  async function setStatus(codes: { id: string; code_raw: string }[], to: CodeStatus) {
+  async function approve(code: CodeTarget, verified = false) {
+    const answer = await confirm({ title: verified ? `Duyệt và xác minh ${code.code}` : `Đăng ${code.code}`, confirm: 'Duyệt', reason: REASON });
+    if (answer.ok && (await run(() => approveCode(code.id, { verified, reason: answer.reason }), `Đã chuyển sang "${CODE_STATUS[verified ? 'active' : 'announced'].text}".`))) onDone();
+  }
+
+  async function reject(code: CodeTarget) {
+    const answer = await confirm({ title: `Từ chối ${code.code}`, confirm: 'Từ chối', danger: true, reason: REASON });
+    if (answer.ok && (await run(() => rejectCode(code.id, answer.reason), `Đã chuyển sang "${CODE_STATUS.rejected.text}".`))) onDone();
+  }
+
+  async function setStatus(codes: CodeTarget[], to: CodeStatus) {
     const name = CODE_STATUS[to].text;
     const one = codes.length === 1 ? codes[0] : undefined;
-    const answer = await confirm({ title: one ? `Chuyển ${one.code_raw} sang "${name}"` : `Chuyển ${codes.length} code sang "${name}"`, confirm: 'Chuyển trạng thái', danger: to === 'REJECTED' || to === 'INVALID', reason: { label: 'Lý do', initial: 'Đã kiểm tra thủ công' } });
+    const answer = await confirm({ title: one ? `Chuyển ${one.code} sang "${name}"` : `Chuyển ${codes.length} code sang "${name}"`, confirm: 'Chuyển trạng thái', danger: to === 'rejected' || to === 'invalid', reason: REASON });
     if (!answer.ok) return;
     if (one) {
-      if (await run(() => admin(`/giftcodes/${one.id}/status`, { method: 'POST', body: { to, reason: answer.reason } }), `Đã chuyển sang "${name}".`)) onDone();
+      if (await run(() => setCodeStatus(one.id, to, answer.reason), `Đã chuyển sang "${name}".`)) onDone();
       return;
     }
     let results: BulkResult[] = [];
-    if (!(await run(async () => { results = await admin<BulkResult[]>('/giftcodes/bulk-status', { method: 'POST', body: { ids: codes.map((c) => c.id), to, reason: answer.reason } }); }))) return;
+    if (!(await run(async () => { results = await bulkSetStatus(codes.map((c) => c.id), to, answer.reason); }))) return;
     const failed = results.filter((r) => !r.ok);
     if (results.length > failed.length) toast.success(`Đã chuyển ${results.length - failed.length} code sang "${name}".`);
-    if (failed.length) toast.error(`${failed.length} code không đổi. ${transitionText(failed[0]!.error)}`);
+    if (failed.length) toast.error(`${failed.length} code không đổi. ${transitionText(failed[0]!.error ?? '')}`);
     onDone();
   }
 
-  async function remove(codes: { id: string; code_raw: string }[]) {
-    const answer = await confirm({ title: codes.length === 1 ? `Xóa code ${codes[0]!.code_raw}?` : `Xóa ${codes.length} code?`, body: 'Code sẽ biến mất khỏi trang web và danh sách này.', confirm: 'Xóa', danger: true });
-    if (answer.ok && (await run(() => admin('/giftcodes/delete', { method: 'POST', body: { ids: codes.map((c) => c.id) } }), codes.length === 1 ? 'Đã xóa code.' : `Đã xóa ${codes.length} code.`))) onDone();
+  async function remove(codes: CodeTarget[]) {
+    const answer = await confirm({ title: codes.length === 1 ? `Xóa code ${codes[0]!.code}?` : `Xóa ${codes.length} code?`, body: 'Code sẽ biến mất khỏi trang web và danh sách này.', confirm: 'Xóa', danger: true });
+    if (answer.ok && (await run(() => deleteCodes(codes.map((c) => c.id)), codes.length === 1 ? 'Đã xóa code.' : `Đã xóa ${codes.length} code.`))) onDone();
   }
 
-  return { setStatus, remove, busy };
+  return { approve, reject, setStatus, remove, busy };
 }

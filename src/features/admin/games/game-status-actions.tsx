@@ -3,7 +3,7 @@
 import { Button } from '@astryxdesign/core/Button';
 import { Archive, EyeOff, Send } from '@/ui/icons/lucide';
 import { useConfirm } from '../shared/confirm';
-import { admin } from '@/shared/api/admin/client';
+import { setGameStatus } from '@/shared/api/admin/games';
 import { useAction } from '../hooks';
 import type { GameStatus } from '@/shared/api/contracts/admin';
 
@@ -19,7 +19,7 @@ export function useGameStatus(onDone: () => void) {
   const confirm = useConfirm();
   async function go(id: string, to: GameStatus, label: string) {
     if (to !== 'published' && !(await confirm({ title: `${label}?`, body: 'Trang game sẽ không còn hiện trên web cho tới khi đăng lại.', confirm: label })).ok) return;
-    if (await run(() => admin(`/games/${id}/status`, { method: 'POST', body: { status: to } }), to === 'published' ? 'Đã đăng game.' : to === 'draft' ? 'Đã chuyển về nháp.' : 'Đã lưu trữ game.')) onDone();
+    if (await run(() => setGameStatus(id, to), to === 'published' ? 'Đã đăng game.' : to === 'draft' ? 'Đã chuyển về nháp.' : 'Đã lưu trữ game.')) onDone();
   }
   return { go, busy };
 }

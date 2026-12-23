@@ -710,6 +710,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/site": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Site Content */
+        get: operations["get_site_content"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/site/pages/{page_key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Site Page */
+        put: operations["save_site_page"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/site/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Site Profile */
+        put: operations["update_site_profile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/site/spotlights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Spotlight */
+        post: operations["create_spotlight"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/site/spotlights/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Reorder Spotlights */
+        put: operations["reorder_spotlights"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/site/spotlights/{spotlight_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Spotlight */
+        delete: operations["delete_spotlight"];
+        options?: never;
+        head?: never;
+        /** Update Spotlight */
+        patch: operations["update_spotlight"];
+        trace?: never;
+    };
     "/api/v1/admin/sources": {
         parameters: {
             query?: never;
@@ -1151,6 +1254,23 @@ export interface paths {
         };
         /** Get Public Home */
         get: operations["get_public_home"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/site": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Public Site */
+        get: operations["get_public_site"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1985,6 +2105,30 @@ export interface components {
             /** Startsat */
             startsAt?: string | null;
         };
+        /** CreateSpotlightRequest */
+        CreateSpotlightRequest: {
+            /** Ctaurl */
+            ctaUrl?: string | null;
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+            /** Endsat */
+            endsAt?: string | null;
+            /** Gameid */
+            gameId?: string | null;
+            /** Imageurl */
+            imageUrl: string;
+            /** Logourl */
+            logoUrl?: string | null;
+            /** Startsat */
+            startsAt?: string | null;
+            /** Texts */
+            texts?: {
+                [key: string]: components["schemas"]["SpotlightTexts-Input"];
+            };
+        };
         /** DashboardResponse */
         DashboardResponse: {
             /** Automationhealth */
@@ -2180,6 +2324,8 @@ export interface components {
         GameActivityResponse: {
             /** Copies */
             copies: number;
+            /** Name */
+            name: string;
             /** Redeems */
             redeems: number;
             /** Slug */
@@ -2380,6 +2526,42 @@ export interface components {
             /** Trending */
             trending: components["schemas"]["GameCardResponse"][];
         };
+        /** HomeSectionBody */
+        "HomeSectionBody-Input": {
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "spotlight" | "trending" | "latest" | "popular" | "new_games" | "categories";
+            /**
+             * Limit
+             * @default 8
+             */
+            limit: number;
+        };
+        /** HomeSectionBody */
+        "HomeSectionBody-Output": {
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "spotlight" | "trending" | "latest" | "popular" | "new_games" | "categories";
+            /**
+             * Limit
+             * @default 8
+             */
+            limit: number;
+        };
         /** ImportLineResponse */
         ImportLineResponse: {
             /** Code */
@@ -2490,6 +2672,22 @@ export interface components {
             enabled: boolean;
             /** Placements */
             placements: components["schemas"]["PublicPlacementResponse"][];
+        };
+        /** PageResponse */
+        PageResponse: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "home" | "games" | "latest" | "trending" | "search" | "submit" | "about" | "contact" | "privacy" | "terms";
+            /** Ogimageurl */
+            ogImageUrl: string | null;
+            /** Translations */
+            translations: {
+                [key: string]: components["schemas"]["PageTexts-Output"];
+            };
+            /** Updatedat */
+            updatedAt: string | null;
         };
         /** PageResponse[AdminCodeResponse] */
         PageResponse_AdminCodeResponse_: {
@@ -2612,6 +2810,32 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** PageTexts */
+        "PageTexts-Input": {
+            /** Body */
+            body?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Heading */
+            heading?: string | null;
+            /** Intro */
+            intro?: string | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** PageTexts */
+        "PageTexts-Output": {
+            /** Body */
+            body: string | null;
+            /** Description */
+            description: string | null;
+            /** Heading */
+            heading: string | null;
+            /** Intro */
+            intro: string | null;
+            /** Title */
+            title: string | null;
+        };
         /** PlacementResponse */
         PlacementResponse: {
             /** Config */
@@ -2635,6 +2859,46 @@ export interface components {
             /** Startsat */
             startsAt: string | null;
         };
+        /** ProfileResponse */
+        ProfileResponse: {
+            /** Contactemail */
+            contactEmail: string | null;
+            /** Homesections */
+            homeSections: components["schemas"]["HomeSectionBody-Output"][];
+            /** Logourl */
+            logoUrl: string | null;
+            /** Ogimageurl */
+            ogImageUrl: string | null;
+            /** Operatorname */
+            operatorName: string | null;
+            /** Sitename */
+            siteName: string;
+            /** Socials */
+            socials: components["schemas"]["SocialLink"][];
+            /** Texts */
+            texts: {
+                [key: string]: components["schemas"]["SiteTexts-Output"];
+            };
+            /** Updatedat */
+            updatedAt: string | null;
+        };
+        /** PublicPageResponse */
+        PublicPageResponse: {
+            /** Body */
+            body: string | null;
+            /** Description */
+            description: string | null;
+            /** Heading */
+            heading: string | null;
+            /** Intro */
+            intro: string | null;
+            /** Key */
+            key: string;
+            /** Ogimageurl */
+            ogImageUrl: string | null;
+            /** Title */
+            title: string | null;
+        };
         /** PublicPlacementResponse */
         PublicPlacementResponse: {
             /** Config */
@@ -2645,6 +2909,67 @@ export interface components {
             provider: string;
             /** Slotkey */
             slotKey: string;
+        };
+        /** PublicSectionResponse */
+        PublicSectionResponse: {
+            /** Enabled */
+            enabled: boolean;
+            /** Key */
+            key: string;
+            /** Limit */
+            limit: number;
+        };
+        /** PublicSiteResponse */
+        PublicSiteResponse: {
+            /** Contactemail */
+            contactEmail: string | null;
+            /** Footernote */
+            footerNote: string | null;
+            /** Logourl */
+            logoUrl: string | null;
+            /** Ogimageurl */
+            ogImageUrl: string | null;
+            /** Operatorname */
+            operatorName: string | null;
+            /** Pages */
+            pages: components["schemas"]["PublicPageResponse"][];
+            /** Sections */
+            sections: components["schemas"]["PublicSectionResponse"][];
+            /** Sitename */
+            siteName: string;
+            /** Socials */
+            socials: components["schemas"]["PublicSocialResponse"][];
+            /** Spotlights */
+            spotlights: components["schemas"]["PublicSpotlightResponse"][];
+            /** Tagline */
+            tagline: string | null;
+        };
+        /** PublicSocialResponse */
+        PublicSocialResponse: {
+            /** Kind */
+            kind: string;
+            /** Url */
+            url: string;
+        };
+        /** PublicSpotlightResponse */
+        PublicSpotlightResponse: {
+            /** Ctalabel */
+            ctaLabel: string | null;
+            /** Ctaurl */
+            ctaUrl: string | null;
+            /** Description */
+            description: string | null;
+            game: components["schemas"]["GameCardResponse"] | null;
+            /** Id */
+            id: string;
+            /** Imageurl */
+            imageUrl: string;
+            /** Kicker */
+            kicker: string | null;
+            /** Logourl */
+            logoUrl: string | null;
+            /** Title */
+            title: string | null;
         };
         /** QueueResponse */
         QueueResponse: {
@@ -2699,6 +3024,11 @@ export interface components {
         RejectCodeRequest: {
             /** Reason */
             reason: string;
+        };
+        /** ReorderSpotlightsRequest */
+        ReorderSpotlightsRequest: {
+            /** Ids */
+            ids: string[];
         };
         /** ResolveAlertRequest */
         ResolveAlertRequest: {
@@ -2763,6 +3093,15 @@ export interface components {
             jobId: string | null;
             /** Queued */
             queued: boolean;
+        };
+        /** SavePageRequest */
+        SavePageRequest: {
+            /** Ogimageurl */
+            ogImageUrl?: string | null;
+            /** Translations */
+            translations?: {
+                [key: string]: components["schemas"]["PageTexts-Input"];
+            };
         };
         /** SaveTermRequest */
         SaveTermRequest: {
@@ -2856,6 +3195,28 @@ export interface components {
             /** Nextrunat */
             nextRunAt: string | null;
         };
+        /** SiteContentResponse */
+        SiteContentResponse: {
+            /** Pages */
+            pages: components["schemas"]["PageResponse"][];
+            profile: components["schemas"]["ProfileResponse"];
+            /** Spotlights */
+            spotlights: components["schemas"]["SpotlightResponse"][];
+        };
+        /** SiteTexts */
+        "SiteTexts-Input": {
+            /** Footernote */
+            footerNote?: string | null;
+            /** Tagline */
+            tagline?: string | null;
+        };
+        /** SiteTexts */
+        "SiteTexts-Output": {
+            /** Footernote */
+            footerNote: string | null;
+            /** Tagline */
+            tagline: string | null;
+        };
         /** SitemapGameResponse */
         SitemapGameResponse: {
             /** Lastmodified */
@@ -2881,6 +3242,16 @@ export interface components {
             kind: "found" | "redirect" | "missing";
             /** Slug */
             slug: string | null;
+        };
+        /** SocialLink */
+        SocialLink: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "facebook" | "x" | "youtube" | "tiktok" | "discord" | "telegram" | "instagram" | "other";
+            /** Url */
+            url: string;
         };
         /** SourceDetailResponse */
         SourceDetailResponse: {
@@ -3037,6 +3408,53 @@ export interface components {
             slug: string;
             /** Startsat */
             startsAt: string | null;
+        };
+        /** SpotlightResponse */
+        SpotlightResponse: {
+            /** Ctaurl */
+            ctaUrl: string | null;
+            /** Enabled */
+            enabled: boolean;
+            /** Endsat */
+            endsAt: string | null;
+            /** Gameid */
+            gameId: string | null;
+            /** Id */
+            id: string;
+            /** Imageurl */
+            imageUrl: string;
+            /** Logourl */
+            logoUrl: string | null;
+            /** Position */
+            position: number;
+            /** Startsat */
+            startsAt: string | null;
+            /** Texts */
+            texts: {
+                [key: string]: components["schemas"]["SpotlightTexts-Output"];
+            };
+        };
+        /** SpotlightTexts */
+        "SpotlightTexts-Input": {
+            /** Ctalabel */
+            ctaLabel?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Kicker */
+            kicker?: string | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** SpotlightTexts */
+        "SpotlightTexts-Output": {
+            /** Ctalabel */
+            ctaLabel: string | null;
+            /** Description */
+            description: string | null;
+            /** Kicker */
+            kicker: string | null;
+            /** Title */
+            title: string | null;
         };
         /** StatsResponse */
         StatsResponse: {
@@ -3349,6 +3767,27 @@ export interface components {
             /** Startsat */
             startsAt?: string | null;
         };
+        /** UpdateProfileRequest */
+        UpdateProfileRequest: {
+            /** Contactemail */
+            contactEmail?: string | null;
+            /** Homesections */
+            homeSections?: components["schemas"]["HomeSectionBody-Input"][];
+            /** Logourl */
+            logoUrl?: string | null;
+            /** Ogimageurl */
+            ogImageUrl?: string | null;
+            /** Operatorname */
+            operatorName?: string | null;
+            /** Sitename */
+            siteName: string;
+            /** Socials */
+            socials?: components["schemas"]["SocialLink"][];
+            /** Texts */
+            texts?: {
+                [key: string]: components["schemas"]["SiteTexts-Input"];
+            };
+        };
         /** UpdateSourceRequest */
         UpdateSourceRequest: {
             /** Config */
@@ -3365,6 +3804,27 @@ export interface components {
             reliability?: ("official" | "trusted" | "community" | "unverified") | null;
             /** Syncintervalminutes */
             syncIntervalMinutes?: number | null;
+        };
+        /** UpdateSpotlightRequest */
+        UpdateSpotlightRequest: {
+            /** Ctaurl */
+            ctaUrl?: string | null;
+            /** Enabled */
+            enabled?: boolean | null;
+            /** Endsat */
+            endsAt?: string | null;
+            /** Gameid */
+            gameId?: string | null;
+            /** Imageurl */
+            imageUrl?: string | null;
+            /** Logourl */
+            logoUrl?: string | null;
+            /** Startsat */
+            startsAt?: string | null;
+            /** Texts */
+            texts?: {
+                [key: string]: components["schemas"]["SpotlightTexts-Input"];
+            } | null;
         };
         /** WorkerResponse */
         WorkerResponse: {
@@ -8261,6 +8721,674 @@ export interface operations {
             };
         };
     };
+    get_site_content: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteContentResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_site_page: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page_key: "home" | "games" | "latest" | "trending" | "search" | "submit" | "about" | "contact" | "privacy" | "terms";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePageRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_site_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_spotlight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSpotlightRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpotlightResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reorder_spotlights: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderSpotlightsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpotlightResponse"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_spotlight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                spotlight_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_spotlight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                spotlight_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSpotlightRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpotlightResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_sources: {
         parameters: {
             query?: never;
@@ -11059,6 +12187,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HomeResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_public_site: {
+        parameters: {
+            query?: {
+                locale?: "vi" | "en";
+            };
+            header?: {
+                "x-internal-token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicSiteResponse"];
                 };
             };
             /** @description Bad Request */

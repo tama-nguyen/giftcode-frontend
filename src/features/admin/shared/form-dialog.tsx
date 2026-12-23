@@ -14,7 +14,7 @@ export function FormDialog({ title, subtitle, onClose, onSubmit, submitLabel, bu
     <Dialog isOpen onOpenChange={(o) => { if (!o) onClose(); }} width={width} purpose="form" aria-label={title}>
       <DialogHeader title={title} subtitle={subtitle} onOpenChange={(o) => { if (!o) onClose(); }} hasDivider />
       <form onSubmit={submit} className="flex min-h-0 flex-col">
-        <div className={grid ? 'grid gap-4 p-5 sm:grid-cols-2' : 'flex flex-col gap-4 p-5'}>{children}</div>
+        <div className={`min-h-0 overflow-y-auto ${grid ? 'grid gap-4 p-5 sm:grid-cols-2' : 'flex flex-col gap-4 p-5'}`}>{children}</div>
         <div className="flex justify-end gap-2 border-t border-border px-5 py-3">
           <Button label="Hủy" variant="ghost" onClick={onClose} />
           <Button label={submitLabel} type="submit" variant="primary" isLoading={busy} isDisabled={!canSubmit} />

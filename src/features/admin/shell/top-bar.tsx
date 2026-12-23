@@ -8,7 +8,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toggleTheme } from '@/shared/theme/toggle-theme';
 import { ExternalLink, Languages, LogOut, Menu, Moon, Search, Sun, UserRound } from '@/ui/icons/lucide';
-import { admin } from '@/shared/api/admin/client';
+import { logout } from '@/shared/api/admin/auth';
 import { useAdminI18n } from '../i18n';
 import { useMe } from './admin-shell';
 import { trail } from './nav';
@@ -25,8 +25,8 @@ export function AdminTopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const [q, setQ] = useState('');
   const crumbs = trail(path, m);
   const search = () => { const v = q.trim(); router.push(v ? `/admin/codes?q=${encodeURIComponent(v)}` : '/admin/codes'); };
-  async function logout() {
-    await admin('/auth/logout', { method: 'POST' }).catch(() => undefined);
+  async function signOut() {
+    await logout().catch(() => undefined);
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load on purpose: the session changed, so no cached admin state may survive
     window.location.href = '/admin/login';
   }
@@ -56,7 +56,7 @@ export function AdminTopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
         items={[
           { label: m.shell.viewSite, icon: <ExternalLink className="size-4" aria-hidden />, onClick: () => window.open('/', '_blank', 'noopener') },
           { type: 'divider' },
-          { label: m.shell.logout, icon: <LogOut className="size-4" aria-hidden />, onClick: logout, variant: 'destructive' },
+          { label: m.shell.logout, icon: <LogOut className="size-4" aria-hidden />, onClick: signOut, variant: 'destructive' },
         ]}
       />
     </div>

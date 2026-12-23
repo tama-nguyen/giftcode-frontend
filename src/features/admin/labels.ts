@@ -1,10 +1,11 @@
 import type { BadgeVariant } from '@astryxdesign/core/Badge';
-import type { CodeStatus, GameStatus, LinkKind, Reliability, SourceHealth } from '@/shared/api/contracts/admin';
+import type { GameStatus, LinkKind, Reliability, SourceHealth } from '@/shared/api/contracts/admin';
+import type { CodeStatus } from '@/shared/api/types';
 
 type Label = { text: string; tone: BadgeVariant };
 
 /** One colour per status, everywhere in the panel: green live, amber needs a look, red broken, blue informational, grey done. */
-export const CODE_TONE: Record<CodeStatus, BadgeVariant> = { PENDING: 'warning', ANNOUNCED: 'info', ACTIVE: 'success', UNKNOWN: 'orange', EXPIRED: 'neutral', INVALID: 'error', REJECTED: 'neutral' };
+export const CODE_TONE: Record<CodeStatus, BadgeVariant> = { pending: 'warning', announced: 'info', active: 'success', unknown: 'orange', expired: 'neutral', invalid: 'error', rejected: 'neutral' };
 export const GAME_TONE: Record<GameStatus, BadgeVariant> = { published: 'success', draft: 'warning', archived: 'neutral' };
 export const HEALTH_TONE: Record<SourceHealth, BadgeVariant> = { ok: 'success', idle: 'neutral', failing: 'error', paused: 'error', stale: 'warning' };
 /** The same health as a StatusDot, where a list row has room for a dot but not a badge. */
@@ -14,8 +15,8 @@ export const runTone = (s: string): BadgeVariant => RUN_TONE[s] ?? 'neutral';
 
 /** Vietnamese labels for screens whose copy is not in the admin dictionary yet. */
 export const CODE_STATUS: Record<CodeStatus, Label> = {
-  PENDING: { text: 'Chờ duyệt', tone: CODE_TONE.PENDING }, ANNOUNCED: { text: 'Mới cập nhật', tone: CODE_TONE.ANNOUNCED }, ACTIVE: { text: 'Còn hạn', tone: CODE_TONE.ACTIVE }, UNKNOWN: { text: 'Chưa xác minh', tone: CODE_TONE.UNKNOWN },
-  EXPIRED: { text: 'Hết hạn', tone: CODE_TONE.EXPIRED }, INVALID: { text: 'Không hợp lệ', tone: CODE_TONE.INVALID }, REJECTED: { text: 'Đã từ chối', tone: CODE_TONE.REJECTED },
+  pending: { text: 'Chờ duyệt', tone: CODE_TONE.pending }, announced: { text: 'Mới cập nhật', tone: CODE_TONE.announced }, active: { text: 'Còn hạn', tone: CODE_TONE.active }, unknown: { text: 'Chưa xác minh', tone: CODE_TONE.unknown },
+  expired: { text: 'Hết hạn', tone: CODE_TONE.expired }, invalid: { text: 'Không hợp lệ', tone: CODE_TONE.invalid }, rejected: { text: 'Đã từ chối', tone: CODE_TONE.rejected },
 };
 export const GAME_STATUS: Record<GameStatus, Label> = { published: { text: 'Đang hiện', tone: 'success' }, draft: { text: 'Bản nháp', tone: 'warning' }, archived: { text: 'Lưu trữ', tone: 'neutral' } };
 export const HEALTH: Record<SourceHealth, Label> = { ok: { text: 'Ổn định', tone: 'success' }, idle: { text: 'Chưa chạy', tone: 'neutral' }, failing: { text: 'Đang lỗi', tone: 'error' }, paused: { text: 'Tự tạm dừng', tone: 'error' }, stale: { text: 'Lâu không có code', tone: 'warning' } };

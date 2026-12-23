@@ -4,7 +4,7 @@ import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useState, type FormEvent } from 'react';
-import { admin, setCsrf } from '@/shared/api/admin/client';
+import { login } from '@/shared/api/admin/auth';
 import { errorText } from '../errors';
 
 export function LoginForm() {
@@ -18,8 +18,7 @@ export function LoginForm() {
     setBusy(true);
     setError('');
     try {
-      const r = await admin<{ csrfToken: string }>('/auth/login', { method: 'POST', body: { email, password, totp: totp || undefined } });
-      setCsrf(r.csrfToken);
+      await login({ email, password, ...(totp && { totp }) });
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load on purpose: the session changed, so no cached admin state may survive
       window.location.href = '/admin';
     } catch (err) { setError(errorText(err)); setBusy(false); }
