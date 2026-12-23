@@ -1,5 +1,13 @@
 # 10. Chạy frontend với backend thật, và bộ e2e
 
+**Trạng thái (2026-12-23): bộ e2e chạy được trên stack dev, chưa làm stack e2e riêng.**
+- Đạt: desktop + Pixel 7, gồm các ca cho bảng Kênh code và nút "Báo hết hạn". Chạy với `NEXT_PUBLIC_ADSENSE_CLIENT=ca-pub-0000000000000000` (đặt cho cả web lẫn playwright) thì 37/37; không đặt thì các ca cookie và quảng cáo tự bỏ qua.
+- Stack đang dùng: API 4020 và worker với `backend/.env` (DB `giftcode_py`), web 3000. Worker phải chạy thì trang công khai mới làm mới.
+- Spec tự tạo dữ liệu `e2e-…`/`E2E…` qua admin API (`e2e/helpers.ts`); teardown xóa hết. Riêng nguồn "E2E manual source" được giữ lại vì API không xóa nguồn.
+- API giới hạn 5 lần gửi code mỗi giờ: chạy nhiều lần thì ca "submit a code" tự bỏ qua.
+- Chưa làm: global setup, server fixture, DB `giftcode_e2e`, cổng 3020, `.env.*.example` (mục 4).
+- Máy chưa có đúng bản trình duyệt của Playwright thì đặt `E2E_CHROME_PATH`.
+
 ## 1. Mục tiêu và phạm vi
 
 **Mục tiêu:**

@@ -14,7 +14,7 @@ Mỗi file dưới đây là một tính năng, viết đủ từ thao tác ngư
 
 | # | File | Phụ thuộc | Trạng thái |
 | --- | --- | --- | --- |
-| 10 | [10-local-stack-and-e2e.md](10-local-stack-and-e2e.md) | BE [01](../../../backend/docs/plans/01-local-stack-and-env.md) | chưa làm |
+| 10 | [10-local-stack-and-e2e.md](10-local-stack-and-e2e.md) | BE [01](../../../backend/docs/plans/01-local-stack-and-env.md) | một phần: e2e đạt trên stack dev |
 | 01 | [01-api-foundation.md](01-api-foundation.md) | 10 | chưa làm |
 | 02 | [02-public-reads.md](02-public-reads.md) | 01 | chưa làm |
 | 03 | [03-public-writes.md](03-public-writes.md) | 01, BE [08](../../../backend/docs/plans/08-small-api-additions.md) mục IP | chưa làm |

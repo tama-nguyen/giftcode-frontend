@@ -1,17 +1,19 @@
 'use client';
 
+import { Button } from '@astryxdesign/core/Button';
 import { HStack } from '@astryxdesign/core/HStack';
 import { Link } from '@astryxdesign/core/Link';
 import { SideNav, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { usePathname } from 'next/navigation';
+import { reopenConsent } from '@/lib/consent';
 import { toggleTheme } from '@/shared/theme/toggle-theme';
 import { Flame, Gamepad2, Globe2, House, Moon, Plus, Search, Ticket } from '@/ui/icons/lucide';
 
 export type SideNavLabels = {
   home: string; games: string; allGames: string; latest: string; trending: string; search: string; submit: string;
-  language: string; appearance: string; about: string; contact: string; privacy: string; terms: string; siteName: string;
+  language: string; appearance: string; about: string; contact: string; privacy: string; terms: string; siteName: string; cookieSettings: string;
 };
 
 /**
@@ -19,7 +21,7 @@ export type SideNavLabels = {
  * types under "Games", then language and appearance, and the small print at the bottom.
  * Desktop only; phones keep the header menu.
  */
-export function PublicSideNav({ locale, otherLocale, hubs, labels, socials }: { locale: string; otherLocale: string; hubs: { href: string; name: string }[]; labels: SideNavLabels; socials: { href: string; label: string }[] }) {
+export function PublicSideNav({ locale, otherLocale, hubs, labels, socials, asksConsent }: { locale: string; otherLocale: string; hubs: { href: string; name: string }[]; labels: SideNavLabels; socials: { href: string; label: string }[]; asksConsent: boolean }) {
   const path = usePathname();
   const at = (href: string) => path === href;
   const under = (href: string) => path === href || path.startsWith(`${href}/`);
@@ -34,6 +36,8 @@ export function PublicSideNav({ locale, otherLocale, hubs, labels, socials }: { 
       footer={(
         <VStack gap={2}>
           <HStack gap={2} wrap="wrap">{small.map((l) => <Link key={l.href} href={l.href} type="supporting">{l.label}</Link>)}</HStack>
+          {/* the footer that holds this on a phone is hidden here, and consent must stay changeable */}
+          {asksConsent && <HStack><Button label={labels.cookieSettings} variant="ghost" size="sm" onClick={reopenConsent} /></HStack>}
           {socials.length > 0 && <HStack gap={2} wrap="wrap">{socials.map((s) => <Link key={s.href} href={s.href} type="supporting" isExternalLink>{s.label}</Link>)}</HStack>}
           <Text type="supporting">{`© ${new Date().getFullYear()} ${labels.siteName}`}</Text>
         </VStack>

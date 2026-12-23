@@ -50,8 +50,8 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <div className="flex-1 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
           <aside className="max-lg:hidden">
             <span className="sticky top-16 block h-[calc(100dvh-4rem)]">
-              <PublicSideNav locale={locale} otherLocale={LOCALES.find((l) => l !== locale)!} hubs={hubs.map((h) => ({ href: `/${locale}/games/${h.slug}`, name: h.name }))}
-                labels={{ home: m.home, games: m.games, allGames: m.allGames, latest: m.latest, trending: m.trending, search: m.searchTitle, submit: m.submit, language: m.language, appearance: m.appearance, about: m.about, contact: m.contact, privacy: m.privacy, terms: m.terms, siteName: site.siteName }} socials={socialLinks(site.socials, m)} />
+              <PublicSideNav asksConsent={asksConsent} locale={locale} otherLocale={LOCALES.find((l) => l !== locale)!} hubs={hubs.map((h) => ({ href: `/${locale}/games/${h.slug}`, name: h.name }))}
+                labels={{ home: m.home, games: m.games, allGames: m.allGames, latest: m.latest, trending: m.trending, search: m.searchTitle, submit: m.submit, language: m.language, appearance: m.appearance, about: m.about, contact: m.contact, privacy: m.privacy, terms: m.terms, siteName: site.siteName, cookieSettings: m.cookieSettings }} socials={socialLinks(site.socials, m)} />
             </span>
           </aside>
           <VStack gap={0} className="min-w-0">
