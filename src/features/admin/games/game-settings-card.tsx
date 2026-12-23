@@ -9,7 +9,8 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { Panel } from '@/ui/panel';
 import { SettingsSection } from '../shared/page-section';
-import { FCheck, FText } from '../shared/fields';
+import { FCheck, FSelect, FText } from '../shared/fields';
+import { VN_LICENSES } from './game-options';
 
 /** Switches that change how the public page behaves, plus code matching rules. */
 export function GameSettingsCard({ game }: { game?: GameDetail }) {
@@ -38,6 +39,10 @@ export function GameSettingsCard({ game }: { game?: GameDetail }) {
         <NumberInput label="Chuyển sang 'Chưa xác minh' sau (ngày)" description="Code không được xác nhận lại sau số ngày này." value={days ?? undefined} onChange={(v) => setDays(v ?? null)} min={1} max={365} isIntegerOnly />
         </div>
         <input type="hidden" name="unknownAfterDays" value={days ?? ''} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FSelect label="Phát hành tại Việt Nam" name="vnLicense" description="Theo giấy phép G1 đã kiểm tra. Chưa ẩn game nào theo mục này." options={VN_LICENSES} defaultValue={game?.vnLicense ?? 'unknown'} />
+          <FText label="Số quyết định cấp phép" name="vnLicenseRef" description="Ví dụ: 1731/QĐ-BTTTT" defaultValue={game?.vnLicenseRef ?? ''} />
+        </div>
       </Panel>
     </SettingsSection>
   );

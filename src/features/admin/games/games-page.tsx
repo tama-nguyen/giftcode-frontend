@@ -18,7 +18,7 @@ import { useAdminI18n } from '../i18n';
 import { GAME_STATUS, num } from '../labels';
 import { Collection, FilterBar } from '../shared/collection';
 import { LoadError, TableSkeleton } from '../shared/states';
-import { ECOSYSTEMS } from './game-options';
+import { ECOSYSTEMS, VN_LICENSES } from './game-options';
 import { GamesTable } from './games-table';
 
 const LIMIT = 25;
@@ -34,6 +34,8 @@ export function GamesPage() {
   const term = params.get('q') ?? '';
   const status = (Object.keys(GAME_STATUS) as GameStatus[]).find((s) => s === params.get('status')) ?? ALL;
   const ecosystem = params.get('ecosystem') ?? ALL;
+  const vnLicense = VN_LICENSES.find((l) => l.value === params.get('vnLicense'))?.value ?? ALL;
+  const contentIncomplete = params.get('content') === 'incomplete';
   const sort: GameSort = params.get('sort') === '-contentUpdatedAt' ? '-contentUpdatedAt' : 'slug';
   const page = Math.max(1, Math.trunc(Number(params.get('page'))) || 1);
 
@@ -56,9 +58,9 @@ export function GamesPage() {
     return () => clearTimeout(id);
   }, [q, term, setUrl]);
 
-  const query = { page, pageSize: LIMIT, sort, ...(term && { q: term }), ...(status !== ALL && { status }), ...(ecosystem !== ALL && { ecosystem }) };
+  const query = { page, pageSize: LIMIT, sort, ...(term && { q: term }), ...(status !== ALL && { status }), ...(ecosystem !== ALL && { ecosystem }), ...(vnLicense !== ALL && { vnLicense }), ...(contentIncomplete && { contentIncomplete }) };
   const { data, error, loading, reload } = useAdminQuery(['games', query], () => listAdminGames(query));
-  const filtered = !!term || status !== ALL || ecosystem !== ALL;
+  const filtered = !!term || status !== ALL || ecosystem !== ALL || vnLicense !== ALL || contentIncomplete;
   const add = <Button label="Thêm game" href="/admin/games/new" variant="primary" icon={<Icon icon={Plus} />} />;
   return (
     <>
@@ -69,6 +71,8 @@ export function GamesPage() {
           <FilterBar label="Lọc game" search={{ value: q, onChange: setQ, placeholder: 'Tìm theo tên, tên khác hoặc slug' }}>
             <Selector label="Hệ sinh thái" isLabelHidden width={200} options={[{ value: ALL, label: 'Mọi hệ sinh thái' }, ...ECOSYSTEMS]} value={ecosystem} onChange={(v) => setUrl({ ecosystem: v === ALL ? '' : v })} />
             <Selector label={m.common.status} isLabelHidden width={168} options={[{ value: ALL, label: m.common.allStatuses }, ...(Object.keys(GAME_STATUS) as GameStatus[]).map((s) => ({ value: s, label: GAME_STATUS[s].text }))]} value={status} onChange={(v) => setUrl({ status: v === ALL ? '' : v })} />
+            <Selector label="Phát hành tại Việt Nam" isLabelHidden width={190} options={[{ value: ALL, label: 'Mọi giấy phép' }, ...VN_LICENSES]} value={vnLicense} onChange={(v) => setUrl({ vnLicense: v === ALL ? '' : v })} />
+            <Selector label="Bài viết" isLabelHidden width={170} options={[{ value: ALL, label: 'Mọi bài viết' }, { value: 'incomplete', label: 'Chưa viết đủ' }]} value={contentIncomplete ? 'incomplete' : ALL} onChange={(v) => setUrl({ content: v === ALL ? '' : v })} />
             <Selector label="Sắp xếp" isLabelHidden width={200} options={SORTS} value={sort} onChange={(v) => setUrl({ sort: v === 'slug' ? '' : v })} />
           </FilterBar>
         }

@@ -54,7 +54,7 @@ export function GameForm({ game, onSaved, after }: { game?: GameDetail; onSaved:
     if (wrong) { toast.error(wrong); return; }
     let id = game?.id ?? '';
     const ok = await run(async () => {
-      const body = gameBody(f, editing);
+      const body = gameBody(f, editing, game?.translations);
       if (hasFile) body.coverMediaId = (await uploadMedia(file, altVi, altEn)).id;
       if (cover && altChanged) await updateMediaAlt(cover.mediaId, altVi, altEn);
       if (editing) await updateGame(id, body);

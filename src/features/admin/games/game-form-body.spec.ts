@@ -16,6 +16,13 @@ describe('game form body', () => {
     expect(body['translations']).toMatchObject({ en: null, vi: { name: 'Game' } });
   });
 
+  it('sends back the stored texts the form does not edit, and the licence', () => {
+    const kept = { requirements: 'Cấp 10', releasePattern: 'Hằng tháng', troubleshooting: [], redeemImages: [{ step: 1, mediaId: '7' }] };
+    const saved = { vi: { name: 'Game', altNames: [], description: '', redeemInstructions: '', tagline: '', guide: '', faq: [], seoTitle: null, seoDescription: null, kept } };
+    const body = gameBody(form([['slug', 'a'], ['name_vi', 'Game'], ['vnLicense', 'licensed'], ['vnLicenseRef', '1/QĐ']]), true, saved);
+    expect(body).toMatchObject({ vnLicense: 'licensed', vnLicenseRef: '1/QĐ', translations: { vi: kept } });
+  });
+
   it('splits alt names on commas and new lines', () => {
     expect(splitList('Chú Thuật Hồi Chiến, JJK\nPhantom Parade,, ')).toEqual(['Chú Thuật Hồi Chiến', 'JJK', 'Phantom Parade']);
   });

@@ -1,3 +1,4 @@
+import type { VnLicense } from '@/shared/api/contracts/admin';
 /** Values the catalog and the API know. Free text is still accepted by the API for ecosystem, so an unknown value is kept as-is. */
 export const ECOSYSTEMS: { value: string; label: string }[] = [
   { value: 'mobile', label: 'Game di động' }, { value: 'roblox', label: 'Roblox' }, { value: 'hoyoverse', label: 'HoYoverse' },
@@ -15,3 +16,7 @@ export type StoreKey = (typeof STORE_FIELDS)[number]['key'];
 
 export const LOCALES = [{ value: 'vi', label: 'Tiếng Việt' }, { value: 'en', label: 'English' }] as const;
 export type FormLocale = (typeof LOCALES)[number]['value'];
+
+export const VN_LICENSES: { value: VnLicense; label: string }[] = [
+  { value: 'unknown', label: 'Chưa rõ' }, { value: 'licensed', label: 'Đã cấp phép' }, { value: 'unlicensed', label: 'Không cấp phép' },
+];

@@ -1612,6 +1612,8 @@ export interface components {
             codePattern: string | null;
             /** Codescasesensitive */
             codesCaseSensitive: boolean;
+            /** Contentcomplete */
+            contentComplete: boolean;
             /** Contentupdatedat */
             contentUpdatedAt: string | null;
             cover: components["schemas"]["CoverResponse"] | null;
@@ -1653,6 +1655,18 @@ export interface components {
             translations: components["schemas"]["AdminTranslationResponse"][];
             /** Unknownafterdays */
             unknownAfterDays: number;
+            vnLicense: components["schemas"]["VnLicense"];
+            /** Vnlicenseref */
+            vnLicenseRef: string | null;
+        };
+        /** AdminRedeemImageResponse */
+        AdminRedeemImageResponse: {
+            /** Mediaid */
+            mediaId: string;
+            /** Step */
+            step: number;
+            /** Url */
+            url: string | null;
         };
         /** AdminRewardResponse */
         AdminRewardResponse: {
@@ -1704,14 +1718,24 @@ export interface components {
             locale: string;
             /** Name */
             name: string;
+            /** Redeemimages */
+            redeemImages: components["schemas"]["AdminRedeemImageResponse"][];
             /** Redeeminstructions */
             redeemInstructions: string;
+            /** Releasepattern */
+            releasePattern: string;
+            /** Requirements */
+            requirements: string;
             /** Seodescription */
             seoDescription: string | null;
             /** Seotitle */
             seoTitle: string | null;
             /** Tagline */
             tagline: string;
+            /** Troubleshooting */
+            troubleshooting: {
+                [key: string]: string;
+            }[];
         };
         /** AdminUserResponse */
         AdminUserResponse: {
@@ -1971,6 +1995,8 @@ export interface components {
             id: string;
             /** Lastverifiedat */
             lastVerifiedAt: string | null;
+            /** Lastworkedat */
+            lastWorkedAt: string | null;
             /** Minrequirements */
             minRequirements: string | null;
             /** Platformscope */
@@ -1992,6 +2018,8 @@ export interface components {
              * @enum {string}
              */
             status: "pending" | "announced" | "active" | "unknown" | "expired" | "invalid" | "rejected";
+            /** Workedcount24H */
+            workedCount24h: number;
         };
         /** CodeSourceResponse */
         CodeSourceResponse: {
@@ -2117,6 +2145,9 @@ export interface components {
             translations?: components["schemas"]["TranslationsBody"] | null;
             /** Unknownafterdays */
             unknownAfterDays?: number | null;
+            vnLicense?: components["schemas"]["VnLicense"] | null;
+            /** Vnlicenseref */
+            vnLicenseRef?: string | null;
         };
         /** CreateLinkRequest */
         CreateLinkRequest: {
@@ -2557,12 +2588,18 @@ export interface components {
             platforms: string[];
             /** Publisher */
             publisher: string | null;
+            /** Redeemimages */
+            redeemImages: components["schemas"]["RedeemImageResponse"][];
             /** Redeeminstructions */
             redeemInstructions: string;
             /** Related */
             related: components["schemas"]["GameCardResponse"][];
             /** Releasedate */
             releaseDate: string | null;
+            /** Releasepattern */
+            releasePattern: string;
+            /** Requirements */
+            requirements: string;
             /** Screenshots */
             screenshots: string[];
             /** Seodescription */
@@ -2575,6 +2612,8 @@ export interface components {
             store: components["schemas"]["StoreResponse"];
             /** Tagline */
             tagline: string;
+            /** Troubleshooting */
+            troubleshooting: components["schemas"]["FaqResponse"][];
         };
         /** GameGuessResponse */
         GameGuessResponse: {
@@ -2619,6 +2658,8 @@ export interface components {
             adsEnabled: boolean;
             /** Catalogmanaged */
             catalogManaged: boolean;
+            /** Contentcomplete */
+            contentComplete: boolean;
             /** Contentupdatedat */
             contentUpdatedAt: string | null;
             /** Developer */
@@ -2644,6 +2685,9 @@ export interface components {
              * @enum {string}
              */
             status: "draft" | "published" | "archived";
+            vnLicense: components["schemas"]["VnLicense"];
+            /** Vnlicenseref */
+            vnLicenseRef: string | null;
         };
         /** GameRefResponse */
         GameRefResponse: {
@@ -3203,6 +3247,26 @@ export interface components {
         RearmedResponse: {
             /** Rearmed */
             rearmed: number;
+        };
+        /** RedeemImageBody */
+        RedeemImageBody: {
+            /** Mediaid */
+            mediaId: string;
+            /** Step */
+            step: number;
+        };
+        /** RedeemImageResponse */
+        RedeemImageResponse: {
+            /** Alt */
+            alt: string;
+            /** Height */
+            height: number | null;
+            /** Step */
+            step: number;
+            /** Url */
+            url: string;
+            /** Width */
+            width: number | null;
         };
         /** RejectCodeRequest */
         RejectCodeRequest: {
@@ -3836,11 +3900,23 @@ export interface components {
             guide: string;
             /** Name */
             name: string;
+            /** Redeemimages */
+            redeemImages?: components["schemas"]["RedeemImageBody"][];
             /**
              * Redeeminstructions
              * @default
              */
             redeemInstructions: string;
+            /**
+             * Releasepattern
+             * @default
+             */
+            releasePattern: string;
+            /**
+             * Requirements
+             * @default
+             */
+            requirements: string;
             /** Seodescription */
             seoDescription?: string | null;
             /** Seotitle */
@@ -3850,6 +3926,8 @@ export interface components {
              * @default
              */
             tagline: string;
+            /** Troubleshooting */
+            troubleshooting?: components["schemas"]["FaqBody"][];
         };
         /**
          * TranslationsBody
@@ -3931,6 +4009,9 @@ export interface components {
             translations?: components["schemas"]["TranslationsBody"] | null;
             /** Unknownafterdays */
             unknownAfterDays?: number | null;
+            vnLicense?: components["schemas"]["VnLicense"] | null;
+            /** Vnlicenseref */
+            vnLicenseRef?: string | null;
         };
         /** UpdateLinkRequest */
         UpdateLinkRequest: {
@@ -4048,6 +4129,12 @@ export interface components {
             /** Gtmcontainerid */
             gtmContainerId?: string | null;
         };
+        /**
+         * VnLicense
+         * @description A release licence in Vietnam (decree 147).
+         * @enum {string}
+         */
+        VnLicense: "licensed" | "unlicensed" | "unknown";
         /** WorkerResponse */
         WorkerResponse: {
             /** Alive */
@@ -7443,6 +7530,8 @@ export interface operations {
                 status?: ("draft" | "published" | "archived") | null;
                 ecosystem?: string | null;
                 sort?: "slug" | "-slug" | "-contentUpdatedAt" | "-popularity";
+                contentIncomplete?: boolean;
+                vnLicense?: components["schemas"]["VnLicense"] | null;
             };
             header?: never;
             path?: never;

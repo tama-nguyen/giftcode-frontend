@@ -1,3 +1,4 @@
+import type { GameDetail } from '@/shared/api/contracts/admin';
 import type { Schemas } from '@/shared/api/types';
 import { LOCALES, STORE_FIELDS, type FormLocale } from './game-options';
 
@@ -23,11 +24,14 @@ export const splitList = (value: string) => value.split(/[,\n]/).map((x) => x.tr
 /** The checkbox that removes a saved language when the form is sent. */
 export const removeName = (l: FormLocale) => `removeTranslation_${l}`;
 
+/** The API's own defaults, for a language that has nothing saved yet. */
+const NOTHING_KEPT = { requirements: '', releasePattern: '', troubleshooting: [], redeemImages: [] };
+
 /**
  * Request body for POST /games (create) or PATCH /games/:id (edit). When editing, an emptied field is sent as null so it is
  * cleared; when creating it is left out. A language is sent when it has a name, or as null when it is to be removed.
  */
-export function gameBody(f: FormData, editing: boolean): Schemas['UpdateGameRequest'] & { slug: string } {
+export function gameBody(f: FormData, editing: boolean, saved: GameDetail['translations'] = {}): Schemas['UpdateGameRequest'] & { slug: string } {
   const opt = (key: string) => text(f, key) || (editing ? null : undefined);
   const translations: Schemas['TranslationsBody'] = {};
   for (const { value: l } of LOCALES) {
@@ -35,6 +39,7 @@ export function gameBody(f: FormData, editing: boolean): Schemas['UpdateGameRequ
     const name = text(f, tName('name', l));
     if (!name) continue;
     translations[l] = {
+      ...(saved[l]?.kept ?? NOTHING_KEPT),
       name, altNames: splitList(text(f, tName('alt', l))), tagline: text(f, tName('tagline', l)), description: text(f, tName('desc', l)),
       redeemInstructions: text(f, tName('redeem', l)), guide: text(f, tName('guide', l)), faq: parseFaq(String(f.get(tName('faq', l)) ?? '')),
       seoTitle: text(f, tName('seoTitle', l)) || null, seoDescription: text(f, tName('seoDesc', l)) || null,
@@ -47,6 +52,7 @@ export function gameBody(f: FormData, editing: boolean): Schemas['UpdateGameRequ
   const unknownAfter = Number(text(f, 'unknownAfterDays'));
   return {
     slug: text(f, 'slug').toLowerCase(), ecosystem: text(f, 'ecosystem') || 'other',
+    vnLicense: (text(f, 'vnLicense') || 'unknown') as Schemas['VnLicense'], vnLicenseRef: opt('vnLicenseRef'),
     developer: opt('developer'), publisher: opt('publisher'), releaseDate: opt('releaseDate'),
     officialUrl: opt('officialUrl'), officialRedeemUrl: opt('officialRedeemUrl'), iconUrl: opt('iconUrl'), bannerUrl: opt('bannerUrl'),
     ...((editing || screenshots.length > 0) && { screenshots }), ...(editing && f.get('removeCover') === 'on' && { coverMediaId: null }),
