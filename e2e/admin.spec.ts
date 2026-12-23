@@ -181,7 +181,8 @@ test('admin: ads master switch and placement form (owner only)', async ({ page }
   await login(page);
   await page.goto('/admin/ads');
   const master = page.getByRole('switch', { name: 'Công tắc quảng cáo toàn trang' });
-  const wasOn = (await master.getAttribute('aria-checked')) === 'true';
+  await expect(master).toBeVisible();
+  const wasOn = await master.isChecked();
   await master.click();
   await expect(page.getByText(wasOn ? 'Quảng cáo đang tắt' : 'Quảng cáo đang bật')).toBeVisible();
   await master.click();
