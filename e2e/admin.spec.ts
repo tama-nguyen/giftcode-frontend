@@ -187,18 +187,67 @@ test('admin: ads master switch and placement form (owner only)', async ({ page }
   await master.click();
   await expect(page.getByText(wasOn ? 'Quảng cáo đang bật' : 'Quảng cáo đang tắt')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Thêm vị trí' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Thêm vị trí quảng cáo' });
-  await pick(page, dialog, 'Vị trí', /^trending-mid/);
+  const slot = page.getByRole('group', { name: 'Ô Cuối lưới game' });
+  await slot.getByRole('button', { name: 'Thêm banner vào ô' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Thêm banner' });
   await pick(page, dialog, 'Ngôn ngữ', 'English');
   await dialog.getByLabel('Mã đơn vị quảng cáo (data-ad-slot)').fill('9876543210');
-  await dialog.getByRole('button', { name: 'Thêm vị trí' }).click();
-  await toast(page, 'Đã thêm vị trí.');
-  await expect(row(page, 'trending-mid')).toContainText('Đơn vị 9876543210');
-  await row(page, 'trending-mid').getByRole('button', { name: 'Thao tác với trending-mid' }).click();
-  await page.getByRole('menuitem', { name: 'Xóa vị trí' }).click();
+  await dialog.getByRole('button', { name: 'Thêm banner' }).click();
+  await toast(page, 'Đã thêm banner.');
+  await expect(slot).toContainText('Đơn vị 9876543210');
+  await slot.getByRole('button', { name: 'Thao tác với Đơn vị 9876543210' }).click();
+  await page.getByRole('menuitem', { name: 'Xóa banner' }).click();
   await confirmWith(page, 'Xóa');
-  await expect(row(page, 'trending-mid')).toHaveCount(0);
+  await expect(slot).not.toContainText('Đơn vị 9876543210');
+});
+
+test('admin: a banner is dragged to a slot of another page, trades places, and comes back with undo', async ({ page }) => {
+  await login(page);
+  const headers = await apiLogin(page.request);
+  const add = async (slotKey: string, pageType: string, title: string) => {
+    const res = await page.request.post('/admin-api/ad-placements', { headers, data: { slotKey, pageType, locale: 'en', provider: 'custom', config: { title, url: 'https://example.com/' }, enabled: false } });
+    expect(res.ok(), await res.text()).toBe(true);
+    return ((await res.json()) as { id: string }).id;
+  };
+  const ids = [await add('latest-mid', 'latest', 'E2E one'), await add('trending-mid', 'trending', 'E2E two')];
+  try {
+    await page.goto('/admin/ads');
+    const latest = page.getByRole('group', { name: 'Ô Cuối danh sách' });
+    const trending = page.getByRole('group', { name: 'Ô Cuối lưới game' });
+    const grip = latest.getByRole('button', { name: 'Kéo E2E one' });
+    await trending.scrollIntoViewIfNeeded();
+    const [from, to] = [(await grip.boundingBox())!, (await trending.boundingBox())!];
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 12 });
+    await expect(trending).toContainText('Thả để đổi chỗ hai banner');
+    await page.mouse.up();
+    await toast(page, 'Đã đổi chỗ hai banner.');
+    await expect(trending).toContainText('E2E one');
+    await expect(latest).toContainText('E2E two');
+    await page.getByRole('button', { name: 'Hoàn tác' }).click();
+    await toast(page, 'Đã đưa về chỗ cũ.');
+    await expect(latest).toContainText('E2E one');
+    // by keyboard: lift, walk right until over the other page's slot, drop
+    await expect(grip).toBeEnabled();
+    await grip.focus();
+    await page.keyboard.press('Space');
+    const over = page.getByText('Trên ô Cuối lưới game, Đang hot. Thả để đổi chỗ.');
+    await expect(async () => {
+      await page.keyboard.press('ArrowRight');
+      await expect(over).toBeAttached({ timeout: 100 });
+    }).toPass({ timeout: 15_000, intervals: [20] });
+    await page.keyboard.press('Space');
+    await expect(trending).toContainText('E2E one');
+    await page.getByRole('button', { name: 'Hoàn tác' }).last().click();
+    await expect(latest).toContainText('E2E one');
+    // the same without dragging
+    await latest.getByRole('button', { name: 'Thao tác với E2E one' }).click();
+    await page.getByRole('menuitem', { name: 'Trang chủ: Sau khu code mới' }).click();
+    await expect(page.getByRole('group', { name: 'Ô Sau khu code mới' })).toContainText('E2E one');
+  } finally {
+    for (const id of ids) await page.request.delete(`/admin-api/ad-placements/${id}`, { headers });
+  }
 });
 
 test('admin: workers view shows a live worker and can run a maintenance job', async ({ page }) => {

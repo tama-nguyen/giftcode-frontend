@@ -32,6 +32,7 @@ export {
   Download,
   Ellipsis,
   ExternalLink,
+  GripVertical,
   Eye,
   EyeOff,
   Flag,

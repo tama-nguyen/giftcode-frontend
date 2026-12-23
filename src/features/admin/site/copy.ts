@@ -41,7 +41,7 @@ const vi = {
   },
   pages: {
     pick: 'Trang', card: 'Nội dung trang', cardText: 'Tiêu đề và mô tả hiện trên công cụ tìm kiếm; phần còn lại hiện trên trang. Để trống thì dùng chữ mặc định.',
-    name: { home: 'Trang chủ', games: 'Danh sách game', latest: 'Code mới nhất', trending: 'Đang thịnh hành', search: 'Tìm kiếm', submit: 'Gửi code', about: 'Giới thiệu', contact: 'Liên hệ', privacy: 'Chính sách riêng tư', terms: 'Điều khoản' } satisfies Record<PageKey, string>,
+    name: { home: 'Trang chủ', games: 'Danh sách game', latest: 'Code mới nhất', trending: 'Đang thịnh hành', search: 'Tìm kiếm', submit: 'Gửi code', about: 'Giới thiệu', contact: 'Liên hệ', privacy: 'Chính sách riêng tư', terms: 'Điều khoản', disclaimer: 'Miễn trừ trách nhiệm' } satisfies Record<PageKey, string>,
     title: 'Tiêu đề SEO', description: 'Mô tả SEO', heading: 'Tiêu đề trên trang', intro: 'Đoạn mở đầu', body: 'Nội dung', bodyHint: "Dòng trống tách đoạn, '## Tiêu đề' là đề mục, dòng bắt đầu bằng '- ' là danh sách.",
     og: 'Ảnh chia sẻ của trang', ogHint: 'Để trống thì dùng ảnh mặc định.', save: 'Lưu trang',
   },
@@ -98,7 +98,7 @@ const en: SiteCopy = {
   },
   pages: {
     pick: 'Page', card: 'Page content', cardText: 'Title and description appear in search engines; the rest appears on the page. Empty fields use the default text.',
-    name: { home: 'Home', games: 'Games', latest: 'Latest codes', trending: 'Trending', search: 'Search', submit: 'Submit a code', about: 'About', contact: 'Contact', privacy: 'Privacy', terms: 'Terms' },
+    name: { home: 'Home', games: 'Games', latest: 'Latest codes', trending: 'Trending', search: 'Search', submit: 'Submit a code', about: 'About', contact: 'Contact', privacy: 'Privacy', terms: 'Terms', disclaimer: 'Disclaimer' },
     title: 'SEO title', description: 'SEO description', heading: 'Page heading', intro: 'Intro', body: 'Body', bodyHint: "A blank line separates paragraphs, '## Title' is a heading, lines starting with '- ' form a list.",
     og: 'Page share image', ogHint: 'Left empty, the default image is used.', save: 'Save page',
   },

@@ -1,11 +1,13 @@
 'use client';
 
-import type { AdKind, AdsOverview, Placement } from '../contracts/admin';
+import type { AdKind, AdsOverview, Placement, PlacementMove } from '../contracts/admin';
 import type { Schemas } from '../types';
 import { adminApi, unwrap } from './http';
 
 export type PartnerKind = Exclude<AdKind, 'placements'>;
 export type NewPlacement = Schemas['CreatePlacementRequest'];
+export type SlotKey = NewPlacement['slotKey'];
+export type PageType = NewPlacement['pageType'];
 
 const toPlacement = (p: Schemas['PlacementResponse']): Placement => ({
   id: p.id, slotKey: p.slotKey, pageType: p.pageType, locale: p.locale, provider: p.provider, config: p.config, enabled: p.enabled, startsAt: p.startsAt, endsAt: p.endsAt,
@@ -27,6 +29,17 @@ export async function setAdsEnabled(adsEnabled: boolean): Promise<void> {
 
 export async function createPlacement(body: NewPlacement): Promise<void> {
   unwrap(await adminApi.POST('/api/v1/admin/ad-placements', { body }));
+}
+
+/** The content of a banner; its place changes with movePlacement. */
+export async function updatePlacement(id: string, body: Pick<NewPlacement, 'locale' | 'provider' | 'config' | 'enabled' | 'startsAt' | 'endsAt'>): Promise<void> {
+  unwrap(await adminApi.PATCH('/api/v1/admin/ad-placements/{placement_id}', { params: { path: { placement_id: id } }, body }));
+}
+
+/** Puts a banner in another slot. `swapWithId` is the banner seen there, which takes the old place; the API refuses when it changed meanwhile. */
+export async function movePlacement(id: string, { pageType, slotKey, swapWithId }: PlacementMove): Promise<void> {
+  const body = { pageType: pageType as PageType, slotKey: slotKey as SlotKey, swapWithId };
+  unwrap(await adminApi.POST('/api/v1/admin/ad-placements/{placement_id}/actions/move', { params: { path: { placement_id: id } }, body }));
 }
 
 export async function togglePlacement(id: string, enabled: boolean): Promise<void> {

@@ -7,9 +7,10 @@ const response: Schemas['PublicSiteResponse'] = {
   siteName: 'My Codes', logoUrl: '/media/2026-12/logo.png', ogImageUrl: null, contactEmail: null, operatorName: null, tagline: 'Hi', footerNote: '  ',
   socials: [{ kind: 'x', url: 'https://x.com/a' }, { kind: 'other', url: 'javascript:alert(1)' }],
   sections: [{ key: 'latest', enabled: true, limit: 4 }, { key: 'unknown', enabled: true, limit: 4 }, { key: 'trending', enabled: false, limit: 8 }],
-  pages: [{ key: 'about', title: 'About us', description: null, heading: null, intro: null, body: 'One\n\nTwo', ogImageUrl: null }],
+  pages: [{ key: 'about', title: 'About us', description: null, heading: null, intro: null, body: 'One\n\nTwo', ogImageUrl: null, updatedAt: '2026-12-23T00:00:00Z' }],
   spotlights: [{ id: '1', imageUrl: 'https://img.test/a.jpg', logoUrl: null, kicker: null, title: null, description: null, ctaLabel: null, ctaUrl: null, game: null }],
   tracking: { ga4MeasurementId: '', googleAdsId: 'AW-123456', googleAdsLabel: 'abcdef', gtmContainerId: '' },
+  navigation: { sidebar: [{ key: 'home', url: null, label: 'Start' }], footer: [] },
 };
 
 describe('toSite', () => {

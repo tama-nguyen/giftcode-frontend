@@ -34,6 +34,7 @@ export type Reliability = 'official' | 'trusted' | 'community' | 'unverified';
 
 export type AdKind = 'placements' | 'sponsored' | 'affiliates';
 export interface Placement { id: string; slotKey: string; pageType: string; locale: string | null; provider: string; config: Record<string, unknown>; enabled: boolean; startsAt: string | null; endsAt: string | null }
+export type PlacementMove = { pageType: string; slotKey: string; swapWithId: string | null };
 export interface AdsOverview {
   adsEnabled: boolean; placements: Placement[];
   sponsored: { id: string; gameId: string; slug: string; label: string; enabled: boolean; startsAt: string | null; endsAt: string | null }[];

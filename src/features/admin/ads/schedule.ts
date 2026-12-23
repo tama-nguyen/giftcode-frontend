@@ -15,6 +15,13 @@ export type ScheduleDraft = { start?: ISODateTimeString; end?: ISODateTimeString
 
 export const endsBeforeStart = ({ start, end }: ScheduleDraft) => Boolean(start && end && Date.parse(end) <= Date.parse(start));
 
+const toLocal = (iso: string) => {
+  const d = new Date(iso);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16) as ISODateTimeString;
+};
+/** A saved schedule as form fields. */
+export const toDraft = (s?: Schedule): ScheduleDraft => ({ ...(s?.startsAt && { start: toLocal(s.startsAt) }), ...(s?.endsAt && { end: toLocal(s.endsAt) }) });
+
 /** Local form values to the UTC instants the API stores; empty fields are left out. */
 export const toSchedule = ({ start, end }: ScheduleDraft): { startsAt?: string; endsAt?: string } => ({
   ...(start && { startsAt: new Date(start).toISOString() }),

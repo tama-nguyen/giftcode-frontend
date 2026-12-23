@@ -1,6 +1,6 @@
 # Plan 17: admin kéo thả vị trí banner
 
-Trạng thái: **chờ duyệt** (lập 2026-12-23, chủ dự án yêu cầu). Phần API ở BE [13](../../../backend/docs/plans/13-banner-moves-and-site-navigation.md) mục A.
+Trạng thái: **đã làm** (duyệt và làm 2026-12-23). Phần API ở BE [13](../../../backend/docs/plans/13-banner-moves-and-site-navigation.md) mục A.
 
 ## Mục tiêu
 Owner mở màn Quảng cáo, thấy sơ đồ từng trang, kéo banner từ ô này sang ô khác, và trang công khai đổi theo ngay.
@@ -80,6 +80,12 @@ Tên `game-top` gây hiểu nhầm nhưng giữ nguyên khoá vì đã nằm tro
 - API lỗi thì banner về chỗ cũ và có thông báo.
 - Làm được toàn bộ bằng bàn phím. Editor không thấy màn này.
 - E2e: kéo bằng chuột, chuyển bằng menu, hoàn tác.
+
+## Khác với thiết kế ban đầu
+- Năm sơ đồ trang hiện cùng lúc, không chia tab: kéo sang trang khác không phải chờ tab mở ra. Vì vậy không có `page-map.tsx`; sơ đồ nằm trong `slot-board.tsx`.
+- Không có bộ lọc ngôn ngữ và chế độ Máy tính/Điện thoại: thẻ banner đã ghi ngôn ngữ, ô cột bên đã ghi "Chỉ hiện trên máy tính".
+- `placements-section.tsx` nối bảng kéo thả với hộp thoại thêm và sửa.
+- Banner đến từ ô không còn dùng thì không có nút Hoàn tác, vì không quay lại ô đó được.
 
 ## Ngoài phạm vi
 Tạo ô mới từ admin (mỗi ô phải có chỗ trong code để giữ khoảng cách với nút Sao chép), thử A/B, thống kê theo ô.

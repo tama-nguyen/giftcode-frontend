@@ -39,6 +39,26 @@ export interface paths {
         patch: operations["update_placement"];
         trace?: never;
     };
+    "/api/v1/admin/ad-placements/{placement_id}/actions/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move Placement
+         * @description Every banner that changed place: the moved one, then the one it traded with.
+         */
+        post: operations["move_placement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/ad-settings": {
         parameters: {
             query?: never;
@@ -778,6 +798,23 @@ export interface paths {
         /** Get Site Content */
         get: operations["get_site_content"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/site/navigation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Site Navigation */
+        put: operations["update_site_navigation"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2190,8 +2227,11 @@ export interface components {
              * @enum {string}
              */
             provider: "adsense" | "sponsored" | "affiliate" | "custom";
-            /** Slotkey */
-            slotKey: string;
+            /**
+             * Slotkey
+             * @enum {string}
+             */
+            slotKey: "home-mid" | "list-mid" | "game-mid" | "game-sidebar" | "game-top" | "after-copy" | "latest-mid" | "trending-mid";
             /** Startsat */
             startsAt?: string | null;
         };
@@ -2851,6 +2891,121 @@ export interface components {
             /** Mergeid */
             mergeId: string;
         };
+        /** MovePlacementRequest */
+        MovePlacementRequest: {
+            /**
+             * Pagetype
+             * @enum {string}
+             */
+            pageType: "home" | "game_list" | "game_detail" | "latest" | "trending";
+            /**
+             * Slotkey
+             * @enum {string}
+             */
+            slotKey: "home-mid" | "list-mid" | "game-mid" | "game-sidebar" | "game-top" | "after-copy" | "latest-mid" | "trending-mid";
+            /** Swapwithid */
+            swapWithId?: string | null;
+        };
+        /** NavColumnBody */
+        "NavColumnBody-Input": {
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+            /** Key */
+            key?: ("explore" | "genres" | "information") | null;
+            /** Links */
+            links?: components["schemas"]["NavLinkBody-Input"][];
+            titles?: components["schemas"]["NavNames-Input"];
+        };
+        /** NavColumnBody */
+        "NavColumnBody-Output": {
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+            /** Key */
+            key: ("explore" | "genres" | "information") | null;
+            /** Links */
+            links: components["schemas"]["NavLinkBody-Output"][];
+            titles: components["schemas"]["NavNames-Output"];
+        };
+        /** NavLinkBody */
+        "NavLinkBody-Input": {
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+            /** Key */
+            key?: ("home" | "games" | "latest" | "trending" | "genre" | "theme" | "ecosystem" | "search" | "submit" | "about" | "contact" | "privacy" | "terms" | "disclaimer") | null;
+            labels?: components["schemas"]["NavNames-Input"];
+            /** Url */
+            url?: string | null;
+        };
+        /** NavLinkBody */
+        "NavLinkBody-Output": {
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+            /** Key */
+            key: ("home" | "games" | "latest" | "trending" | "genre" | "theme" | "ecosystem" | "search" | "submit" | "about" | "contact" | "privacy" | "terms" | "disclaimer") | null;
+            labels: components["schemas"]["NavNames-Output"];
+            /** Url */
+            url: string | null;
+        };
+        /**
+         * NavNames
+         * @description The owner's name per language; empty shows the built-in one.
+         */
+        "NavNames-Input": {
+            /**
+             * En
+             * @default
+             */
+            en: string;
+            /**
+             * Vi
+             * @default
+             */
+            vi: string;
+        };
+        /**
+         * NavNames
+         * @description The owner's name per language; empty shows the built-in one.
+         */
+        "NavNames-Output": {
+            /**
+             * En
+             * @default
+             */
+            en: string;
+            /**
+             * Vi
+             * @default
+             */
+            vi: string;
+        };
+        /** NavigationBody */
+        NavigationBody: {
+            /** Footer */
+            footer: components["schemas"]["NavColumnBody-Output"][];
+            /** Sidebar */
+            sidebar: components["schemas"]["NavLinkBody-Output"][];
+        };
+        /** NavigationResponse */
+        NavigationResponse: {
+            /** Footer */
+            footer: components["schemas"]["NavColumnBody-Output"][];
+            /** Sidebar */
+            sidebar: components["schemas"]["NavLinkBody-Output"][];
+            /** Updatedat */
+            updatedAt: string | null;
+        };
         /** OutboxResponse */
         OutboxResponse: {
             /** Lasterror */
@@ -2877,7 +3032,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "home" | "games" | "latest" | "trending" | "search" | "submit" | "about" | "contact" | "privacy" | "terms";
+            key: "home" | "games" | "latest" | "trending" | "search" | "submit" | "about" | "contact" | "privacy" | "terms" | "disclaimer";
             /** Ogimageurl */
             ogImageUrl: string | null;
             /** Translations */
@@ -3091,6 +3246,34 @@ export interface components {
             /** Updatedat */
             updatedAt: string | null;
         };
+        /** PublicNavColumnResponse */
+        PublicNavColumnResponse: {
+            /** Key */
+            key: string | null;
+            /** Links */
+            links: components["schemas"]["PublicNavLinkResponse"][];
+            /** Title */
+            title: string | null;
+        };
+        /**
+         * PublicNavLinkResponse
+         * @description A built-in entry (`key`) or the owner's link (`url`); without a label the web app uses its own name for the key.
+         */
+        PublicNavLinkResponse: {
+            /** Key */
+            key: string | null;
+            /** Label */
+            label: string | null;
+            /** Url */
+            url: string | null;
+        };
+        /** PublicNavigationResponse */
+        PublicNavigationResponse: {
+            /** Footer */
+            footer: components["schemas"]["PublicNavColumnResponse"][];
+            /** Sidebar */
+            sidebar: components["schemas"]["PublicNavLinkResponse"][];
+        };
         /** PublicPageResponse */
         PublicPageResponse: {
             /** Body */
@@ -3107,6 +3290,8 @@ export interface components {
             ogImageUrl: string | null;
             /** Title */
             title: string | null;
+            /** Updatedat */
+            updatedAt: string | null;
         };
         /** PublicPlacementResponse */
         PublicPlacementResponse: {
@@ -3136,6 +3321,7 @@ export interface components {
             footerNote: string | null;
             /** Logourl */
             logoUrl: string | null;
+            navigation: components["schemas"]["PublicNavigationResponse"];
             /** Ogimageurl */
             ogImageUrl: string | null;
             /** Operatorname */
@@ -3340,6 +3526,8 @@ export interface components {
         };
         /** SavePageRequest */
         SavePageRequest: {
+            /** Expectedupdatedat */
+            expectedUpdatedAt?: string | null;
             /** Ogimageurl */
             ogImageUrl?: string | null;
             /** Translations */
@@ -3441,6 +3629,8 @@ export interface components {
         };
         /** SiteContentResponse */
         SiteContentResponse: {
+            defaultNavigation: components["schemas"]["NavigationBody"];
+            navigation: components["schemas"]["NavigationResponse"];
             /** Pages */
             pages: components["schemas"]["PageResponse"][];
             profile: components["schemas"]["ProfileResponse"];
@@ -4032,6 +4222,15 @@ export interface components {
             /** Altvi */
             altVi?: string | null;
         };
+        /** UpdateNavigationRequest */
+        UpdateNavigationRequest: {
+            /** Expectedupdatedat */
+            expectedUpdatedAt?: string | null;
+            /** Footer */
+            footer: components["schemas"]["NavColumnBody-Input"][];
+            /** Sidebar */
+            sidebar: components["schemas"]["NavLinkBody-Input"][];
+        };
         /** UpdatePlacementRequest */
         UpdatePlacementRequest: {
             /** Config */
@@ -4049,7 +4248,7 @@ export interface components {
             /** Provider */
             provider?: ("adsense" | "sponsored" | "affiliate" | "custom") | null;
             /** Slotkey */
-            slotKey?: string | null;
+            slotKey?: ("home-mid" | "list-mid" | "game-mid" | "game-sidebar" | "game-top" | "after-copy" | "latest-mid" | "trending-mid") | null;
             /** Startsat */
             startsAt?: string | null;
         };
@@ -4374,6 +4573,104 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlacementResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    move_placement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                placement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MovePlacementRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementResponse"][];
                 };
             };
             /** @description Bad Request */
@@ -9514,12 +9811,108 @@ export interface operations {
             };
         };
     };
+    update_site_navigation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateNavigationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NavigationResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     save_site_page: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                page_key: "home" | "games" | "latest" | "trending" | "search" | "submit" | "about" | "contact" | "privacy" | "terms";
+                page_key: "home" | "games" | "latest" | "trending" | "search" | "submit" | "about" | "contact" | "privacy" | "terms" | "disclaimer";
             };
             cookie?: never;
         };

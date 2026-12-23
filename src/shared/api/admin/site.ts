@@ -6,7 +6,7 @@ import { adminApi, unwrap } from './http';
 
 export const SITE_LOCALES = ['vi', 'en'] as const;
 export type SiteLocale = (typeof SITE_LOCALES)[number];
-export const PAGE_KEYS = ['home', 'games', 'latest', 'trending', 'search', 'submit', 'about', 'contact', 'privacy', 'terms'] as const;
+export const PAGE_KEYS = ['home', 'games', 'latest', 'trending', 'search', 'submit', 'about', 'contact', 'privacy', 'terms', 'disclaimer'] as const;
 export type PageKey = (typeof PAGE_KEYS)[number];
 export const SOCIAL_KINDS = ['facebook', 'x', 'youtube', 'tiktok', 'discord', 'telegram', 'instagram', 'other'] as const;
 export type SocialKind = (typeof SOCIAL_KINDS)[number];

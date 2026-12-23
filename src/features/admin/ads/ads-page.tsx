@@ -18,7 +18,8 @@ import { useGames } from '../shared/game-select';
 import { LoadError } from '../shared/states';
 import { useMe } from '../shell/admin-shell';
 import { PartnerCard } from './partner-card';
-import { PlacementsCard } from './placements-card';
+import { bannerName } from './banner-chip';
+import { PlacementsSection } from './placements-section';
 
 export function AdsPage() {
   const { owner } = useMe();
@@ -35,7 +36,7 @@ function AdsOwnerView() {
   const setGlobal = (enabled: boolean) => act(() => setAdsEnabled(enabled), enabled ? 'Đã bật quảng cáo trên toàn trang.' : 'Đã tắt quảng cáo trên toàn trang.');
   const toggle = (kind: AdKind, id: string, enabled: boolean) => act(() => (kind === 'placements' ? togglePlacement(id, enabled) : togglePartner(kind, id, enabled)), enabled ? 'Đã bật.' : 'Đã tắt.');
   async function removePlacement(p: Placement) {
-    if ((await confirm({ title: `Xóa vị trí ${p.slotKey}?`, confirm: 'Xóa', danger: true })).ok) await act(() => deletePlacement(p.id), 'Đã xóa vị trí.');
+    if ((await confirm({ title: `Xóa banner "${bannerName(p)}"?`, confirm: 'Xóa', danger: true })).ok) await act(() => deletePlacement(p.id), 'Đã xóa banner.');
   }
   async function removeItem(kind: PartnerKind, id: string, label: string) {
     if ((await confirm({ title: `Xóa "${label}"?`, confirm: 'Xóa', danger: true })).ok) await act(() => deletePartner(kind, id), 'Đã xóa.');
@@ -53,14 +54,14 @@ function AdsOwnerView() {
                 <StackItem size="fill">
                   <VStack gap={1}>
                     <HStack gap={2} vAlign="center"><StatusDot variant={data.adsEnabled ? 'success' : 'warning'} label={data.adsEnabled ? 'Đang bật' : 'Đang tắt'} /><Text weight="semibold" role="status">{data.adsEnabled ? 'Quảng cáo đang bật' : 'Quảng cáo đang tắt'}</Text></HStack>
-                    <Text type="supporting" color="secondary">{`${data.placements.filter((p) => p.enabled).length} vị trí đang bật sẽ ${data.adsEnabled ? 'hiện' : 'hiện khi bật công tắc'}.`}</Text>
+                    <Text type="supporting" color="secondary">{`${data.placements.filter((p) => p.enabled).length} banner đang bật sẽ ${data.adsEnabled ? 'hiện' : 'hiện khi bật công tắc'}.`}</Text>
                   </VStack>
                 </StackItem>
                 <Switch label="Công tắc quảng cáo toàn trang" isLabelHidden value={data.adsEnabled} isDisabled={busy} onChange={() => setGlobal(!data.adsEnabled)} />
               </HStack>
             </Panel>
           </SettingsSection>
-          <PlacementsCard items={data.placements} busy={busy} onToggle={(p) => toggle('placements', p.id, !p.enabled)} onDelete={removePlacement} onAdded={reload} />
+          <PlacementsSection items={data.placements} busy={busy} onToggle={(p) => toggle('placements', p.id, !p.enabled)} onDelete={removePlacement} onChanged={reload} />
           <PartnerCard kind="sponsored" d={data} games={games} busy={busy} onToggle={toggle} onDelete={removeItem} onAdded={reload} />
           <PartnerCard kind="affiliates" d={data} games={games} busy={busy} onToggle={toggle} onDelete={removeItem} onAdded={reload} />
         </PageSections>
