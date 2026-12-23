@@ -9,6 +9,7 @@ import { getDashboard } from '@/shared/api/admin/dashboard';
 import { logout } from '@/shared/api/admin/auth';
 import { useAdminQuery } from '../hooks';
 import { useAdminI18n } from '../i18n';
+import { useReviewCountRefresh } from '../shared/review-signal';
 import { useMe } from './admin-shell';
 import { currentHref, NAV } from './nav';
 
@@ -20,7 +21,8 @@ export function AdminSideNav({ siteName, isCollapsed, onCollapsedChange, drawer 
   const path = usePathname();
   const { m } = useAdminI18n();
   const me = useMe();
-  const { data } = useAdminQuery(['dashboard'], getDashboard);
+  const { data, reload } = useAdminQuery(['dashboard'], getDashboard);
+  useReviewCountRefresh(reload);
   const review = data ? data.review.pending + data.review.flagged : 0;
   const active = currentHref(path);
   async function signOut() {
