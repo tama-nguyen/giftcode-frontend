@@ -44,13 +44,16 @@ export const breadcrumbLd = (items: { name: string; item: string }[]) => ({
   '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, ...x })),
 });
 
-/** Structured data for a game page. Unknown fields are left out, never filled with guesses. */
-/** The newest real date on a game page: its content, or a code being published or re-checked. */
+/**
+ * The newest real change on a game page: its content, or a code being published. A re-check
+ * (lastVerifiedAt) changes nothing a reader sees, so it never moves the date.
+ */
 export function gameModified(g: Pick<PublicGameDetail, 'contentUpdatedAt' | 'codes'>): string {
-  const dates = [g.contentUpdatedAt, ...g.codes.live.flatMap((c) => [c.publishedAt, c.lastVerifiedAt])].filter((d): d is string => !!d);
+  const dates = [g.contentUpdatedAt, ...g.codes.live.map((c) => c.publishedAt)].filter((d): d is string => !!d);
   return dates.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a));
 }
 
+/** Structured data for a game page. Unknown fields are left out, never filled with guesses. */
 export function gameLd(g: PublicGameDetail, locale: Locale, m: Messages) {
   const page = url(locale, `/games/${g.slug}/codes`);
   const modified = gameModified(g);

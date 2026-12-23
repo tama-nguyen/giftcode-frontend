@@ -12,13 +12,13 @@ const game = {
 } as unknown as PublicGameDetail;
 
 describe('structured data', () => {
-  it('dates a game page by its newest real date', () => expect(gameModified(game)).toBe('2026-12-21T00:00:00Z'));
+  it('dates a game page by its newest real change, not by a re-check', () => expect(gameModified(game)).toBe('2026-12-20T00:00:00Z'));
 
   it('describes a game page with breadcrumb, page, game, code list and FAQ', () => {
     const ld = gameLd(game, 'vi', t('vi')) as Record<string, unknown>[];
     expect(ld.map((d) => d['@type'])).toEqual(['BreadcrumbList', 'WebPage', 'VideoGame', 'ItemList', 'FAQPage']);
     for (const d of ld) expect(d['@context']).toBe('https://schema.org');
-    expect(ld[1]).toMatchObject({ dateModified: '2026-12-21T00:00:00Z', inLanguage: 'vi' });
+    expect(ld[1]).toMatchObject({ dateModified: '2026-12-20T00:00:00Z', inLanguage: 'vi' });
     expect(ld[3]).toMatchObject({ numberOfItems: 1, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'ABC' }] });
   });
 

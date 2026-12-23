@@ -1,6 +1,6 @@
 # Plan 14 (frontend): SEO bền vững, sẵn sàng duyệt AdSense
 
-Trạng thái: **chưa làm** (lập 2026-12-23). Căn cứ: [nghiên cứu SEO và pháp lý](../../../backend/docs/research/seo-legal-2026-12.md). Cần BE [11](../../../backend/docs/plans/11-seo-content-compliance.md) cho mục 2 và 3.
+Trạng thái: **đang làm** (lập 2026-12-23). Căn cứ: [nghiên cứu SEO và pháp lý](../../../backend/docs/research/seo-legal-2026-12.md). Cần BE [11](../../../backend/docs/plans/11-seo-content-compliance.md) cho mục 2 và 3.
 
 ## Đối chiếu với hiện trạng
 
@@ -35,7 +35,7 @@ Theo thứ tự: cách nhập (kèm ảnh), điều kiện, "Nhập code bị l�
 ### 4. Code hết hạn trên trang chính
 Cuối trang thêm `Collapsible` "Code đã hết hạn (N)", tối đa 50 code, nội dung có sẵn trong HTML. Link "Xem tất cả" sang tab. Không đặt quảng cáo trong khối.
 
-### 5. `dateModified`
+### 5. `dateModified` — ✅ xong
 `gameModified()` chỉ dùng `contentUpdatedAt` và `publishedAt`. Sửa `seo.spec.ts`.
 
 ### 6. Trang pháp lý
