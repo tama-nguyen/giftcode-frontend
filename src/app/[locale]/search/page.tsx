@@ -7,7 +7,7 @@ import { VStack } from '@astryxdesign/core/VStack';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { toGameCardView } from '@/entities/game/model/game-card';
-import { ListPager } from '@/features/game/list-pager';
+import { ListPager } from '@/features/site/list-pager';
 import { RelatedGames } from '@/features/game/related-games';
 import { LatestToolbar } from '@/features/latest/latest-toolbar';
 import { LATEST_PAGE_SIZE, latestApiQuery, latestQueryString, parseLatestQuery } from '@/features/latest/model/query';

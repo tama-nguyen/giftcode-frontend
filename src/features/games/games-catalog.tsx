@@ -4,7 +4,7 @@ import { VStack } from '@astryxdesign/core/VStack';
 import type { ReactNode } from 'react';
 import { toGameCardView } from '@/entities/game/model/game-card';
 import { GameGrid } from '@/features/site/game-card';
-import { ListPager } from '@/features/game/list-pager';
+import { ListPager } from '@/features/site/list-pager';
 import type { Locale, Messages } from '@/lib/i18n';
 import { platformName } from '@/lib/taxonomy';
 import type { PublicGameCard } from '@/shared/api/contracts/public';

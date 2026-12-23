@@ -18,7 +18,7 @@ import { categoriesIn, rewardsFirst } from '@/features/game/model/code-view';
 import { countFor, loadView } from '@/features/game/model/load-view';
 import { GameHero } from '@/features/game/game-hero';
 import { RelatedGames } from '@/features/game/related-games';
-import { ListPager } from '@/features/game/list-pager';
+import { ListPager } from '@/features/site/list-pager';
 import { codeQueryString, isVariant, parseCodeQuery } from '@/features/game/model/query';
 import { getAds, getGame, NO_ADS, resolveSlug } from '@/shared/api/public/catalog';
 import { getSite } from '@/shared/api/public/site';
