@@ -72,7 +72,7 @@ test('admin: edit a game and upload a cover image, visible on the public page', 
   await openGame(page);
   await page.getByRole('tab', { name: 'English' }).click();
   await page.getByLabel('Câu giới thiệu (English)').fill(`Tagline ${TS}`);
-  await page.getByLabel('Hướng dẫn (English)').fill('## Pro tips\n- be quick');
+  await page.getByLabel('Mô tả (English)').fill(`About ${TS}`);
   await page.getByLabel('Dùng màu này').check();
   // 1x1 PNG
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
@@ -84,10 +84,10 @@ test('admin: edit a game and upload a cover image, visible on the public page', 
   await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
   await toast(page, 'Đã lưu thay đổi.');
 
-  // the public page does not show the tagline; the guide and the uploaded cover prove the save
+  // the public page does not show the tagline; the description and the uploaded cover prove the save
   const cover = page.locator('header img[src*="/media/"]');
   await eventually(page, `/en/games/${SLUG}/codes`, async () => {
-    await expect(page.getByRole('heading', { name: 'Pro tips' })).toBeVisible({ timeout: 2000 });
+    await expect(page.getByText(`About ${TS}`)).toBeVisible({ timeout: 2000 });
     await expect(cover).toBeVisible({ timeout: 2000 });
   });
   await expect.poll(() => cover.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);

@@ -10,7 +10,7 @@ export interface Page<T> { total: number; items: T[] }
 
 export type GameStatus = 'draft' | 'published' | 'archived';
 export type VnLicense = Schemas['VnLicense'];
-export interface GameItem { vnLicense: VnLicense; contentComplete: boolean; id: string; slug: string; name: string | null; status: GameStatus; ecosystem: string; isTrending: boolean; adsEnabled: boolean; contentUpdatedAt: string | null; activeCodes: number; pendingCodes: number; locales: string[]; iconUrl: string | null; developer: string | null; accentColor: string | null; catalogManaged: boolean }
+export interface GameItem { vnLicense: VnLicense; id: string; slug: string; name: string | null; status: GameStatus; ecosystem: string; isTrending: boolean; adsEnabled: boolean; contentUpdatedAt: string | null; activeCodes: number; pendingCodes: number; locales: string[]; iconUrl: string | null; developer: string | null; accentColor: string | null; catalogManaged: boolean }
 export interface Translation { name: string; altNames: string[]; description: string; redeemInstructions: string; tagline: string; guide: string; faq: { q: string; a: string }[]; seoTitle: string | null; seoDescription: string | null;
   /** Not edited in the panel. Sent back on save, because a translation is replaced as a whole. */
   kept: Required<Pick<Schemas['TranslationBody'], 'requirements' | 'releasePattern' | 'troubleshooting' | 'redeemImages'>> }

@@ -6,7 +6,7 @@ import { adminApi, unwrap } from './http';
 import { toCodeLink } from './links';
 
 export type GameSort = 'slug' | '-contentUpdatedAt';
-export interface GameListQuery { page: number; pageSize: number; q?: string; status?: GameStatus; ecosystem?: string; vnLicense?: VnLicense; contentIncomplete?: boolean; sort?: GameSort }
+export interface GameListQuery { page: number; pageSize: number; q?: string; status?: GameStatus; ecosystem?: string; vnLicense?: VnLicense; sort?: GameSort }
 export interface GamePage { items: GameItem[]; page: number; pageSize: number; total: number }
 
 /** The API caps a page at 100 rows. */
@@ -15,7 +15,7 @@ const MAX_PAGE_SIZE = 100;
 export const toGameRow = (g: Schemas['GameListItemResponse']): GameItem => ({
   id: g.id, slug: g.slug, name: g.name, status: g.status, ecosystem: g.ecosystem, isTrending: g.isTrending, adsEnabled: g.adsEnabled, contentUpdatedAt: g.contentUpdatedAt,
   activeCodes: g.activeCodes, pendingCodes: g.pendingCodes, locales: g.locales, iconUrl: g.iconUrl, developer: g.developer, accentColor: g.accentColor, catalogManaged: g.catalogManaged,
-  vnLicense: g.vnLicense, contentComplete: g.contentComplete,
+  vnLicense: g.vnLicense,
 });
 
 const toTranslation = (t: Schemas['AdminTranslationResponse']): Translation => ({

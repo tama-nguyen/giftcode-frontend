@@ -15,12 +15,12 @@ export const runTone = (s: string): BadgeVariant => RUN_TONE[s] ?? 'neutral';
 
 /** Vietnamese labels for screens whose copy is not in the admin dictionary yet. */
 export const CODE_STATUS: Record<CodeStatus, Label> = {
-  pending: { text: 'Chờ duyệt', tone: CODE_TONE.pending }, announced: { text: 'Mới cập nhật', tone: CODE_TONE.announced }, active: { text: 'Còn hạn', tone: CODE_TONE.active }, unknown: { text: 'Chưa xác minh', tone: CODE_TONE.unknown },
+  pending: { text: 'Chờ duyệt', tone: CODE_TONE.pending }, announced: { text: 'Mới cập nhật', tone: CODE_TONE.announced }, active: { text: 'Còn hạn', tone: CODE_TONE.active }, unknown: { text: 'Có thể đã hết hạn', tone: CODE_TONE.unknown },
   expired: { text: 'Hết hạn', tone: CODE_TONE.expired }, invalid: { text: 'Không hợp lệ', tone: CODE_TONE.invalid }, rejected: { text: 'Đã từ chối', tone: CODE_TONE.rejected },
 };
 export const GAME_STATUS: Record<GameStatus, Label> = { published: { text: 'Đang hiện', tone: 'success' }, draft: { text: 'Bản nháp', tone: 'warning' }, archived: { text: 'Lưu trữ', tone: 'neutral' } };
 export const HEALTH: Record<SourceHealth, Label> = { ok: { text: 'Ổn định', tone: 'success' }, idle: { text: 'Chưa chạy', tone: 'neutral' }, failing: { text: 'Đang lỗi', tone: 'error' }, paused: { text: 'Tự tạm dừng', tone: 'error' }, stale: { text: 'Lâu không có code', tone: 'warning' } };
-export const RELIABILITY: Record<Reliability, string> = { official: 'Chính thức', trusted: 'Tin cậy', community: 'Cộng đồng', unverified: 'Chưa xác minh' };
+export const RELIABILITY: Record<Reliability, string> = { official: 'Chính thức', trusted: 'Tin cậy', community: 'Cộng đồng', unverified: 'Có thể đã hết hạn' };
 export const LINK_KIND: Record<LinkKind, string> = { official: 'Chính thức', community: 'Cộng đồng', redeem_page: 'Trang nhập code', social: 'Mạng xã hội' };
 const RUN_STATUS: Record<string, string> = { succeeded: 'Thành công', failed: 'Lỗi', running: 'Đang chạy' };
 export const runStatus = (s: string): Label => ({ text: RUN_STATUS[s] ?? s, tone: runTone(s) });

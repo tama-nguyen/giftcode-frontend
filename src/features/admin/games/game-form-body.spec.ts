@@ -1,16 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { formatFaq, gameBody, parseFaq, splitList } from './game-form-body';
+import { gameBody, splitList } from './game-form-body';
 
 const form = (entries: [string, string][]) => { const f = new FormData(); for (const [k, v] of entries) f.append(k, v); return f; };
 
 describe('game form body', () => {
-  it('parses FAQ blocks and drops blocks without an answer', () => {
-    expect(parseFaq('Hỏi: Code ở đâu?\nĐáp: Trong cài đặt.\n\nChỉ có câu hỏi\n\nQ2\nA2 dòng 1\nA2 dòng 2')).toEqual([
-      { q: 'Code ở đâu?', a: 'Trong cài đặt.' }, { q: 'Q2', a: 'A2 dòng 1\nA2 dòng 2' },
-    ]);
-    expect(parseFaq(formatFaq([{ q: 'a', a: 'b' }]))).toEqual([{ q: 'a', a: 'b' }]);
-  });
-
   it('sends a language marked for removal as null, whatever its fields hold', () => {
     const body = gameBody(form([['slug', 'a'], ['name_vi', 'Game'], ['name_en', 'Game'], ['removeTranslation_en', 'on']]), true);
     expect(body['translations']).toMatchObject({ en: null, vi: { name: 'Game' } });
@@ -18,9 +11,9 @@ describe('game form body', () => {
 
   it('sends back the stored texts the form does not edit, and the licence', () => {
     const kept = { requirements: 'Cấp 10', releasePattern: 'Hằng tháng', troubleshooting: [], redeemImages: [{ step: 1, mediaId: '7' }] };
-    const saved = { vi: { name: 'Game', altNames: [], description: '', redeemInstructions: '', tagline: '', guide: '', faq: [], seoTitle: null, seoDescription: null, kept } };
+    const saved = { vi: { name: 'Game', altNames: [], description: '', redeemInstructions: 'Mở cài đặt', tagline: '', guide: 'Mẹo', faq: [{ q: 'a', a: 'b' }], seoTitle: null, seoDescription: null, kept } };
     const body = gameBody(form([['slug', 'a'], ['name_vi', 'Game'], ['vnLicense', 'licensed'], ['vnLicenseRef', '1/QĐ']]), true, saved);
-    expect(body).toMatchObject({ vnLicense: 'licensed', vnLicenseRef: '1/QĐ', translations: { vi: kept } });
+    expect(body).toMatchObject({ vnLicense: 'licensed', vnLicenseRef: '1/QĐ', translations: { vi: { ...kept, redeemInstructions: 'Mở cài đặt', guide: 'Mẹo', faq: [{ q: 'a', a: 'b' }] } } });
   });
 
   it('splits alt names on commas and new lines', () => {

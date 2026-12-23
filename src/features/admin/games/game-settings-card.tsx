@@ -36,7 +36,7 @@ export function GameSettingsCard({ game }: { game?: GameDetail }) {
         </Card>
         <div className="grid gap-4 sm:grid-cols-2">
         <FText label="Mẫu code (regex)" name="codePattern" description="Để trống nếu không chắc. Ví dụ: [A-Z0-9]{8,20}" defaultValue={game?.codePattern ?? ''} />
-        <NumberInput label="Chuyển sang 'Chưa xác minh' sau (ngày)" description="Code không được xác nhận lại sau số ngày này." value={days ?? undefined} onChange={(v) => setDays(v ?? null)} min={1} max={365} isIntegerOnly />
+        <NumberInput label="Chuyển sang 'Có thể đã hết hạn' sau (ngày)" description="Áp dụng cho code không có hạn dùng và không được xác nhận lại." value={days ?? undefined} onChange={(v) => setDays(v ?? null)} min={1} max={365} isIntegerOnly />
         </div>
         <input type="hidden" name="unknownAfterDays" value={days ?? ''} />
         <div className="grid gap-4 sm:grid-cols-2">

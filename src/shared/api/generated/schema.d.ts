@@ -1612,8 +1612,6 @@ export interface components {
             codePattern: string | null;
             /** Codescasesensitive */
             codesCaseSensitive: boolean;
-            /** Contentcomplete */
-            contentComplete: boolean;
             /** Contentupdatedat */
             contentUpdatedAt: string | null;
             cover: components["schemas"]["CoverResponse"] | null;
@@ -2658,8 +2656,6 @@ export interface components {
             adsEnabled: boolean;
             /** Catalogmanaged */
             catalogManaged: boolean;
-            /** Contentcomplete */
-            contentComplete: boolean;
             /** Contentupdatedat */
             contentUpdatedAt: string | null;
             /** Developer */
@@ -7530,7 +7526,6 @@ export interface operations {
                 status?: ("draft" | "published" | "archived") | null;
                 ecosystem?: string | null;
                 sort?: "slug" | "-slug" | "-contentUpdatedAt" | "-popularity";
-                contentIncomplete?: boolean;
                 vnLicense?: components["schemas"]["VnLicense"] | null;
             };
             header?: never;

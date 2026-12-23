@@ -7,18 +7,6 @@ export const tName = (field: string, l: FormLocale) => `${field}_${l}`;
 
 const text = (f: FormData, key: string) => String(f.get(key) ?? '').trim();
 
-/**
- * FAQ is edited as plain text: blocks separated by a blank line, first line is the question, the rest is the answer.
- * Blocks without an answer are dropped.
- */
-export function parseFaq(value: string): { q: string; a: string }[] {
-  return value.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean).map((b) => {
-    const [q = '', ...rest] = b.split('\n');
-    return { q: q.replace(/^(hỏi|q)\s*[:.]\s*/i, '').trim().slice(0, 300), a: rest.join('\n').replace(/^(đáp|a)\s*[:.]\s*/i, '').trim().slice(0, 2000) };
-  }).filter((x) => x.q && x.a).slice(0, 20);
-}
-export const formatFaq = (faq: { q: string; a: string }[] | null | undefined) => (faq ?? []).map((x) => `${x.q}\n${x.a}`).join('\n\n');
-
 export const splitList = (value: string) => value.split(/[,\n]/).map((x) => x.trim()).filter(Boolean).slice(0, 30);
 
 /** The checkbox that removes a saved language when the form is sent. */
@@ -41,7 +29,8 @@ export function gameBody(f: FormData, editing: boolean, saved: GameDetail['trans
     translations[l] = {
       ...(saved[l]?.kept ?? NOTHING_KEPT),
       name, altNames: splitList(text(f, tName('alt', l))), tagline: text(f, tName('tagline', l)), description: text(f, tName('desc', l)),
-      redeemInstructions: text(f, tName('redeem', l)), guide: text(f, tName('guide', l)), faq: parseFaq(String(f.get(tName('faq', l)) ?? '')),
+      // not on the game page, so not in the form; sent back as stored because the API replaces the whole translation
+      redeemInstructions: saved[l]?.redeemInstructions ?? '', guide: saved[l]?.guide ?? '', faq: saved[l]?.faq ?? [],
       seoTitle: text(f, tName('seoTitle', l)) || null, seoDescription: text(f, tName('seoDesc', l)) || null,
     };
   }
