@@ -47,7 +47,7 @@ const vi = (name: string, consent: InfoSection): Record<InfoSlug, InfoPage> => (
   contact: {
     title: 'Liên hệ', intro: 'Góp ý, báo lỗi hoặc yêu cầu về bản quyền.',
     sections: [
-      { title: 'Code bị sai hoặc hết hạn', body: ['Cách nhanh nhất là bấm "Không dùng được" ngay dưới code đó ở trang game.'] },
+      { title: 'Code bị sai hoặc hết hạn', body: ['Cách nhanh nhất là bấm "Báo hết hạn" ngay dưới code đó ở trang game.'] },
       { title: 'Gửi code mới', body: ['Dùng trang Gửi code. Nhớ kèm link nơi bạn thấy code để chúng tôi kiểm tra nhanh hơn.'] },
       { title: 'Chủ sở hữu game', body: ['Nếu bạn đại diện nhà phát hành và muốn sửa hoặc gỡ nội dung, hãy cho biết đường dẫn trang và nội dung cần sửa.'] },
     ],
@@ -88,7 +88,7 @@ const en = (name: string, consent: InfoSection): Record<InfoSlug, InfoPage> => (
   contact: {
     title: 'Contact', intro: 'Feedback, problems and copyright requests.',
     sections: [
-      { title: 'A code is wrong or expired', body: ['The fastest way is the "Didn\'t work" button under that code on the game page.'] },
+      { title: 'A code is wrong or expired', body: ['The fastest way is the "Report expired" button under that code on the game page.'] },
       { title: 'Send a new code', body: ['Use the Submit a code page. Add a link to where you saw it so we can check it sooner.'] },
       { title: 'Game owners', body: ['If you represent a publisher and want something corrected or removed, tell us the page address and what should change.'] },
     ],
