@@ -29,3 +29,19 @@ describe('infoPage', () => {
     expect(infoPage('about', 'en', { siteName: 'My Codes', tracking: none }).title).toBe('About My Codes');
   });
 });
+
+describe('removal requests', () => {
+  it('names the published email and the time limit on the contact and disclaimer pages', () => {
+    for (const slug of ['contact', 'disclaimer'] as const) {
+      const body = infoPage(slug, 'en', { siteName: 'S', contactEmail: 'a@b.co', tracking: none }).sections.flatMap((s) => s.body).join(' ');
+      expect(body).toContain('a@b.co');
+      expect(body).toContain('7 working days');
+    }
+  });
+
+  it('promises no address when none is published', () => {
+    const body = infoPage('disclaimer', 'vi', { siteName: 'S', tracking: none }).sections.flatMap((s) => s.body).join(' ');
+    expect(body).toContain('trang Liên hệ');
+    expect(body).not.toContain('@');
+  });
+});

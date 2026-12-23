@@ -12,7 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = env.siteUrl;
   const hubs = hubsFrom(games, DEFAULT_LOCALE).map((h) => `/games/${h.slug}`);
   const out: MetadataRoute.Sitemap = LOCALES.flatMap((l) => ['', '/games', '/latest', '/trending', ...hubs].map((p) => ({ url: `${base}/${l}${p}`, lastModified: data?.lastModified ?? undefined })));
-  for (const l of LOCALES) for (const p of ['/about', '/contact', '/privacy', '/terms']) out.push({ url: `${base}/${l}${p}` });
+  for (const l of LOCALES) for (const p of ['/about', '/contact', '/disclaimer', '/privacy', '/terms']) out.push({ url: `${base}/${l}${p}` });
   for (const g of data?.games ?? []) {
     for (const l of g.locales) {
       out.push({

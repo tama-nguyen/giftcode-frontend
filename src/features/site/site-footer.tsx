@@ -13,7 +13,7 @@ export function SiteFooter({ locale, m, hubs, site, needsConsent }: { locale: Lo
   const columns = [
     { title: m.explore, links: [['/games', m.allGames], ['/latest', m.latest], ['/trending', m.trending], ['/search', m.searchTitle], ['/submit', m.submit]] },
     ...(hubs.length ? [{ title: m.genres, links: hubs.slice(0, 5).map((h) => [`/games/${h.slug}`, h.name]) }] : []),
-    { title: m.information, links: [['/about', m.about], ['/contact', m.contact], ['/privacy', m.privacy], ['/terms', m.terms]] },
+    { title: m.information, links: [['/about', m.about], ['/contact', m.contact], ['/privacy', m.privacy], ['/terms', m.terms], ['/disclaimer', m.disclaimer]] },
   ];
   return (
     <footer className="border-t border-border bg-surface">

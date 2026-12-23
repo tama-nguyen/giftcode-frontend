@@ -40,7 +40,9 @@ Cuối trang thêm `Collapsible` "Code đã hết hạn (N)", tối đa 50 code,
 ### 5. `dateModified` — ✅ xong
 `gameModified()` chỉ dùng `contentUpdatedAt` và `publishedAt`. Sửa `seo.spec.ts`.
 
-### 6. Trang pháp lý
+### 6. Trang pháp lý — ✅ xong
+Trang miễn trừ là chữ trong code (`content/info-pages.ts`), chưa sửa được ở admin. Cam kết xử lý yêu cầu gỡ: 7 ngày làm việc (`TAKEDOWN_DAYS`), chủ dự án cần xác nhận con số này.
+
 - `/[locale]/disclaimer`: trang độc lập, không liên kết với nhà phát hành; nhãn hiệu thuộc chủ sở hữu; không bảo đảm code còn dùng; cách yêu cầu gỡ. Thêm vào footer và sitemap.
 - Trang Liên hệ hiện email từ thông tin site, kèm cam kết thời gian xử lý yêu cầu gỡ.
 - Cập nhật trang Giới thiệu cho đúng với cách nhập code thực tế.

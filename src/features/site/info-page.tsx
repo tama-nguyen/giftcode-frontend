@@ -6,18 +6,23 @@ import { notFound } from 'next/navigation';
 import { INFO_UPDATED, infoPage, type InfoSlug } from '@/content/info-pages';
 import { formatDate } from '@/lib/format';
 import { isLocale, t } from '@/lib/i18n';
-import { sitePageMeta } from '@/lib/seo';
-import { getSite } from '@/shared/api/public/site';
+import { pageMeta, sitePageMeta } from '@/lib/seo';
+import { getSite, type SiteContent } from '@/shared/api/public/site';
 import { PageHeader } from './section';
 
 type Props = { params: Promise<{ locale: string }> };
+
+/** The owner's own text for a page. The disclaimer is not one of the pages admin can edit. */
+const override = (site: SiteContent, slug: InfoSlug) => (slug === 'disclaimer' ? undefined : site.pages[slug]);
 
 export const infoMetadata = (slug: InfoSlug) => async ({ params }: Props): Promise<Metadata> => {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const site = await getSite(locale);
   const p = infoPage(slug, locale, site);
-  return sitePageMeta(site, slug, locale, `/${slug}`, p.title, site.pages[slug]?.intro ?? p.intro);
+  return slug === 'disclaimer'
+    ? pageMeta(locale, `/${slug}`, p.title, p.intro, { siteName: site.siteName, image: site.ogImageUrl })
+    : sitePageMeta(site, slug, locale, `/${slug}`, p.title, override(site, slug)?.intro ?? p.intro);
 };
 
 /**
@@ -30,7 +35,7 @@ export const infoRoute = (slug: InfoSlug) => async function InfoRoute({ params }
   const m = t(locale);
   const site = await getSite(locale);
   const p = infoPage(slug, locale, site);
-  const page = site.pages[slug];
+  const page = override(site, slug);
   const paragraphs = page?.body?.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
   return (
     <article className="shell max-w-3xl pb-20">
