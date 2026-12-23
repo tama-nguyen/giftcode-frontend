@@ -16,6 +16,8 @@ export async function POST(req: Request) {
   if (expected.length !== given.length || !timingSafeEqual(expected, given)) return new Response('unauthorized', { status: 401 });
   let parsed;
   try { parsed = body.parse(JSON.parse(raw)); } catch { return new Response('bad request', { status: 400 }); }
-  for (const tag of parsed.tags) revalidateTag(tag, 'max');
+  // Expire at once. With 'max' the old page is served while Next refetches, and a 404 (a game taken down)
+  // is never stored, so the removed page would stay online.
+  for (const tag of parsed.tags) revalidateTag(tag, { expire: 0 });
   return Response.json({ revalidated: parsed.tags });
 }
