@@ -25,7 +25,7 @@ export function errorText(e: unknown): string {
   if (code === 'synced_recently') return fields['retryAt'] ? `Nguồn vừa đồng bộ, thử lại sau ${new Intl.DateTimeFormat('vi', { timeStyle: 'short' }).format(new Date(fields['retryAt']))}.` : 'Nguồn vừa đồng bộ, thử lại sau ít phút.';
   if (code === 'owner_only' && /trusted|official/.test(err.message ?? '')) return 'Chỉ owner được đánh dấu nguồn tin cậy, hoặc đổi cấu hình và game của nguồn tin cậy.';
   if (code === 'in_use') return `Không xóa được: đang có ${fields['games'] ?? 'một số'} game sử dụng mục này.`;
-  if (code === 'transition_not_allowed') return transitionText(err.message);
+  if (code === 'transition_not_allowed' || code === 'already_in_status') return transitionText(code);
   if (code === 'validation_failed') {
     const names = [...new Set(Object.keys(fields).map((k) => k.split('.').findLast((p) => FIELD[p])).filter((p): p is string => !!p).map((p) => FIELD[p]))];
     return names.length ? `Chưa hợp lệ: ${names.join(', ')}.` : 'Có ô chưa hợp lệ. Kiểm tra lại các ô đã nhập.';
@@ -40,8 +40,10 @@ export function errorText(e: unknown): string {
 }
 
 /** Per-item errors of a bulk change arrive as plain messages from the status rules. */
-export function transitionText(message = ''): string {
-  if (message.startsWith('status is already')) return 'Code đã ở trạng thái này rồi.';
-  if (message.includes('is not allowed for')) return 'Bước chuyển trạng thái này chỉ owner được làm.';
+/** Why one code of a bulk change failed, from its error code. */
+export function transitionText(code: string | null = null): string {
+  if (code === 'already_in_status') return 'Code đã ở trạng thái này rồi.';
+  if (code === 'transition_not_allowed') return 'Bước chuyển trạng thái này chỉ owner được làm.';
+  if (code === 'not_found') return 'Code không còn tồn tại.';
   return 'Không chuyển được trạng thái này.';
 }

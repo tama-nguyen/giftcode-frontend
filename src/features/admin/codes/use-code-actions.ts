@@ -40,7 +40,7 @@ export function useCodeActions(onDone: () => void) {
     if (!(await run(async () => { results = await bulkSetStatus(codes.map((c) => c.id), to, answer.reason); }))) return;
     const failed = results.filter((r) => !r.ok);
     if (results.length > failed.length) toast.success(`Đã chuyển ${results.length - failed.length} code sang "${name}".`);
-    if (failed.length) toast.error(`${failed.length} code không đổi. ${transitionText(failed[0]!.error ?? '')}`);
+    if (failed.length) toast.error(`${failed.length} code không đổi. ${transitionText(failed[0]!.errorCode)}`);
     onDone();
   }
 

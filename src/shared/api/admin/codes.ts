@@ -15,7 +15,7 @@ export interface CodeDetailView extends CodeRow {
   /** Visitor reports by kind (worked, expired, invalid...). */
   feedback: Record<string, number>;
 }
-export interface BulkResult { id: string; ok: boolean; error: string | null }
+export interface BulkResult { id: string; ok: boolean; error: string | null; errorCode: string | null }
 export interface ReviewCounts { pending: number; flagged: number }
 
 export type CodeSort = 'newest' | 'expiring' | 'review';
@@ -76,7 +76,7 @@ export const updateCode = async (id: string, body: Schemas['UpdateCodeRequest'])
 export const approveCode = async (id: string, body: { verified: boolean; reason: string }) => toCodeDetail(unwrap(await adminApi.POST('/api/v1/admin/codes/{code_id}/actions/approve', { ...at(id), body })));
 export const rejectCode = async (id: string, reason: string) => toCodeDetail(unwrap(await adminApi.POST('/api/v1/admin/codes/{code_id}/actions/reject', { ...at(id), body: { reason } })));
 export const setCodeStatus = async (id: string, status: CodeStatus, reason: string) => toCodeDetail(unwrap(await adminApi.POST('/api/v1/admin/codes/{code_id}/actions/set-status', { ...at(id), body: { status, reason } })));
-export const bulkSetStatus = async (ids: string[], status: CodeStatus, reason: string): Promise<BulkResult[]> => unwrap(await adminApi.POST('/api/v1/admin/codes/actions/bulk-set-status', { body: { ids, status, reason } })).results;
+export const bulkSetStatus = async (ids: string[], status: CodeStatus, reason: string): Promise<BulkResult[]> => unwrap(await adminApi.POST('/api/v1/admin/codes/actions/bulk-set-status', { body: { ids, status, reason } })).results.map((r) => ({ id: r.id, ok: r.ok, error: r.error, errorCode: r.errorCode }));
 export const deleteCodes = async (ids: string[]) => unwrap(await adminApi.POST('/api/v1/admin/codes/actions/bulk-delete', { body: { ids } })).deleted;
 
 export async function reviewCounts(): Promise<ReviewCounts> {

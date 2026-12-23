@@ -1793,6 +1793,8 @@ export interface components {
         BulkResultResponse: {
             /** Error */
             error: string | null;
+            /** Errorcode */
+            errorCode: string | null;
             /** Id */
             id: string;
             /** Ok */
