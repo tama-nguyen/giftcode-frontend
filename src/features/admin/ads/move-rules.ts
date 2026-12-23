@@ -20,6 +20,13 @@ export function refusal(items: Placement[], banner: Placement, slot: Slot): stri
   return from.partnerOnly && other.provider === 'adsense' ? 'Banner đang ở ô này là AdSense, không đổi sang ô sau khi chép được.' : null;
 }
 
+/** What a slot says while a banner is dragged; `away` is that banner unless it already lives here. */
+export function dropHint(items: Placement[], dragged: Placement | null, slot: Slot): { away: Placement | null; why: string | null; text: string } {
+  const away = dragged && !isIn(dragged, slot) ? dragged : null;
+  const why = away && refusal(items, away, slot);
+  return { away, why, text: why ?? (away && occupant(items, away, slot) ? 'Thả để đổi chỗ hai banner' : 'Thả vào đây') };
+}
+
 export const moveTo = (items: Placement[], banner: Placement, slot: Slot): PlacementMove => ({ pageType: slot.page, slotKey: slot.key, swapWithId: occupant(items, banner, slot)?.id ?? null });
 
 /** The list as it will be, shown while the API answers. */

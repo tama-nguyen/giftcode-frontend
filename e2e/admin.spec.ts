@@ -187,6 +187,7 @@ test('admin: ads master switch and placement form (owner only)', async ({ page }
   await master.click();
   await expect(page.getByText(wasOn ? 'Quảng cáo đang bật' : 'Quảng cáo đang tắt')).toBeVisible();
 
+  await page.setViewportSize({ width: 1000, height: 900 });
   const slot = page.getByRole('group', { name: 'Ô Cuối lưới game' });
   await slot.getByRole('button', { name: 'Thêm banner vào ô' }).click();
   const dialog = page.getByRole('dialog', { name: 'Thêm banner' });
@@ -201,7 +202,49 @@ test('admin: ads master switch and placement form (owner only)', async ({ page }
   await expect(slot).not.toContainText('Đơn vị 9876543210');
 });
 
-test('admin: a banner is dragged to a slot of another page, trades places, and comes back with undo', async ({ page }) => {
+test('admin: a banner is dragged on the preview of the public page, also to another page', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await login(page);
+  const headers = await apiLogin(page.request);
+  const res = await page.request.post('/admin-api/ad-placements', { headers, data: { slotKey: 'home-mid', pageType: 'home', locale: 'vi', provider: 'custom', config: { title: 'E2E preview', url: 'https://example.com/' }, enabled: false } });
+  expect(res.ok(), await res.text()).toBe(true);
+  const { id } = (await res.json()) as { id: string };
+  const external: string[] = [];
+  page.on('request', (r) => { if (/google|\/v1\/events/.test(r.url())) external.push(r.url()); });
+  const frame = page.frameLocator('iframe[title="Xem trước trang công khai"]');
+  const grab = async (x: number, y: number) => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 12, y + 6, { steps: 3 }); };
+  const center = async (l: ReturnType<Page['locator']>) => { const b = (await l.boundingBox())!; return [b.x + b.width / 2, b.y + b.height / 2] as const; };
+  try {
+    await page.goto('/admin/ads');
+    const side = page.getByRole('group', { name: 'Ô Cột bên' });
+    await expect(side).toBeVisible({ timeout: 30_000 });
+    await page.locator('[data-preview-window]').evaluate((el) => el.scrollIntoView({ block: 'end' }));
+    // from the list into the page
+    await grab(...(await center(page.getByRole('button', { name: 'Kéo E2E preview' }).first())));
+    await page.mouse.move(...(await center(side)), { steps: 10 });
+    await expect(side).toContainText('Thả vào đây');
+    await page.mouse.up();
+    await toast(page, 'Đã chuyển tới ô Cột bên, Trang game.');
+    await expect(frame.getByText('E2E preview')).toBeVisible();
+    // on the page itself, holding it over a tab opens the other page
+    await grab(...(await center(side)));
+    await page.mouse.move(...(await center(page.getByRole('tab', { name: 'Đang hot' }).or(page.getByRole('button', { name: 'Đang hot', exact: true })).first())), { steps: 10 });
+    const trending = page.getByRole('group', { name: 'Ô Cuối lưới game' });
+    await expect(trending).toBeAttached({ timeout: 30_000 });
+    await trending.evaluate((el) => el.closest('[data-preview-window]')!.scrollTo(0, (el as HTMLElement).offsetTop - 300));
+    await page.mouse.move(...(await center(trending)), { steps: 10 });
+    await expect(trending).toContainText('Thả vào đây');
+    await page.mouse.up();
+    await toast(page, 'Đã chuyển tới ô Cuối lưới game, Đang hot.');
+    await expect(frame.getByText('E2E preview')).toBeVisible();
+    expect(external).toEqual([]);
+  } finally {
+    await page.request.delete(`/admin-api/ad-placements/${id}`, { headers });
+  }
+});
+
+test('admin: on a narrow screen a banner is dragged on the outline of the pages, trades places, and comes back with undo', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 900 });
   await login(page);
   const headers = await apiLogin(page.request);
   const add = async (slotKey: string, pageType: string, title: string) => {
@@ -228,13 +271,13 @@ test('admin: a banner is dragged to a slot of another page, trades places, and c
     await page.getByRole('button', { name: 'Hoàn tác' }).click();
     await toast(page, 'Đã đưa về chỗ cũ.');
     await expect(latest).toContainText('E2E one');
-    // by keyboard: lift, walk right until over the other page's slot, drop
+    // by keyboard: lift, walk down until over the other page's slot, drop
     await expect(grip).toBeEnabled();
     await grip.focus();
     await page.keyboard.press('Space');
     const over = page.getByText('Trên ô Cuối lưới game, Đang hot. Thả để đổi chỗ.');
     await expect(async () => {
-      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('ArrowDown');
       await expect(over).toBeAttached({ timeout: 100 });
     }).toPass({ timeout: 15_000, intervals: [20] });
     await page.keyboard.press('Space');

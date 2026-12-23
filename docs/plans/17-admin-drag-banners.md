@@ -82,10 +82,17 @@ Tên `game-top` gây hiểu nhầm nhưng giữ nguyên khoá vì đã nằm tro
 - E2e: kéo bằng chuột, chuyển bằng menu, hoàn tác.
 
 ## Khác với thiết kế ban đầu
-- Năm sơ đồ trang hiện cùng lúc, không chia tab: kéo sang trang khác không phải chờ tab mở ra. Vì vậy không có `page-map.tsx`; sơ đồ nằm trong `slot-board.tsx`.
+- Năm sơ đồ trang hiện cùng lúc, không chia tab: kéo sang trang khác không phải chờ tab mở ra. Vì vậy không có `page-map.tsx`; sơ đồ nằm trong `slot-outline.tsx`.
 - Không có bộ lọc ngôn ngữ và chế độ Máy tính/Điện thoại: thẻ banner đã ghi ngôn ngữ, ô cột bên đã ghi "Chỉ hiện trên máy tính".
 - `placements-section.tsx` nối bảng kéo thả với hộp thoại thêm và sửa.
 - Banner đến từ ô không còn dùng thì không có nút Hoàn tác, vì không quay lại ô đó được.
+
+## Bổ sung: kéo trên bản xem trước trang thật (chủ dự án yêu cầu và duyệt 2026-12-23)
+- Màn hình từ 1024px: `live-preview.tsx` hiện trang công khai thật thu nhỏ, danh sách banner ở bên phải. Kéo từ danh sách hoặc ngay trên trang. Giữ banner trên một tab thì trang đó mở ra. Màn hình hẹp hơn vẫn dùng sơ đồ (`slot-outline.tsx`). Cả hai dùng chung `board-dnd.tsx`.
+- **Không nới chính sách cấm nhúng khung.** `page-frame.tsx` tải HTML của trang rồi đưa vào iframe qua `srcdoc`, `sandbox` không có `allow-scripts`. Vì không có script nên không tính lượt xem, không gọi quảng cáo thật.
+- Trang công khai đánh dấu mỗi ô bằng `data-ad-spot`, kể cả ô trống (thẻ ẩn). Bản xem trước tìm ô theo dấu này.
+- Khung cao bằng cả trang nên phần tử dính (`.sticky`: header, menu, ô cột bên) được dời theo cuộn bằng tay, để ô cột bên trôi cạnh danh sách code như trên trang thật.
+- AdSense hiện bằng khung xám đúng chiều cao. Trang game lấy game đã đăng, bật quảng cáo, có nhiều code nhất.
 
 ## Ngoài phạm vi
 Tạo ô mới từ admin (mỗi ô phải có chỗ trong code để giữ khoảng cách với nút Sao chép), thử A/B, thống kê theo ô.

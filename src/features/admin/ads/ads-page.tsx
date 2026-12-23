@@ -61,7 +61,7 @@ function AdsOwnerView() {
               </HStack>
             </Panel>
           </SettingsSection>
-          <PlacementsSection items={data.placements} busy={busy} onToggle={(p) => toggle('placements', p.id, !p.enabled)} onDelete={removePlacement} onChanged={reload} />
+          <PlacementsSection items={data.placements} games={games} busy={busy} onToggle={(p) => toggle('placements', p.id, !p.enabled)} onDelete={removePlacement} onChanged={reload} />
           <PartnerCard kind="sponsored" d={data} games={games} busy={busy} onToggle={toggle} onDelete={removeItem} onAdded={reload} />
           <PartnerCard kind="affiliates" d={data} games={games} busy={busy} onToggle={toggle} onDelete={removeItem} onAdded={reload} />
         </PageSections>

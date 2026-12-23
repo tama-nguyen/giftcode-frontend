@@ -128,7 +128,7 @@ Trang chủ / Google ─▶ Danh sách game (tìm, lọc) ─▶ Trang game ─�
 - Không đặt quảng cáo giữa các code còn dùng được.
 - Quảng cáo cách nút Copy ít nhất 32px.
 - Trang không có code thì không có quảng cáo.
-- Owner kéo banner giữa các ô có sẵn ở màn Quảng cáo (`features/admin/ads/slot-board.tsx`). Thêm một ô mới phải khai báo ở `ad-slots.ts`, ở trang công khai và ở `ads/domain/slots.py` của backend.
+- Owner kéo banner giữa các ô có sẵn ở màn Quảng cáo trên bản xem trước trang thật (`features/admin/ads/live-preview.tsx`; màn hình hẹp dùng sơ đồ `slot-outline.tsx`). Thêm một ô mới phải khai báo ở `ad-slots.ts`, ở trang công khai (`AdSlot` tự gắn `data-ad-spot`) và ở `ads/domain/slots.py` của backend.
 - Có banner đồng ý cookie (Consent Mode v2) và `/ads.txt`.
 
 ### 4.5 SEO
