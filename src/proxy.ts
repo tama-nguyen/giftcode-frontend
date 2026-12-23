@@ -1,8 +1,27 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { checkRequest, clientIp, guardEnabled, SlidingWindow } from '@/lib/bot-guard';
 import { isLocale, pickLocale } from '@/lib/i18n';
 
-/** Redirects "/" and locale-less paths to a supported locale. Only vi and en exist, anything else falls back to en. */
+// one per server instance
+const hits = new SlidingWindow();
+
+function refuse(req: NextRequest) {
+  if (!guardEnabled(process.env)) return null;
+  const ip = clientIp(req.headers, process.env.TRUST_PROXY === 'true');
+  const refusal = checkRequest(req.headers, req.nextUrl.pathname, ip, hits, Date.now());
+  if (!refusal) return null;
+  const headers = new Headers({ 'Cache-Control': 'no-store' });
+  if (refusal.status === 429) headers.set('Retry-After', String(refusal.retryAfter));
+  return new NextResponse(refusal.status === 429 ? 'Too many requests' : 'Forbidden', { status: refusal.status, headers });
+}
+
+/**
+ * Refuses scrapers on public pages (lib/bot-guard), then redirects "/" and locale-less paths to a supported locale.
+ * Only vi and en exist, anything else falls back to en.
+ */
 export function proxy(req: NextRequest) {
+  const refused = refuse(req);
+  if (refused) return refused;
   const { pathname, search } = req.nextUrl;
   const first = pathname.split('/')[1] ?? '';
   if (isLocale(first)) return NextResponse.next();

@@ -54,7 +54,14 @@ const config: NextConfig = {
     // the later match wins for the same header, so /admin always ends up with the strict policy
     return [
       { source: '/:path*', headers: securityHeaders(site) },
-      { source: '/admin/:path*', headers: securityHeaders(csp({ google: false, ads: false })) },
+      {
+        source: '/admin/:path*',
+        headers: [
+          ...securityHeaders(csp({ google: false, ads: false })),
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'Cache-Control', value: 'no-store' },
+        ],
+      },
     ];
   },
   // Admin API is same-origin from the browser's point of view so the httpOnly session cookie never crosses origins.
