@@ -29,6 +29,8 @@ Mỗi file dưới đây là một tính năng, viết đủ từ thao tác ngư
 | 14 | [14-seo-adsense-compliance.md](14-seo-adsense-compliance.md) | BE [11](../../../backend/docs/plans/11-seo-content-compliance.md) cho mục 2, 3 | chưa làm |
 | 15 | [15-blog.md](15-blog.md) | BE [12](../../../backend/docs/plans/12-blog.md) | chưa làm |
 | 16 | [16-sponsor-card-after-copy.md](16-sponsor-card-after-copy.md) | | đã làm (2026-12-23) |
+| 17 | [17-admin-drag-banners.md](17-admin-drag-banners.md) | BE [13](../../../backend/docs/plans/13-banner-moves-and-site-navigation.md) mục A | chờ duyệt |
+| 18 | [18-admin-navigation-footer-pages.md](18-admin-navigation-footer-pages.md) | BE [13](../../../backend/docs/plans/13-banner-moves-and-site-navigation.md) mục B, C | chờ duyệt |
 | 11 | [11-cleanup.md](11-cleanup.md) | 02 tới 09, 12 | chưa làm |
 
 File 10 đứng đầu vì mọi bước sau cần môi trường chạy thật (FastAPI + Postgres + Next ở cổng riêng) để kiểm.
