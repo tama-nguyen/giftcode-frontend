@@ -9,10 +9,12 @@ import { useAction } from '../hooks';
 import { PROVIDER } from '../labels';
 import { FormDialog, Wide } from '../shared/form-dialog';
 import { SLOTS } from './ad-slots';
+import { endsBeforeStart, toSchedule, type ScheduleDraft } from './schedule';
+import { ScheduleFields } from './schedule-fields';
 
 const ANY = 'any';
 
-/** New placement. AdSense needs the ad unit id; a sponsor or affiliate card needs a title and an https link. */
+/** New placement. AdSense needs the ad unit id; a sponsor, affiliate or custom card needs a title and an https link. */
 export function PlacementDialog({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
   const [slotKey, setSlotKey] = useState(SLOTS[0]!.key);
   const [locale, setLocale] = useState(ANY);
@@ -22,19 +24,20 @@ export function PlacementDialog({ onClose, onDone }: { onClose: () => void; onDo
   const [url, setUrl] = useState('');
   const [text, setText] = useState('');
   const [enabled, setEnabled] = useState(false);
+  const [schedule, setSchedule] = useState<ScheduleDraft>({});
   const { run, busy } = useAction();
-  const valid = provider === 'adsense' ? /^\d{4,30}$/.test(slotId.trim()) : !!title.trim() && /^https:\/\//.test(url.trim());
+  const valid = !endsBeforeStart(schedule) && (provider === 'adsense' ? /^\d{4,30}$/.test(slotId.trim()) : !!title.trim() && /^https:\/\//.test(url.trim()));
   async function submit() {
     const slot = SLOTS.find((s) => s.key === slotKey)!;
     const config = provider === 'adsense' ? { slotId: slotId.trim() } : { title: title.trim(), url: url.trim(), ...(text.trim() && { text: text.trim() }) };
-    const body: NewPlacement = { slotKey: slot.key, pageType: slot.page, locale: locale === ANY ? null : (locale as 'vi' | 'en'), provider, config, enabled };
+    const body: NewPlacement = { slotKey: slot.key, pageType: slot.page, locale: locale === ANY ? null : (locale as 'vi' | 'en'), provider, config, enabled, ...toSchedule(schedule) };
     if (await run(() => createPlacement(body), 'Đã thêm vị trí.')) onDone();
   }
   return (
     <FormDialog title="Thêm vị trí quảng cáo" subtitle="Mỗi vị trí và ngôn ngữ chỉ có một cấu hình." onClose={onClose} onSubmit={submit} submitLabel="Thêm vị trí" busy={busy} canSubmit={valid}>
       <Wide><Selector label="Vị trí" options={SLOTS.map((s) => ({ value: s.key, label: s.key, description: s.where }))} value={slotKey} onChange={setSlotKey} /></Wide>
       <Selector label="Ngôn ngữ" options={[{ value: ANY, label: 'Mọi ngôn ngữ' }, { value: 'vi', label: 'Tiếng Việt' }, { value: 'en', label: 'English' }]} value={locale} onChange={setLocale} />
-      <Selector label="Loại" options={(['adsense', 'sponsored', 'affiliate'] as const).map((p) => ({ value: p, label: PROVIDER[p]! }))} value={provider} onChange={(v) => setProvider(v as NewPlacement['provider'])} />
+      <Selector label="Loại" options={(['adsense', 'sponsored', 'affiliate', 'custom'] as const).map((p) => ({ value: p, label: PROVIDER[p]! }))} value={provider} onChange={(v) => setProvider(v as NewPlacement['provider'])} />
       {provider === 'adsense' ? (
         <Wide><TextInput label="Mã đơn vị quảng cáo (data-ad-slot)" description="Dãy số trong mã AdSense của đơn vị quảng cáo." value={slotId} onChange={(v) => setSlotId(v.replace(/\D/g, ''))} placeholder="1234567890" isRequired /></Wide>
       ) : (
@@ -44,6 +47,7 @@ export function PlacementDialog({ onClose, onDone }: { onClose: () => void; onDo
           <Wide><TextInput label="Mô tả ngắn" value={text} onChange={setText} isOptional /></Wide>
         </>
       )}
+      <ScheduleFields value={schedule} onChange={setSchedule} />
       <Wide><CheckboxInput label="Bật ngay" value={enabled} onChange={setEnabled} /></Wide>
     </FormDialog>
   );

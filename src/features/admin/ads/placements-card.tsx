@@ -17,6 +17,7 @@ import { SettingsSection } from '../shared/page-section';
 import { RowActions } from '../shared/row-actions';
 import { slotWhere } from './ad-slots';
 import { PlacementDialog } from './placement-dialog';
+import { ScheduleBadge } from './schedule-badge';
 
 type Row = Placement & Record<string, unknown>;
 const detail = (p: Placement) => {
@@ -36,6 +37,7 @@ export function PlacementsCard({ items, busy, onToggle, onDelete, onAdded }: { i
               { key: 'slotKey', header: 'Vị trí', width: proportional(2, { minWidth: 200 }), renderCell: (p) => <VStack gap={0.5}><Text type="code" weight="semibold" maxLines={1}>{p.slotKey}</Text><Text type="supporting" color="secondary" maxLines={1}>{slotWhere(p.slotKey) ?? 'Trang công khai chưa có vị trí này'}</Text></VStack> },
               { key: 'pageType', header: 'Trang', width: pixel(120), renderCell: (p) => <Text maxLines={1}>{PAGE_TYPE[p.pageType] ?? p.pageType}</Text> },
               { key: 'provider', header: 'Loại', width: proportional(1, { minWidth: 140 }), renderCell: (p) => <VStack gap={0.5}><Text maxLines={1}>{PROVIDER[p.provider] ?? p.provider}</Text><Text type="supporting" color="secondary" maxLines={1}>{detail(p)}</Text></VStack> },
+              { key: 'startsAt', header: 'Lịch', width: proportional(1.2, { minWidth: 170 }), renderCell: (p) => <ScheduleBadge startsAt={p.startsAt} endsAt={p.endsAt} /> },
               { key: 'locale', header: 'Ngôn ngữ', width: pixel(88), renderCell: (p) => <Text>{p.locale ? p.locale.toUpperCase() : 'Mọi'}</Text> },
               { key: 'enabled', header: 'Bật', width: pixel(64), renderCell: (p) => <Switch label={`Bật vị trí ${p.slotKey}`} isLabelHidden size="sm" value={p.enabled} isDisabled={busy} onChange={() => onToggle(p)} /> },
               { key: 'actions', header: <VisuallyHidden>Thao tác</VisuallyHidden>, width: pixel(56), align: 'end', renderCell: (p) => <RowActions label={p.slotKey} isDisabled={busy} menu={[{ label: 'Xóa vị trí', icon: Trash2, variant: 'destructive' as const, onClick: () => onDelete(p) }]} /> },

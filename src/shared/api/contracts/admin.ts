@@ -30,6 +30,6 @@ export type AdKind = 'placements' | 'sponsored' | 'affiliates';
 export interface Placement { id: string; slotKey: string; pageType: string; locale: string | null; provider: string; config: Record<string, unknown>; enabled: boolean; startsAt: string | null; endsAt: string | null }
 export interface AdsOverview {
   adsEnabled: boolean; placements: Placement[];
-  sponsored: { id: string; gameId: string; slug: string; label: string; enabled: boolean }[];
-  affiliates: { id: string; gameId: string | null; label: string; url: string; enabled: boolean }[];
+  sponsored: { id: string; gameId: string; slug: string; label: string; enabled: boolean; startsAt: string | null; endsAt: string | null }[];
+  affiliates: { id: string; gameId: string | null; label: string; url: string; enabled: boolean; startsAt: string | null; endsAt: string | null }[];
 }

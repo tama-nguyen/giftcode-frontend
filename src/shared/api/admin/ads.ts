@@ -16,8 +16,8 @@ export async function getAdsOverview(): Promise<AdsOverview> {
   return {
     adsEnabled: data.adsEnabled,
     placements: data.placements.map(toPlacement),
-    sponsored: data.sponsored.map((s) => ({ id: s.id, gameId: s.gameId, slug: s.slug, label: s.label, enabled: s.enabled })),
-    affiliates: data.affiliates.map((a) => ({ id: a.id, gameId: a.gameId, label: a.label, url: a.url, enabled: a.enabled })),
+    sponsored: data.sponsored.map((s) => ({ id: s.id, gameId: s.gameId, slug: s.slug, label: s.label, enabled: s.enabled, startsAt: s.startsAt, endsAt: s.endsAt })),
+    affiliates: data.affiliates.map((a) => ({ id: a.id, gameId: a.gameId, label: a.label, url: a.url, enabled: a.enabled, startsAt: a.startsAt, endsAt: a.endsAt })),
   };
 }
 

@@ -19,9 +19,12 @@ import { FormDialog, Wide } from '../shared/form-dialog';
 import { GameSelect, gameName } from '../shared/game-select';
 import { SettingsSection } from '../shared/page-section';
 import { RowActions } from '../shared/row-actions';
+import { endsBeforeStart, toSchedule, type ScheduleDraft } from './schedule';
+import { ScheduleBadge } from './schedule-badge';
+import { ScheduleFields } from './schedule-fields';
 
 type Kind = PartnerKind;
-type Row = { id: string; label: string; enabled: boolean; game?: string; url?: string };
+type Row = { id: string; label: string; enabled: boolean; game?: string; url?: string; startsAt: string | null; endsAt: string | null };
 
 const TEXT: Record<Kind, { title: string; subtitle: string; empty: string; add: string }> = {
   sponsored: { title: 'Game tài trợ', subtitle: 'Game được đẩy lên đầu danh sách, luôn có nhãn tài trợ.', empty: 'Chưa có game tài trợ.', add: 'Thêm game tài trợ' },
@@ -33,8 +36,8 @@ export function PartnerCard({ kind, d, games, busy, onToggle, onDelete, onAdded 
   const [adding, setAdding] = useState(false);
   const name = (id: string | null) => { const g = games.find((x) => x.id === id); return g ? gameName(g) : undefined; };
   const rows: Row[] = kind === 'sponsored'
-    ? d.sponsored.map((s) => ({ id: s.id, label: s.label, enabled: s.enabled, game: name(s.gameId) ?? s.slug }))
-    : d.affiliates.map((a) => ({ id: a.id, label: a.label, enabled: a.enabled, url: a.url, game: name(a.gameId) }));
+    ? d.sponsored.map((s) => ({ id: s.id, label: s.label, enabled: s.enabled, game: name(s.gameId) ?? s.slug, startsAt: s.startsAt, endsAt: s.endsAt }))
+    : d.affiliates.map((a) => ({ id: a.id, label: a.label, enabled: a.enabled, url: a.url, game: name(a.gameId), startsAt: a.startsAt, endsAt: a.endsAt }));
   return (
     <SettingsSection id={`ads-${kind}`} title={TEXT[kind].title} description={TEXT[kind].subtitle} actions={<Button label={TEXT[kind].add} size="sm" icon={<Icon icon={Plus} />} onClick={() => setAdding(true)} />}>
       <Panel flush>
@@ -44,7 +47,12 @@ export function PartnerCard({ kind, d, games, busy, onToggle, onDelete, onAdded 
               <ListItem
                 key={r.id}
                 label={kind === 'sponsored' ? r.game : r.label}
-                description={kind === 'sponsored' ? `Nhãn: ${r.label}` : <HStack gap={1} wrap="wrap"><Text type="supporting" color="secondary">{r.game ?? 'Mọi game'} ·</Text><Link href={r.url} target="_blank" type="supporting">{r.url}</Link></HStack>}
+                description={
+                  <VStack gap={1}>
+                    {kind === 'sponsored' ? <Text type="supporting" color="secondary">{`Nhãn: ${r.label}`}</Text> : <HStack gap={1} wrap="wrap"><Text type="supporting" color="secondary">{r.game ?? 'Mọi game'} ·</Text><Link href={r.url} target="_blank" type="supporting">{r.url}</Link></HStack>}
+                    <ScheduleBadge startsAt={r.startsAt} endsAt={r.endsAt} />
+                  </VStack>
+                }
                 endContent={<HStack gap={2} vAlign="center"><Switch label={`Bật ${r.label}`} isLabelHidden size="sm" value={r.enabled} isDisabled={busy} onChange={() => onToggle(kind, r.id, !r.enabled)} /><RowActions label={r.label} isDisabled={busy} menu={[{ label: 'Xóa', icon: Trash2, variant: 'destructive' as const, onClick: () => onDelete(kind, r.id, r.label) }]} /></HStack>}
               />
             ))}
@@ -61,12 +69,13 @@ function PartnerDialog({ kind, games, onClose, onDone }: { kind: Kind; games: Ga
   const [label, setLabel] = useState('');
   const [url, setUrl] = useState('');
   const [enabled, setEnabled] = useState(false);
+  const [schedule, setSchedule] = useState<ScheduleDraft>({});
   const { run, busy } = useAction();
-  const canAdd = kind === 'sponsored' ? !!gameId : !!label.trim() && /^https:\/\//.test(url.trim());
+  const canAdd = !endsBeforeStart(schedule) && (kind === 'sponsored' ? !!gameId : !!label.trim() && /^https:\/\//.test(url.trim()));
   async function submit() {
     const create = () => (kind === 'sponsored'
-      ? createSponsored({ gameId, label: label.trim() || 'Sponsored', enabled })
-      : createAffiliate({ gameId: gameId || null, label: label.trim(), url: url.trim(), enabled }));
+      ? createSponsored({ gameId, label: label.trim() || 'Sponsored', enabled, ...toSchedule(schedule) })
+      : createAffiliate({ gameId: gameId || null, label: label.trim(), url: url.trim(), enabled, ...toSchedule(schedule) }));
     if (await run(create, 'Đã thêm.')) onDone();
   }
   return (
@@ -74,6 +83,7 @@ function PartnerDialog({ kind, games, onClose, onDone }: { kind: Kind; games: Ga
       <GameSelect games={games} value={gameId} onChange={setGameId} anyLabel={kind === 'affiliates' ? 'Mọi game' : undefined} />
       <TextInput label="Nhãn" value={label} onChange={setLabel} placeholder={kind === 'sponsored' ? 'Tài trợ' : 'Nạp thẻ giảm 10%'} />
       {kind === 'affiliates' && <Wide><TextInput label="Đường dẫn" type="url" value={url} onChange={setUrl} placeholder="https://" /></Wide>}
+      <ScheduleFields value={schedule} onChange={setSchedule} />
       <Wide><CheckboxInput label="Bật ngay" value={enabled} onChange={setEnabled} /></Wide>
     </FormDialog>
   );
