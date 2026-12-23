@@ -34,7 +34,7 @@ Theo thứ tự: cách nhập (kèm ảnh), điều kiện, "Nhập code bị l�
 ### 3. Dòng xác minh
 "Dùng được 2 giờ trước · 5 người báo". Không có dữ liệu thì không hiện.
 
-### 4. Code hết hạn trên trang chính
+### 4. Code hết hạn trên trang chính — ✅ xong
 Cuối trang thêm `Collapsible` "Code đã hết hạn (N)", tối đa 50 code, nội dung có sẵn trong HTML. Link "Xem tất cả" sang tab. Không đặt quảng cáo trong khối.
 
 ### 5. `dateModified` — ✅ xong
@@ -54,7 +54,7 @@ Playwright, Pixel 7, quảng cáo giả tải chậm: CLS < 0.1 và nút Sao ch�
 5 → 1 → 6 → 4 → 7, rồi 2 và 3 khi BE xong. Sau đó viết nội dung cho 20 game đầu, ưu tiên nhóm `vn`, rồi mới gửi duyệt AdSense.
 
 ## Chờ chủ dự án quyết
-1. **Code nguồn đã ghi hết hạn.** Khoảng 4.700 trong 5.910 code nhập ngày 23/12 được trang nguồn ghi là hết hạn nhưng đang nằm ở mục "Còn hạn". Trang và title ghi "N code còn hạn", nên người xem và người duyệt AdSense sẽ thấy sai. Đề xuất: chuyển nhóm này xuống khối ở mục 4. Dữ liệu vẫn đủ, trang vẫn bắt được tìm kiếm mã cũ.
+1. **Code nguồn đã ghi hết hạn.** ✅ Đã chốt 2026-12-23: 4.680 code được trang nguồn ghi là hết hạn đã chuyển sang trạng thái `expired`, hiện ở khối mục 4.
 2. **Game chưa rõ giấy phép tại Việt Nam:** vẫn đăng, hay chỉ hiện ở bản tiếng Anh, hay ẩn. Nên hỏi luật sư trước khi ra mắt.
 
 ## Chủ dự án tự làm

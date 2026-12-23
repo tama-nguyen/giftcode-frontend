@@ -14,6 +14,7 @@ import { toGameCardView } from '@/entities/game/model/game-card';
 import { GameInfo } from '@/features/site/game-info';
 import { Guide, Steps } from '@/features/site/guide';
 import { CodeGroups, NoLiveCodes, NoMatch } from '@/features/game/code-list';
+import { ExpiredCodes, EXPIRED_SHOWN } from '@/features/game/expired-codes';
 import { CodeToolbar } from '@/features/game/code-toolbar';
 import { categoriesIn, filterLive, groupRowsByDay } from '@/features/game/model/code-view';
 import { GameHero } from '@/features/game/game-hero';
@@ -197,6 +198,8 @@ export default async function GameCodes({ params, searchParams }: Props) {
               </CollapsibleGroup>
             </Block>
           )}
+
+          {!isVariant(query) && <ExpiredCodes codes={g.codes.expired} total={Math.max(expiredCount ?? 0, Math.min(g.codes.expired.length, EXPIRED_SHOWN))} gameSlug={slug} allHref={`${base}?status=expired`} locale={locale} m={m} now={now} />}
         </VStack>
       </div>
 

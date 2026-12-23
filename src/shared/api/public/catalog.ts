@@ -60,13 +60,13 @@ export async function getAllGames(l: Locale): Promise<PublicGameCard[]> {
 }
 
 const gameCodes = (slug: string, l: Locale, status: 'live' | 'expired', pageSize: number) =>
-  get<CodePage>(`/games/${encodeURIComponent(slug)}/codes`, { locale: l, status, sort: status === 'live' ? '-publishedAt' : '-publishedAt', page: 1, pageSize }, [`game:${slug}`]);
+  get<CodePage>(`/games/${encodeURIComponent(slug)}/codes`, { locale: l, status, sort: '-publishedAt', page: 1, pageSize }, [`game:${slug}`]);
 
 /** The game page: details plus every live code and the newest expired ones (the detail endpoint does not carry codes). */
 export async function getGame(slug: string, l: Locale): Promise<PublicGameDetail | null> {
   const [g, live, expired] = await Promise.all([
     get<Schemas['GameDetailResponse']>(`/games/${encodeURIComponent(slug)}`, { locale: l }, [`game:${slug}`, 'ads']),
-    gameCodes(slug, l, 'live', 100), gameCodes(slug, l, 'expired', 30),
+    gameCodes(slug, l, 'live', 100), gameCodes(slug, l, 'expired', 50),
   ]);
   if (!g) return null;
   return {

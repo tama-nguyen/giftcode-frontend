@@ -249,6 +249,23 @@ test('game page: codes are grouped under day headings', async ({ page }) => {
   for (const text of await headings.allTextContents()) expect(text).toMatch(/^(Today|Yesterday|[A-Z][a-z]{2} \d{1,2}, \d{4}|Date not known)/);
 });
 
+test('game page: expired codes sit collapsed under the list, without ads', async ({ page }) => {
+  await choose(page, 'denied');
+  const block = page.locator('#expired');
+  await eventually(page, `/vi/games/${SLUG}/codes`, async () => {
+    await expect(block.getByRole('button', { name: `Code đã hết hạn (${EXPIRED})` })).toBeVisible({ timeout: 3000 });
+  });
+  // in the HTML before anyone opens it, so an old code still finds the page
+  await expect(block.locator('[data-code^="E2EOLD"]')).toHaveCount(EXPIRED);
+  await expect(block.locator('[data-code]').first()).toBeHidden();
+  await expect(block.locator('ins.adsbygoogle')).toHaveCount(0);
+  await expect(async () => {
+    await block.getByRole('button').first().click();
+    await expect(block.locator('[data-code]').first()).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expect(block.getByRole('link', { name: 'Xem tất cả' })).toHaveAttribute('href', `/vi/games/${SLUG}/codes?status=expired`);
+});
+
 test('game page: the expired tab pages by 20', async ({ page }) => {
   await choose(page, 'denied');
   await page.goto(`/vi/games/${SLUG}/codes?status=expired`);
