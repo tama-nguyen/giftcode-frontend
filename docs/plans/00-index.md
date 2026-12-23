@@ -25,6 +25,9 @@ Mỗi file dưới đây là một tính năng, viết đủ từ thao tác ngư
 | 08 | [08-admin-ads.md](08-admin-ads.md) | 04 | đã nối API, đã thử tay trên trình duyệt; chưa chạy e2e |
 | 09 | [09-admin-new-screens.md](09-admin-new-screens.md) | 04, 07, BE [04](../../../backend/docs/plans/04-signals-and-alerts.md) | chưa làm |
 | 12 | [12-admin-code-channels-board.md](12-admin-code-channels-board.md) | 04, 05, BE [09](../../../backend/docs/plans/09-code-channels-board.md) | chưa làm |
+| 13 | [13-security-hardening.md](13-security-hardening.md) | | đã làm (2026-12-23) |
+| 14 | [14-seo-adsense-compliance.md](14-seo-adsense-compliance.md) | BE [11](../../../backend/docs/plans/11-seo-content-compliance.md) cho mục 2, 3 | chưa làm |
+| 15 | [15-blog.md](15-blog.md) | BE [12](../../../backend/docs/plans/12-blog.md) | chưa làm |
 | 11 | [11-cleanup.md](11-cleanup.md) | 02 tới 09, 12 | chưa làm |
 
 File 10 đứng đầu vì mọi bước sau cần môi trường chạy thật (FastAPI + Postgres + Next ở cổng riêng) để kiểm.
