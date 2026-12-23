@@ -6,7 +6,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { CodeRows, rowLabels } from '@/features/site/code-row';
 import type { Locale, Messages } from '@/lib/i18n';
-import { Plus, SearchX, TicketX } from '@/ui/icons/lucide';
+import { Flag, Plus, SearchX, TicketX } from '@/ui/icons/lucide';
 import { FeedbackIcons } from './feedback-icons';
 import type { CodeRowGroup } from './model/code-view';
 
@@ -16,9 +16,10 @@ import type { CodeRowGroup } from './model/code-view';
  */
 export function CodeGroups({ groups, gameSlug, locale, m, redeemUrl }: { groups: CodeRowGroup[]; gameSlug: string; locale: Locale; m: Messages; redeemUrl: string | null }) {
   const labels = rowLabels(m);
-  const votes = { group: m.feedbackLabel, worked: m.worked, failed: m.didntWork, thanks: m.thanks };
+  const votes = { group: m.feedbackLabel, worked: m.worked, failed: m.reportExpired, thanks: m.thanks };
   return (
     <VStack gap={8}>
+        <Text type="supporting" role="note"><Flag className="inline size-4" aria-hidden /> {m.reportHint}</Text>
         {groups.map((g) => (
           <VStack key={g.key} gap={3} as="section" aria-labelledby={`day-${g.key}`}>
             <span data-day-group id={`day-${g.key}`}>

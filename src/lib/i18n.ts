@@ -24,6 +24,7 @@ const en = {
   activeCodes: 'Active codes', expiredCodes: 'Expired codes', noCodes: 'No active codes right now. Check back soon.', noCodesHint: 'Codes will appear here as soon as we have one.',
   reward: 'Rewards', expires: 'Expires', published: 'Published', lastChecked: 'Last checked', region: 'Region', source: 'Source', needs: 'Requires',
   worked: 'It worked', didntWork: "Didn't work", feedbackLabel: 'Did this code work?', thanks: 'Thanks for the report!',
+  reportExpired: 'Report expired', reportHint: "A code didn't redeem? Tap “Report expired” on it so we can check and mark it for everyone.",
   status_ACTIVE: 'Active', status_ANNOUNCED: 'New', status_UNKNOWN: 'Unverified', status_EXPIRED: 'Expired',
   today: 'today', tomorrow: 'tomorrow', inDays: 'in {n} days', neverExpires: 'No known expiry', topRewards: 'What you can get',
   // game page
@@ -74,6 +75,7 @@ const vi: Messages = {
   activeCodes: 'Code còn hạn', expiredCodes: 'Code hết hạn', noCodes: 'Hiện chưa có code còn hạn. Hãy quay lại sau.', noCodesHint: 'Khi có code mới, code sẽ hiện ở đây.',
   reward: 'Phần thưởng', expires: 'Hết hạn', published: 'Đăng', lastChecked: 'Kiểm tra lần cuối', region: 'Khu vực', source: 'Nguồn', needs: 'Yêu cầu',
   worked: 'Dùng được', didntWork: 'Không dùng được', feedbackLabel: 'Code này có dùng được không?', thanks: 'Cảm ơn bạn đã báo cáo!',
+  reportExpired: 'Báo hết hạn', reportHint: 'Nhập code không được? Bấm “Báo hết hạn” ngay trên code đó để đội ngũ kiểm tra và cập nhật cho mọi người.',
   status_ACTIVE: 'Còn hạn', status_ANNOUNCED: 'Mới cập nhật', status_UNKNOWN: 'Chưa xác minh', status_EXPIRED: 'Hết hạn',
   today: 'hôm nay', tomorrow: 'ngày mai', inDays: 'còn {n} ngày', neverExpires: 'Chưa rõ hạn', topRewards: 'Bạn nhận được gì',
   heroCodes: 'code', statLive: 'code đang có', statExpiring: 'hết hạn trong 3 ngày', aboutGame: 'Giới thiệu', gameInfo: 'Thông tin game', links: 'Liên kết', developer: 'Nhà phát triển', publisher: 'Nhà phát hành', releaseDate: 'Ngày ra mắt', platforms: 'Nền tảng', genres: 'Thể loại', updated: 'Cập nhật', officialSite: 'Trang chính thức', getGame: 'Tải game', guideTitle: 'Hướng dẫn cho người chơi', faq: 'Câu hỏi thường gặp', related: 'Game liên quan', showExpired: 'Xem', caseSensitive: 'Nhập code đúng như hiển thị.',

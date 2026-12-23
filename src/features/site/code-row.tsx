@@ -59,7 +59,8 @@ function base(code: { code: string; status: string; publishedAt?: string | null;
     live,
     status: { label: m[`status_${code.status}` as 'status_ACTIVE'] ?? m.status_ACTIVE, verified: code.status === 'ACTIVE' },
     isNew: live && !!code.publishedAt && isFresh(code.publishedAt, now),
-    expiry: { text: ex.text, countdown: live && code.expiresAt && left > 0 && left <= COUNTDOWN_HOURS * 3_600_000 ? { expiresAt: code.expiresAt, template: m.expiresIn } : null },
+    // no date known: say nothing rather than "Chưa rõ hạn dùng" (owner, 2026-12-23)
+    expiry: { text: code.expiresAt ? ex.text : '', countdown: live && code.expiresAt && left > 0 && left <= COUNTDOWN_HOURS * 3_600_000 ? { expiresAt: code.expiresAt, template: m.expiresIn } : null },
     posted: code.publishedAt ? fill(m.postedAgo, { time: timeAgo(code.publishedAt, m, now) }) : null,
   };
 }
