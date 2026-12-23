@@ -38,8 +38,6 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 }
 
 const EXPIRING_CARDS = 3;
-/** Rows before the ad; the ad sits between two cards, never inside one, and only on a long page. */
-const BEFORE_AD = 8;
 
 /**
  * Every game's codes in one place (docs/FRONTEND.md 2b.1): the codes that end first,
@@ -93,18 +91,9 @@ export default async function Latest({ params, searchParams }: Props) {
           <LatestToolbar query={query} games={withCodes} m={m} />
           {rows.length === 0
             ? <EmptyState icon={<Inbox className="size-8" aria-hidden />} title={feed?.length ? m.latestNoMatch : m.empty} headingLevel={3} />
-            : (
-              <VStack gap={6}>
-                <CodeRows rows={rows.slice(0, BEFORE_AD)} labels={labels} locale={locale} games={icons} />
-                {rows.length > BEFORE_AD && (
-                  <>
-                    <AdSlot ads={ads} slotKey="latest-mid" m={m} />
-                    <CodeRows rows={rows.slice(BEFORE_AD)} labels={labels} locale={locale} games={icons} />
-                  </>
-                )}
-              </VStack>
-            )}
+            : <CodeRows rows={rows} labels={labels} locale={locale} games={icons} />}
           <ListPager page={query.page} total={total} pageSize={LATEST_PAGE_SIZE} query={latestQueryString({ ...query, page: 1 }).slice(1)} anchor="list" m={m} />
+          {rows.length > 0 && <AdSlot ads={ads} slotKey="latest-mid" m={m} />}
         </VStack>
       </VStack>
 

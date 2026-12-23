@@ -116,12 +116,12 @@ export default async function GameCodes({ params, searchParams }: Props) {
             <ListPager page={query.page} total={view.total} pageSize={view.pageSize} query={codeQueryString(query).slice(1)} anchor="codes" m={m} />
           </VStack>
 
-          {query.status === 'live' && view.items.length > 0 && <AdSlot ads={ads} slotKey="game-mid" m={m} />}
+          {query.status === 'live' && view.items.length > 0 && <AdSlot ads={ads} slotKey="game-mid" m={m} variant="stacked" />}
 
         </VStack>
 
         {/* TapTap's right column: grey rounded panels, title inside */}
-        <VStack as="aside" gap={4} className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <VStack as="aside" gap={4} className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-stretch">
           {g.related.length > 0 && (
             <Card variant="muted" padding={2}>
               <VStack as="section" aria-labelledby="related" gap={1}>
@@ -150,7 +150,7 @@ export default async function GameCodes({ params, searchParams }: Props) {
               </VStack>
             </Block>
           )}
-          {g.description && <AdSlot ads={ads} slotKey="game-top" m={m} />}
+          {g.description && <AdSlot ads={ads} slotKey="game-top" m={m} variant="stacked" />}
 
         </VStack>
       </div>

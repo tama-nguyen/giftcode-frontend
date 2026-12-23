@@ -1,4 +1,9 @@
-import { ArrowUpRight } from '@/ui/icons/lucide';
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
+import { ExternalLink } from '@/ui/icons/lucide';
 import type { AdPlacement, AdsData } from '@/shared/api/public/catalog';
 import { cn } from '@/ui/lib/cn';
 import { env } from '@/lib/env';
@@ -6,14 +11,23 @@ import type { Messages } from '@/lib/i18n';
 import { AdsenseUnit } from './adsense-unit';
 import { configText, partnerView } from './partner-view';
 
+const BOX = {
+  // brings its own space, for a page whose blocks have none between them
+  inline: 'my-8',
+  // the parent stack already leaves 32px
+  stacked: '',
+  // stays in view while the long code list scrolls past
+  desktop: 'max-xl:hidden sticky top-20',
+};
+
 /**
- * Renders only when the owner has ads on globally AND enabled a placement with this key. The vertical margin is part of
- * the slot: at least 40px to whatever is next to it, so an ad never sits near a copy button.
+ * Renders only when the owner has ads on globally AND enabled a placement with this key. Never between two codes, and
+ * at least 32px from the nearest copy button, so nobody opens an ad by accident.
  */
-export function AdSlot({ ads, slotKey, m, variant = 'inline', className }: { ads: AdsData; slotKey: string; m: Messages; variant?: 'inline' | 'desktop'; className?: string }) {
+export function AdSlot({ ads, slotKey, m, variant = 'inline' }: { ads: AdsData; slotKey: string; m: Messages; variant?: keyof typeof BOX }) {
   const p = ads.enabled ? ads.placements.find((x) => x.slotKey === slotKey) : undefined;
   if (!p) return null;
-  const box = cn(variant === 'inline' ? 'my-10' : 'max-xl:hidden', className);
+  const box = BOX[variant];
   if (p.provider !== 'adsense') return <PartnerCard placement={p} m={m} className={box} />;
   const unit = configText(p.config['slotId'], 30);
   if (!env.adsenseClient || !unit) return null;
@@ -25,20 +39,22 @@ export function AdSlot({ ads, slotKey, m, variant = 'inline', className }: { ads
   );
 }
 
-/** A sponsor or affiliate link the owner typed in. First party, no script, no cookie, so it does not wait for consent. */
+/** A sponsor or affiliate link the owner typed in. First party, no script, no cookie, so it does not wait for consent. Only the button is a link: a thumb scrolling over the card opens nothing. */
 function PartnerCard({ placement, m, className }: { placement: AdPlacement; m: Messages; className?: string }) {
   const v = partnerView(placement, m);
   if (!v) return null;
   return (
     <aside data-slot={placement.slotKey} aria-label={v.label} className={className}>
-      <a href={v.href} target="_blank" rel="sponsored nofollow noopener" className="group flex items-center gap-4 rounded-card border bg-canvas p-5 transition-colors hover:border-border-strong">
-        <span className="min-w-0 flex-1">
-          <span className="text-meta font-semibold text-fg-subtle">{v.label}</span>
-          <span className="mt-0.5 block font-bold">{v.title}</span>
-          {v.text && <span className="mt-1 block text-body text-fg-muted">{v.text}</span>}
-        </span>
-        <ArrowUpRight className="size-5 shrink-0 text-fg-subtle group-hover:text-fg" aria-hidden />
-      </a>
+      <Card variant="muted" padding={4}>
+        <HStack gap={4} align="center" justify="between" wrap="wrap">
+          <VStack gap={1} className="min-w-0 flex-1 basis-56">
+            <Text type="supporting">{v.label}</Text>
+            <Text weight="semibold" wordBreak="break-word">{v.title}</Text>
+            {v.text && <Text type="supporting" wordBreak="break-word">{v.text}</Text>}
+          </VStack>
+          <Button label={m.sponsorOpen} href={v.href} target="_blank" rel="sponsored nofollow noopener" variant="secondary" size="sm" endContent={<ExternalLink className="size-3.5" aria-hidden />} />
+        </HStack>
+      </Card>
     </aside>
   );
 }
