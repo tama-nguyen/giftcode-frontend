@@ -1,23 +1,55 @@
 import type { Locale } from '@/shared/api/contracts/locale';
-import type { PublicGameCard, PublicGameDetail, PublicReward } from '@/shared/api/contracts/public';
+import type { PublicCode, PublicGameCard, PublicGameDetail, PublicReward, PublicStatus } from '@/shared/api/contracts/public';
+import type { Schemas } from '@/shared/api/types';
 import { get } from './http';
 
 /**
- * Public read API, server side only. Everything the pages read from the backend goes through this
- * file, so moving to the new FastAPI contract (`/api/v1/public`, page/pageSize) is a change here.
+ * Public read API (`/api/v1/public`), server side only. Every page reads the backend through this
+ * file, which turns the API's shapes into the page types in contracts/public.ts.
  */
 export interface LatestItem { gameSlug: string; gameName: string; code: string; status: string; publishedAt: string; expiresAt: string | null; rewards: string | null }
 export interface Taxonomy { slug: string; name: string }
 export interface HomeData { trending: PublicGameCard[]; popular: PublicGameCard[]; newGames: PublicGameCard[]; latest: LatestItem[]; categories: Taxonomy[] }
 export interface SitemapData { lastModified: string | null; games: { slug: string; lastModified: string; locales: Locale[] }[] }
 
-export const getHome = (l: Locale) => get<HomeData>(`/home?locale=${l}`, ['home', 'latest', 'ads']);
-export const getGames = (l: Locale, q: Record<string, string | undefined>) => {
-  const p = new URLSearchParams({ locale: l, ...Object.fromEntries(Object.entries(q).filter(([, v]) => v)) as Record<string, string> });
-  return get<{ total: number; items: PublicGameCard[] }>(`/games?${p}`, ['games']);
+type Card = Schemas['GameCardResponse'];
+type ApiCode = Schemas['CodeResponse'];
+type CodePage = Schemas['CodePageResponse'];
+
+const card = (g: Card): PublicGameCard => ({
+  slug: g.slug, name: g.name, ecosystem: g.ecosystem, coverUrl: g.coverUrl ?? null, coverAlt: g.coverAlt ?? null, platforms: g.platforms,
+  activeCodeCount: g.activeCodeCount, contentUpdatedAt: g.contentUpdatedAt, isTrending: g.isTrending, iconUrl: g.iconUrl ?? null,
+  developer: g.developer ?? null, categories: g.categories, accentColor: g.accentColor ?? null,
+});
+const upper = (s: string) => s.toUpperCase() as PublicStatus;
+const rewardText = (r: Schemas['RewardResponse'][]) => (r.length ? r.map((x) => (x.quantity ? `${x.itemName} ×${x.quantity}` : x.itemName)).join(', ') : null);
+const code = (c: ApiCode): PublicCode => ({
+  id: c.id, code: c.code, status: upper(c.status), regionScope: c.regionScope, platformScope: c.platformScope, serverScope: c.serverScope,
+  minRequirements: c.minRequirements ?? null, publishedAt: c.publishedAt ?? null, expiresAt: c.expiresAt ?? null, lastVerifiedAt: c.lastVerifiedAt ?? null,
+  rewards: c.rewards.map((r): PublicReward => ({ itemName: r.itemName, quantity: r.quantity ?? null, description: r.description ?? null, category: r.category ?? null, iconUrl: r.iconUrl ?? null })),
+  sources: c.sources.map((s) => ({ label: s.label, url: s.url ?? null, reliability: s.reliability })), feedback: c.feedback,
+});
+const latest = (c: ApiCode): LatestItem => ({ gameSlug: c.gameSlug, gameName: c.gameName, code: c.code, status: upper(c.status), publishedAt: c.publishedAt ?? '', expiresAt: c.expiresAt ?? null, rewards: rewardText(c.rewards) });
+const SORT_GAMES: Record<string, string> = { popular: '-popularity', updated: '-updatedAt', name: 'name' };
+const SORT_CODES: Record<string, string> = { newest: '-publishedAt', expiring: 'expiresAt' };
+/** limit/offset (what the pages ask for) to page/pageSize; offsets are multiples of the size. */
+const paging = (limit?: string, offset?: string) => {
+  const size = Math.min(100, Math.max(1, Number(limit) || 20));
+  return { pageSize: size, page: Math.floor((Number(offset) || 0) / size) + 1 };
 };
-const PAGE_MAX = 50;
-/** Every published game (the API returns at most 50 per call). Stops at 1000 so a wrong total can never loop for long. */
+
+export async function getHome(l: Locale): Promise<HomeData | null> {
+  const h = await get<Schemas['HomeResponse']>('/home', { locale: l }, ['home', 'latest', 'ads']);
+  return h && { trending: h.trending.map(card), popular: h.popular.map(card), newGames: h.newGames.map(card), latest: h.latest.map(latest), categories: h.categories };
+}
+export async function getGames(l: Locale, q: Record<string, string | undefined>) {
+  const r = await get<Schemas['PageResponse_GameCardResponse_']>('/games', {
+    locale: l, q: q.q, platform: q.platform, category: q.category, trending: q.trending, sort: SORT_GAMES[q.sort ?? ''] ?? q.sort, ...paging(q.limit, q.offset),
+  }, ['games']);
+  return r && { total: r.total, items: r.items.map(card) };
+}
+const PAGE_MAX = 100;
+/** Every published game, 100 per call. Stops at 1000 so a wrong total can never loop for long. */
 export async function getAllGames(l: Locale): Promise<PublicGameCard[]> {
   const first = await getGames(l, { sort: 'popular', limit: String(PAGE_MAX) });
   if (!first) return [];
@@ -26,31 +58,67 @@ export async function getAllGames(l: Locale): Promise<PublicGameCard[]> {
   const seen = new Set<string>();
   return [first, ...rest].flatMap((r) => r?.items ?? []).filter((g) => !seen.has(g.slug) && seen.add(g.slug));
 }
-export const getGame = (slug: string, l: Locale) => get<PublicGameDetail>(`/games/${encodeURIComponent(slug)}?locale=${l}`, [`game:${slug}`, 'ads']);
-export const resolveSlug = (slug: string) => get<{ kind: 'found' } | { kind: 'redirect'; slug: string } | { kind: 'missing' }>(`/games/${encodeURIComponent(slug)}/resolve`, ['games'], 300);
+
+const gameCodes = (slug: string, l: Locale, status: 'live' | 'expired', pageSize: number) =>
+  get<CodePage>(`/games/${encodeURIComponent(slug)}/codes`, { locale: l, status, sort: status === 'live' ? '-publishedAt' : '-publishedAt', page: 1, pageSize }, [`game:${slug}`]);
+
+/** The game page: details plus every live code and the newest expired ones (the detail endpoint does not carry codes). */
+export async function getGame(slug: string, l: Locale): Promise<PublicGameDetail | null> {
+  const [g, live, expired] = await Promise.all([
+    get<Schemas['GameDetailResponse']>(`/games/${encodeURIComponent(slug)}`, { locale: l }, [`game:${slug}`, 'ads']),
+    gameCodes(slug, l, 'live', 100), gameCodes(slug, l, 'expired', 30),
+  ]);
+  if (!g) return null;
+  return {
+    ...card(g), description: g.description, redeemInstructions: g.redeemInstructions, officialRedeemUrl: g.officialRedeemUrl ?? null, faq: g.faq,
+    seoTitle: g.seoTitle ?? null, seoDescription: g.seoDescription ?? null, altNames: g.altNames, tagline: g.tagline, guide: g.guide,
+    publisher: g.publisher ?? null, releaseDate: g.releaseDate ?? null, officialUrl: g.officialUrl ?? null,
+    store: { appStoreId: g.store.appStoreId ?? null, googlePlayId: g.store.googlePlayId ?? null, robloxPlaceId: g.store.robloxPlaceId ?? null, steamAppId: g.store.steamAppId ?? null },
+    stats: { ...g.stats, newestPublishedAt: g.stats.newestPublishedAt ?? null, lastVerifiedAt: g.stats.lastVerifiedAt ?? null, topRewards: g.stats.topRewards.map((r) => ({ itemName: r.itemName, total: r.total ?? null, codes: r.codes })) },
+    codes: { live: (live?.items ?? []).map(code), expired: (expired?.items ?? []).map(code) },
+    related: g.related.map(card), availableLocales: g.availableLocales as Locale[], adsEnabled: g.adsEnabled,
+  };
+}
+export async function resolveSlug(slug: string): Promise<{ kind: 'found' } | { kind: 'redirect'; slug: string } | { kind: 'missing' } | null> {
+  const r = await get<Schemas['SlugResolutionResponse']>(`/games/${encodeURIComponent(slug)}/resolve`, {}, ['games'], 300);
+  if (!r) return null;
+  return r.kind === 'redirect' && r.slug ? { kind: 'redirect', slug: r.slug } : r.kind === 'found' ? { kind: 'found' } : { kind: 'missing' };
+}
 /** Platforms and game types with their names in this language, for the games list filters. */
-export const getTaxonomy = (l: Locale) => get<{ platforms: Taxonomy[]; categories: Taxonomy[] }>(`/taxonomy?locale=${l}`, ['games'], 3600);
-export const getLatest = (l: Locale) => get<LatestItem[]>(`/latest?locale=${l}`, ['latest']);
-export const getTrending = (l: Locale) => get<PublicGameCard[]>(`/trending?locale=${l}`, ['home', 'games']);
-export const getSitemap = () => get<SitemapData>('/sitemap', ['sitemap'], 3600);
+export const getTaxonomy = (l: Locale) => get<{ platforms: Taxonomy[]; categories: Taxonomy[] }>('/taxonomy', { locale: l }, ['games'], 3600);
+/** The 50 newest live codes across games. */
+export async function getLatest(l: Locale): Promise<LatestItem[] | null> {
+  const r = await get<CodePage>('/codes', { locale: l, status: 'live', sort: '-publishedAt', page: 1, pageSize: 50 }, ['latest']);
+  return r && r.items.map(latest);
+}
+export async function getTrending(l: Locale): Promise<PublicGameCard[] | null> {
+  const r = await getGames(l, { trending: 'true', sort: 'popular', limit: '100' });
+  return r && r.items;
+}
+export async function getSitemap(): Promise<SitemapData | null> {
+  const r = await get<Schemas['SitemapResponse']>('/sitemap', {}, ['sitemap'], 3600);
+  return r && { lastModified: r.lastModified ?? null, games: r.games.map((g) => ({ slug: g.slug, lastModified: g.lastModified, locales: g.locales as Locale[] })) };
+}
 
 export interface AdPlacement { slotKey: string; provider: string; config: Record<string, unknown> }
 export interface AdsData { enabled: boolean; placements: AdPlacement[] }
 export const NO_ADS: AdsData = { enabled: false, placements: [] };
 export const getAds = async (pageType: string, l: Locale): Promise<AdsData> =>
-  (await get<AdsData>(`/ads?pageType=${pageType}&locale=${l}`, ['ads'], 600)) ?? NO_ADS;
+  (await get<AdsData>('/ads', { pageType, locale: l }, ['ads'], 600)) ?? NO_ADS;
 
 export interface SearchCode { id: string; gameSlug: string; gameName: string; code: string; status: string; regionScope: string; publishedAt: string | null; expiresAt: string | null; lastVerifiedAt: string | null; rewards: PublicReward[] }
-export const searchCodes = (l: Locale, q: Record<string, string | undefined>) => {
-  const p = new URLSearchParams({ locale: l, ...Object.fromEntries(Object.entries(q).filter(([, v]) => v)) as Record<string, string> });
-  return get<{ total: number; items: SearchCode[] }>(`/codes?${p}`, ['latest', 'games'], 60);
-};
+export async function searchCodes(l: Locale, q: Record<string, string | undefined>) {
+  const r = await get<CodePage>('/codes', {
+    locale: l, q: q.q, status: q.status, gameSlug: q.gameSlug, sort: SORT_CODES[q.sort ?? ''] ?? q.sort, ...paging(q.limit, q.offset),
+  }, ['latest', 'games'], 60);
+  return r && { total: r.total, items: r.items.map((c): SearchCode => { const p = code(c); return { ...p, gameSlug: c.gameSlug, gameName: c.gameName }; }) };
+}
 
-/**
- * Paging adapter: the UI speaks page/pageSize, the current API speaks limit/offset. When the new
- * backend ships `{items,page,pageSize,total}`, only this function changes.
- */
+/** One page of a game's (or every game's) codes, as the archive page shows them. */
 export async function listCodes(l: Locale, f: { gameSlug?: string; status: 'live' | 'expired' | 'all'; q?: string; sort: 'newest' | 'expiring'; page: number; pageSize: number }) {
-  const r = await searchCodes(l, { gameSlug: f.gameSlug, status: f.status, q: f.q || undefined, sort: f.sort, limit: String(f.pageSize), offset: String((f.page - 1) * f.pageSize) });
-  return { items: r?.items ?? [], total: r?.total ?? 0, page: f.page, pageSize: f.pageSize };
+  const query = { locale: l, status: f.status, q: f.q || undefined, sort: SORT_CODES[f.sort], page: f.page, pageSize: f.pageSize };
+  const r = f.gameSlug
+    ? await get<CodePage>(`/games/${encodeURIComponent(f.gameSlug)}/codes`, query, [`game:${f.gameSlug}`], 60)
+    : await get<CodePage>('/codes', query, ['latest', 'games'], 60);
+  return { items: (r?.items ?? []).map((c) => ({ ...code(c), gameSlug: c.gameSlug, gameName: c.gameName })), total: r?.total ?? 0, page: f.page, pageSize: f.pageSize };
 }

@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next';
 
-const api = process.env.API_URL ?? 'http://localhost:4000';
+const api = process.env.API_URL ?? 'http://localhost:4020';
 
 /**
  * CSP: nonces would force every page to render dynamically and lose ISR, so scripts allow 'unsafe-inline' (Next inline bootstrap + JSON-LD).
@@ -55,13 +55,13 @@ const config: NextConfig = {
   // Admin API is same-origin from the browser's point of view so the httpOnly session cookie never crosses origins.
   async rewrites() {
     return [
-      { source: '/admin-api/:path*', destination: `${api}/admin-api/:path*` },
+      { source: '/admin-api/:path*', destination: `${api}/api/v1/admin/:path*` },
       // only the three public write endpoints are exposed; /v1/public/* stays server-to-server
-      { source: '/v1/feedback', destination: `${api}/v1/feedback` },
-      { source: '/v1/submissions', destination: `${api}/v1/submissions` },
+      { source: '/v1/feedback', destination: `${api}/api/v1/public/feedback` },
+      { source: '/v1/submissions', destination: `${api}/api/v1/public/submissions` },
       // locally stored cover images (only used when R2 is not configured)
       { source: '/media/:month/:file', destination: `${api}/media/:month/:file` },
-      { source: '/v1/events', destination: `${api}/v1/events` },
+      { source: '/v1/events', destination: `${api}/api/v1/public/events` },
     ];
   },
 };

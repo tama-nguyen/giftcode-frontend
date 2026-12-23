@@ -3,7 +3,7 @@
  * Every optional value turns its feature off when empty: no banner, no script, no contact line.
  */
 export const env = {
-  apiUrl: process.env.API_URL ?? 'http://localhost:4000',
+  apiUrl: process.env.API_URL ?? 'http://localhost:4020',
   internalToken: process.env.INTERNAL_API_TOKEN ?? '',
   revalidateSecret: process.env.REVALIDATE_SECRET ?? '',
   siteUrl: (process.env.PUBLIC_WEB_URL ?? 'http://localhost:3000').replace(/\/$/, ''),
