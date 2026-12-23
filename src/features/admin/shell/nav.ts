@@ -1,4 +1,4 @@
-import { Boxes, ClipboardCheck, ClipboardPaste, Cpu, Gamepad2, LayoutDashboard, Link2, Megaphone, RefreshCw, Ticket } from '@/ui/icons/lucide';
+import { Boxes, ClipboardCheck, ClipboardPaste, Cpu, Gamepad2, LayoutDashboard, LayoutTemplate, Link2, Megaphone, RefreshCw, Ticket } from '@/ui/icons/lucide';
 import type { AdminMessages } from '../i18n';
 
 type NavKey = keyof AdminMessages['nav'];
@@ -20,7 +20,10 @@ export const NAV: NavGroup[] = [
     { href: '/admin/sources', key: 'sources', icon: RefreshCw },
     { href: '/admin/workers', key: 'workers', icon: Cpu },
   ] },
-  { key: 'revenue', items: [{ href: '/admin/ads', key: 'ads', icon: Megaphone, ownerOnly: true }] },
+  { key: 'revenue', items: [
+    { href: '/admin/ads', key: 'ads', icon: Megaphone, ownerOnly: true },
+    { href: '/admin/site', key: 'site', icon: LayoutTemplate, ownerOnly: true },
+  ] },
 ];
 
 /** The nav item a path belongs to: the longest href that prefixes it. */
