@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { checkRequest, clientIp, guardEnabled, isBlockedAgent, LIMITS, SlidingWindow } from './bot-guard';
+import { assetBucket, checkRequest, clientIp, guardEnabled, isBlockedAgent, LIMITS, networkOf, SlidingWindow } from './bot-guard';
 
 const CHROME = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36';
+const at = (path: string) => new URL(path, 'http://localhost');
 const headers = (values: Record<string, string> = {}) => new Headers({ 'user-agent': CHROME, ...values });
 
 describe('user agents', () => {
@@ -11,6 +12,7 @@ describe('user agents', () => {
     'libwww-perl/6.7', `${CHROME.replace('Chrome', 'HeadlessChrome')}`, 'Mozilla/5.0 PhantomJS/2.1',
     'Mozilla/5.0 (compatible; AhrefsBot/7.0)', 'SemrushBot', 'MJ12bot', 'DotBot', 'PetalBot', 'DataForSeoBot', 'Bytespider',
     'Mozilla/5.0 (compatible; GPTBot/1.2)', 'CCBot/2.0', 'ClaudeBot/1.0', 'PerplexityBot', 'Amazonbot', 'anthropic-ai', 'cohere-ai',
+    'Mozilla/5.0 (compatible; ChatGPT-User/1.0)', 'Claude-User/1.0', 'OAI-SearchBot/1.0', 'meta-externalagent/1.1', 'undici', 'PostmanRuntime/7.4',
   ])('refuses %j', (ua) => expect(isBlockedAgent(ua)).toBe(true));
 
   it.each([
@@ -24,21 +26,42 @@ describe('user agents', () => {
 
 describe('rate limit', () => {
   const run = (count: number, path: string, extra: Record<string, string> = {}, window = new SlidingWindow()) =>
-    Array.from({ length: count }, () => checkRequest(headers(extra), path, '1.1.1.1', window, 1000));
+    Array.from({ length: count }, () => checkRequest(headers(extra), at(path), '1.1.1.1', window, 1000));
 
   it('allows the page limit per minute, then answers 429 with the wait', () => {
     const window = new SlidingWindow();
     expect(run(LIMITS.page, '/vi/games', {}, window).every((r) => r === null)).toBe(true);
     expect(run(1, '/vi/games', {}, window)).toEqual([{ status: 429, retryAfter: 60 }]);
-    expect(checkRequest(headers(), '/vi/games', '2.2.2.2', window, 1000)).toBeNull();
-    expect(checkRequest(headers(), '/vi/games', '1.1.1.1', window, 31_000)).toEqual({ status: 429, retryAfter: 30 });
-    expect(checkRequest(headers(), '/vi/games', '1.1.1.1', window, 61_001)).toBeNull();
+    expect(checkRequest(headers(), at('/vi/games'), '2.2.2.2', window, 1000)).toBeNull();
+    expect(checkRequest(headers(), at('/vi/games'), '1.1.1.1', window, 31_000)).toEqual({ status: 429, retryAfter: 30 });
+    expect(checkRequest(headers(), at('/vi/games'), '1.1.1.1', window, 61_001)).toBeNull();
   });
 
   it('is tighter on search', () => {
     const results = run(LIMITS.search + 1, '/en/search');
     expect(results.filter((r) => r === null)).toHaveLength(LIMITS.search);
     expect(results.at(-1)).toMatchObject({ status: 429 });
+  });
+
+  it.each(['/vi/games?q=a', '/en/games/lords-mobile/codes?q=gem'])('counts %s as a search', (path) => {
+    expect(run(LIMITS.search + 1, path).at(-1)).toMatchObject({ status: 429 });
+  });
+
+  it.each([
+    ['/og/game/vi/x', 'file'], ['/sitemap.xml', 'file'], ['/vi/latest/feed.xml', 'file'], ['/v1/feedback', 'write'], ['/admin-api/codes', 'admin'],
+  ] as const)('limits %s on its own', (path, bucket) => {
+    expect(assetBucket(path)).toBe(bucket);
+    const results = run(LIMITS[bucket] + 1, path);
+    expect(results.filter((r) => r === null)).toHaveLength(LIMITS[bucket]);
+  });
+
+  it('leaves pages out of the other limits', () => expect(assetBucket('/vi/latest')).toBeNull());
+
+  it('counts one IPv6 network as one visitor', () => {
+    expect(networkOf('2001:db8:1:2:aaaa::1')).toBe(networkOf('2001:0db8:0001:0002:bbbb:0:0:9'));
+    expect(networkOf('2001:db8::1')).toBe('2001:db8:0:0');
+    expect(networkOf('2001:db8:1:3::1')).not.toBe(networkOf('2001:db8:1:2::1'));
+    expect(networkOf('1.2.3.4')).toBe('1.2.3.4');
   });
 
   it('counts the router fetches apart, so link prefetching does not lock a reader out', () => {
@@ -57,7 +80,7 @@ describe('rate limit', () => {
   });
 
   it('does not count when the address is unknown', () => {
-    expect(checkRequest(headers(), '/vi', null, new SlidingWindow(), 0)).toBeNull();
+    expect(checkRequest(headers(), at('/vi'), null, new SlidingWindow(), 0)).toBeNull();
   });
 });
 

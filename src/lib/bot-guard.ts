@@ -3,15 +3,26 @@
  * to fake and the counters live in this process only: the real protection is the CDN/WAF in front (docs/plans/13).
  */
 
-/** SEO and AI scrapers. robots.ts asks the same ones to stay away. */
+/** SEO tools, AI crawlers and AI agents that fetch pages for a chat. robots.ts asks the same ones to stay away. */
 export const SCRAPER_AGENTS = [
-  'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'PetalBot', 'DataForSeoBot', 'Bytespider',
-  'GPTBot', 'CCBot', 'ClaudeBot', 'PerplexityBot', 'Amazonbot', 'anthropic-ai', 'cohere-ai',
+  // SEO and data resale
+  'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'PetalBot', 'DataForSeoBot', 'BLEXBot', 'serpstatbot', 'SeekportBot',
+  'Barkrowler', 'ZoominfoBot', 'ImagesiftBot', 'Diffbot', 'omgili',
+  // AI training and AI search
+  'Bytespider', 'GPTBot', 'OAI-SearchBot', 'CCBot', 'ClaudeBot', 'Claude-SearchBot', 'Claude-Web', 'anthropic-ai', 'PerplexityBot',
+  'Amazonbot', 'cohere-ai', 'cohere-training-data-crawler', 'meta-externalagent', 'meta-externalfetcher', 'AI2Bot', 'YouBot',
+  'Timpibot', 'PanguBot', 'DuckAssistBot',
+  // agents acting for one user
+  'ChatGPT-User', 'Claude-User', 'Perplexity-User', 'MistralAI-User', 'FirecrawlAgent',
 ];
 
+/** Names that exist only in robots.txt: the crawler keeps its normal user agent, so there is nothing to refuse by. */
+export const ROBOTS_ONLY_AGENTS = ['Google-Extended', 'Applebot-Extended'];
+
 const HTTP_CLIENTS = [
-  'curl', 'wget', 'python-requests', 'python-urllib', 'httpx', 'aiohttp', 'scrapy', 'Go-http-client', 'node-fetch',
-  'axios', 'okhttp', 'Java/', 'libwww-perl', 'HeadlessChrome', 'PhantomJS',
+  'curl', 'wget', 'python-requests', 'python-urllib', 'httpx', 'aiohttp', 'scrapy', 'Go-http-client', 'node-fetch', 'undici',
+  'axios', 'okhttp', 'Java/', 'Apache-HttpClient', 'GuzzleHttp', 'libwww-perl', 'PostmanRuntime', 'HeadlessChrome', 'PhantomJS',
+  'Playwright', 'Puppeteer',
 ];
 
 /** Search engines and link previews: never refused by name, whatever else the user agent says. */
@@ -25,8 +36,12 @@ export function isBlockedAgent(userAgent: string): boolean {
   return !ua || BLOCKED.some((name) => ua.includes(name));
 }
 
-/** Requests per minute for one address. "data" is the router's own fetches, which hovering over links multiplies. */
-export const LIMITS = { page: 120, data: 600, search: 20, searchData: 60 };
+/**
+ * Requests per minute for one address. "data" is the router's own fetches, which hovering over links multiplies.
+ * "file" is what the server builds or lists in bulk (share images, feed, sitemap).
+ */
+export const LIMITS = { page: 120, data: 600, search: 20, searchData: 60, file: 30, write: 60, admin: 300 };
+type Bucket = keyof typeof LIMITS;
 
 const WINDOW_MS = 60_000;
 
@@ -64,16 +79,45 @@ export function clientIp(headers: Headers, trustProxy: boolean): string | null {
   return headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || null;
 }
 
+/** One IPv6 customer owns a whole /64 and can use a new address for every request, so those count as one. */
+export function networkOf(ip: string): string {
+  if (!ip.includes(':') || ip.includes('.')) return ip;
+  const [head = '', tail] = ip.toLowerCase().split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const gap = tail === undefined ? 0 : Math.max(0, 8 - left.length - right.length);
+  return [...left, ...Array<string>(gap).fill('0'), ...right].slice(0, 4).map((part) => part.replace(/^0+(?=.)/, '')).join(':');
+}
+
 export type Refusal = { status: 403 } | { status: 429; retryAfter: number };
 
-export function checkRequest(headers: Headers, pathname: string, ip: string | null, window: SlidingWindow, now: number): Refusal | null {
-  if (isBlockedAgent(headers.get('user-agent') ?? '')) return { status: 403 };
-  if (!ip) return null;
+const FILES = /^\/(og\/|og\.png$|sitemap\.xml$|[^/]+\/latest\/feed\.xml$)/;
+
+/** A path that is not a page: it has its own limit and never gets the locale redirect. */
+export function assetBucket(pathname: string): 'file' | 'write' | 'admin' | null {
+  if (FILES.test(pathname)) return 'file';
+  if (pathname.startsWith('/v1/')) return 'write';
+  return pathname.startsWith('/admin-api/') ? 'admin' : null;
+}
+
+/** The limits a request counts against. A search is any page with `q`: each new text is a query the cache cannot answer. */
+function bucketsFor(headers: Headers, url: URL): Bucket[] {
+  const asset = assetBucket(url.pathname);
+  if (asset) return [asset];
   // browsers send "empty" for fetch() and "document" for a navigation
   const isData = headers.get('sec-fetch-dest') === 'empty';
-  let retryAfter = window.take(`${isData ? 'data' : 'page'}:${ip}`, isData ? LIMITS.data : LIMITS.page, now);
-  if (!retryAfter && /^\/[^/]+\/search(\/|$)/.test(pathname)) {
-    retryAfter = window.take(`${isData ? 'searchData' : 'search'}:${ip}`, isData ? LIMITS.searchData : LIMITS.search, now);
+  const isSearch = url.searchParams.has('q') || /^\/[^/]+\/search(\/|$)/.test(url.pathname);
+  if (!isSearch) return [isData ? 'data' : 'page'];
+  return isData ? ['data', 'searchData'] : ['page', 'search'];
+}
+
+export function checkRequest(headers: Headers, url: URL, ip: string | null, window: SlidingWindow, now: number): Refusal | null {
+  if (isBlockedAgent(headers.get('user-agent') ?? '')) return { status: 403 };
+  if (!ip) return null;
+  const network = networkOf(ip);
+  for (const bucket of bucketsFor(headers, url)) {
+    const retryAfter = window.take(`${bucket}:${network}`, LIMITS[bucket], now);
+    if (retryAfter) return { status: 429, retryAfter };
   }
-  return retryAfter ? { status: 429, retryAfter } : null;
+  return null;
 }

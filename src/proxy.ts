@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { checkRequest, clientIp, guardEnabled, SlidingWindow } from '@/lib/bot-guard';
+import { assetBucket, checkRequest, clientIp, guardEnabled, SlidingWindow } from '@/lib/bot-guard';
 import { isLocale, pickLocale } from '@/lib/i18n';
 
 // one per server instance
@@ -8,7 +8,7 @@ const hits = new SlidingWindow();
 function refuse(req: NextRequest) {
   if (!guardEnabled(process.env)) return null;
   const ip = clientIp(req.headers, process.env.TRUST_PROXY === 'true');
-  const refusal = checkRequest(req.headers, req.nextUrl.pathname, ip, hits, Date.now());
+  const refusal = checkRequest(req.headers, new URL(req.url), ip, hits, Date.now());
   if (!refusal) return null;
   const headers = new Headers({ 'Cache-Control': 'no-store' });
   if (refusal.status === 429) headers.set('Retry-After', String(refusal.retryAfter));
@@ -16,13 +16,14 @@ function refuse(req: NextRequest) {
 }
 
 /**
- * Refuses scrapers on public pages (lib/bot-guard), then redirects "/" and locale-less paths to a supported locale.
+ * Refuses scrapers and floods (lib/bot-guard) on everything the server computes, then redirects "/" and locale-less paths to a supported locale.
  * Only vi and en exist, anything else falls back to en.
  */
 export function proxy(req: NextRequest) {
   const refused = refuse(req);
   if (refused) return refused;
   const { pathname, search } = req.nextUrl;
+  if (assetBucket(pathname)) return NextResponse.next();
   const first = pathname.split('/')[1] ?? '';
   if (isLocale(first)) return NextResponse.next();
   const locale = pickLocale(req.headers.get('accept-language'));
@@ -35,5 +36,8 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!api|admin|v1|og/|_next|favicon.ico|robots.txt|sitemap.xml|.*\\..*).*)'],
+  matcher: [
+    '/((?!api|admin|v1|og/|_next|favicon.ico|robots.txt|sitemap.xml|.*\\..*).*)',
+    '/og/:path*', '/og.png', '/sitemap.xml', '/:locale/latest/feed.xml', '/v1/:path*', '/admin-api/:path*',
+  ],
 };

@@ -42,10 +42,13 @@ export async function getHome(l: Locale): Promise<HomeData | null> {
   const h = await get<Schemas['HomeResponse']>('/home', { locale: l }, ['home', 'latest', 'ads']);
   return h && { trending: h.trending.map(card), popular: h.popular.map(card), newGames: h.newGames.map(card), latest: h.latest.map(latest), categories: h.categories };
 }
+/** Free text is never cached: every random word would leave an entry behind until the memory is full. */
+const cacheFor = (q: string | undefined, seconds: number) => (q ? 0 : seconds);
+
 export async function getGames(l: Locale, q: Record<string, string | undefined>) {
   const r = await get<Schemas['PageResponse_GameCardResponse_']>('/games', {
     locale: l, q: q.q, platform: q.platform, category: q.category, trending: q.trending, sort: SORT_GAMES[q.sort ?? ''] ?? q.sort, ...paging(q.limit, q.offset),
-  }, ['games']);
+  }, ['games'], cacheFor(q.q, 3600));
   return r && { total: r.total, items: r.items.map(card) };
 }
 const PAGE_MAX = 100;
@@ -110,7 +113,7 @@ export interface SearchCode { id: string; gameSlug: string; gameName: string; co
 export async function searchCodes(l: Locale, q: Record<string, string | undefined>) {
   const r = await get<CodePage>('/codes', {
     locale: l, q: q.q, status: q.status, gameSlug: q.gameSlug, sort: SORT_CODES[q.sort ?? ''] ?? q.sort, ...paging(q.limit, q.offset),
-  }, ['latest', 'games'], 60);
+  }, ['latest', 'games'], cacheFor(q.q, 60));
   return r && { total: r.total, items: r.items.map((c): SearchCode => { const p = code(c); return { ...p, gameSlug: c.gameSlug, gameName: c.gameName }; }) };
 }
 
@@ -118,7 +121,7 @@ export async function searchCodes(l: Locale, q: Record<string, string | undefine
 export async function listCodes(l: Locale, f: { gameSlug?: string; status: 'live' | 'expired' | 'all'; q?: string; sort: 'newest' | 'expiring'; page: number; pageSize: number }) {
   const query = { locale: l, status: f.status, q: f.q || undefined, sort: SORT_CODES[f.sort], page: f.page, pageSize: f.pageSize };
   const r = f.gameSlug
-    ? await get<CodePage>(`/games/${encodeURIComponent(f.gameSlug)}/codes`, query, [`game:${f.gameSlug}`], 60)
-    : await get<CodePage>('/codes', query, ['latest', 'games'], 60);
+    ? await get<CodePage>(`/games/${encodeURIComponent(f.gameSlug)}/codes`, query, [`game:${f.gameSlug}`], cacheFor(f.q, 60))
+    : await get<CodePage>('/codes', query, ['latest', 'games'], cacheFor(f.q, 60));
   return { items: (r?.items ?? []).map((c) => ({ ...code(c), gameSlug: c.gameSlug, gameName: c.gameName })), total: r?.total ?? 0, page: f.page, pageSize: f.pageSize };
 }
