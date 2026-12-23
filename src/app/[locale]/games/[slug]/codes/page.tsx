@@ -23,9 +23,9 @@ import { ARCHIVE_PAGE, codeQueryString, isVariant, LIVE_PAGE, parseCodeQuery, ty
 import { getAds, getGame, listCodes, NO_ADS, resolveSlug, type SearchCode } from '@/shared/api/public/catalog';
 import { getSite } from '@/shared/api/public/site';
 import { env } from '@/lib/env';
-import { formatDate, monthYear } from '@/lib/format';
+import { formatDate } from '@/lib/format';
 import { fill, isLocale, t, type Locale } from '@/lib/i18n';
-import { alternates, gameLd, gameModified, jsonLd, url } from '@/lib/seo';
+import { alternates, gameLd, gameModified, gamePageTitle, jsonLd, url } from '@/lib/seo';
 import type { PublicCode, PublicGameDetail } from '@/shared/api/contracts/public';
 
 // the view depends on ?status/q/sort/page, so it renders per request; the API reads under it stay cached by tag
@@ -44,7 +44,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const live = g.codes.live.length;
   // month and year come from the newest real date on the page, never from the build time
   const modified = gameModified(g);
-  const title = g.seoTitle ?? fill(m.gameTitle, { name: g.name, date: monthYear(modified, locale) });
+  const title = gamePageTitle(g, locale, m);
   const description = g.seoDescription ?? (live ? fill(m.gameDesc, { n: live, name: g.name, date: formatDate(modified, locale) }) : fill(m.gameDescEmpty, { name: g.name }));
   // our own card for every game: name, icon, accent and live-code count (app/og/game)
   const image = { url: `${env.siteUrl}/og/game/${locale}/${slug}`, width: 1200, height: 630, alt: title };

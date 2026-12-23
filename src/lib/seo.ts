@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { PublicGameDetail } from '@/shared/api/contracts/public';
 import { DEFAULT_LOCALE, fill, LOCALES, t, type Locale, type Messages } from './i18n';
 import { env } from './env';
+import { monthYear } from './format';
 import type { PageKey, SiteContent } from '@/shared/api/public/site';
 import { ecosystemName, platformName } from './taxonomy';
 
@@ -51,6 +52,15 @@ export const breadcrumbLd = (items: { name: string; item: string }[]) => ({
 export function gameModified(g: Pick<PublicGameDetail, 'contentUpdatedAt' | 'codes'>): string {
   const dates = [g.contentUpdatedAt, ...g.codes.live.map((c) => c.publishedAt)].filter((d): d is string => !!d);
   return dates.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a));
+}
+
+/**
+ * The title of a game page. The owner's title is kept as typed, except that `{month}` becomes the month of
+ * the page's last real change; without an owner title the built-in one is used.
+ */
+export function gamePageTitle(g: Pick<PublicGameDetail, 'seoTitle' | 'name' | 'contentUpdatedAt' | 'codes'>, locale: Locale, m: Messages): string {
+  const month = monthYear(gameModified(g), locale);
+  return g.seoTitle ? fill(g.seoTitle, { month }) : fill(m.gameTitle, { name: g.name, date: month });
 }
 
 /** Structured data for a game page. Unknown fields are left out, never filled with guesses. */

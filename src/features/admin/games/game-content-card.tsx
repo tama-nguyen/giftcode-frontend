@@ -36,7 +36,7 @@ function LocaleFields({ locale: l, label, t }: { locale: FormLocale; label: stri
       <div className="sm:col-span-2"><FArea label={`Cách nhập code (${label})`} name={tName('redeem', l)} description="Mỗi bước một dòng." rows={4} maxLength={5000} defaultValue={t?.redeemInstructions ?? ''} /></div>
       <div className="sm:col-span-2"><FArea label={`Hướng dẫn (${label})`} name={tName('guide', l)} description="Dòng trống tách đoạn, '## Tiêu đề' là đề mục, dòng bắt đầu bằng '- ' là danh sách." rows={5} maxLength={8000} defaultValue={t?.guide ?? ''} /></div>
       <div className="sm:col-span-2"><FArea label={`Câu hỏi thường gặp (${label})`} name={tName('faq', l)} description="Mỗi mục cách nhau một dòng trống: dòng đầu là câu hỏi, các dòng sau là câu trả lời." rows={4} defaultValue={formatFaq(t?.faq)} /></div>
-      <FText label={`Tiêu đề SEO (${label})`} name={tName('seoTitle', l)} description="Tối đa 70 ký tự. Để trống thì tự tạo." defaultValue={t?.seoTitle ?? ''} />
+      <FText label={`Tiêu đề SEO (${label})`} name={tName('seoTitle', l)} description="Tối đa 70 ký tự. Viết {month} để chèn tháng cập nhật gần nhất. Để trống thì tự tạo." defaultValue={t?.seoTitle ?? ''} />
       <FText label={`Mô tả SEO (${label})`} name={tName('seoDesc', l)} description="Tối đa 170 ký tự." defaultValue={t?.seoDescription ?? ''} />
     </div>
   );

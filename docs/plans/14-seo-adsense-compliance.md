@@ -20,7 +20,9 @@ Trạng thái: **đang làm** (lập 2026-12-23). Căn cứ: [nghiên cứu SEO 
 
 ## Việc cần làm
 
-### 1. Title có tháng/năm
+### 1. Title có tháng/năm — ✅ xong
+Đã thêm `{month}` vào `seoTitle` của 96/98 file game đang được git theo dõi (bỏ arknights và naruto-ninja-cards vì title nói về "tình trạng"). Database dev chưa import lại: chạy `uv run giftcode catalog import` để áp dụng.
+
 Cho phép `{month}` trong `seoTitle`, thay bằng tháng của `gameModified()`. `seoTitle` không có `{month}` thì giữ nguyên như admin nhập. Cập nhật 100 `seoTitle` trong catalog. Không lấy tháng hiện tại nếu trang không có thay đổi thật.
 
 ### 2. Nội dung dưới danh sách code

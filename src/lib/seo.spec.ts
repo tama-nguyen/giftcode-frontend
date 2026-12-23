@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PublicGameDetail } from '@/shared/api/contracts/public';
 import { t } from './i18n';
-import { gameLd, gameModified, jsonLd, latestLd } from './seo';
+import { gameLd, gameModified, gamePageTitle, jsonLd, latestLd } from './seo';
 
 const code = (over: object) => ({ id: '1', code: 'ABC', status: 'ACTIVE', rewards: [], regionScope: 'global', platformScope: 'all', serverScope: 'all', minRequirements: null, publishedAt: null, expiresAt: null, lastVerifiedAt: null, sources: [], feedback: { worked: 0, failed: 0 }, ...over });
 const game = {
@@ -13,6 +13,16 @@ const game = {
 
 describe('structured data', () => {
   it('dates a game page by its newest real change, not by a re-check', () => expect(gameModified(game)).toBe('2026-12-20T00:00:00Z'));
+
+  it('puts the month of the last real change into an owner title', () => {
+    expect(gamePageTitle({ ...game, seoTitle: 'Code G {month}' }, 'vi', t('vi'))).toBe('Code G tháng 12/2026');
+    expect(gamePageTitle({ ...game, seoTitle: 'G codes ({month})' }, 'en', t('en'))).toBe('G codes (December 2026)');
+  });
+
+  it('keeps an owner title without {month} as typed, and builds one when there is none', () => {
+    expect(gamePageTitle({ ...game, seoTitle: 'My title' }, 'en', t('en'))).toBe('My title');
+    expect(gamePageTitle(game, 'en', t('en'))).toBe('Genshin Impact Codes (December 2026)');
+  });
 
   it('describes a game page with breadcrumb, page, game, code list and FAQ', () => {
     const ld = gameLd(game, 'vi', t('vi')) as Record<string, unknown>[];
