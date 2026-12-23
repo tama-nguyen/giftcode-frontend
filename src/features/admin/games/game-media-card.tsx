@@ -43,7 +43,7 @@ export function GameMediaCard({ game }: { game?: GameDetail }) {
             </VStack>
           </VStack>
           <VStack gap={4}>
-            <FText label="Mô tả ảnh (Tiếng Việt)" name="altVi" description="Mô tả được lưu cùng ảnh mới tải lên." defaultValue={game?.cover?.altVi ?? ''} />
+            <FText label="Mô tả ảnh (Tiếng Việt)" name="altVi" description={game?.cover ? 'Sửa rồi bấm Lưu thay đổi để cập nhật mô tả của ảnh đang dùng.' : 'Mô tả được lưu cùng ảnh mới tải lên.'} defaultValue={game?.cover?.altVi ?? ''} />
             <FText label="Mô tả ảnh (English)" name="altEn" defaultValue={game?.cover?.altEn ?? ''} />
           </VStack>
         </div>

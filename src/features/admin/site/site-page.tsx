@@ -1,10 +1,13 @@
 'use client';
 
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Skeleton } from '@astryxdesign/core/Skeleton';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Tab, TabList } from '@astryxdesign/core/TabList';
 import { useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 import { getSiteContent, PAGE_KEYS, type PageKey } from '@/shared/api/admin/site';
 import { Lock } from '@/ui/icons/lucide';
 import { PageHeader } from '@/ui/page-header';
@@ -38,6 +41,9 @@ function SiteOwnerView() {
   const pageKey: PageKey = PAGE_KEYS.find((k) => k === params.get('page')) ?? 'home';
   const go = (next: TabKey, page: PageKey = pageKey) => replaceSearch(`?${new URLSearchParams({ tab: next, ...(next === 'pages' && { page }) })}`);
   const { data, error, reload } = useAdminQuery(['site'], getSiteContent);
+  const [stale, setStale] = useState(false);
+  const onStale = () => setStale(true);
+  const reloadLatest = async () => { await reload(); setStale(false); };
   return (
     <>
       <PageHeader title={c.title} description={c.description} />
@@ -45,16 +51,17 @@ function SiteOwnerView() {
         <TabList value={tab} onChange={(t) => go(t as TabKey)} hasDivider role="tablist">
           {TABS.map((t) => <Tab key={t} value={t} label={c.tabs[t]} panelId={`site-${t}`} />)}
         </TabList>
+        {stale && <Banner status="warning" title={c.stale} description={c.staleText} endContent={<Button label={c.reload} onClick={() => void reloadLatest()} />} />}
         {error && <LoadError text={error} onRetry={reload} />}
         {!data && !error && <Skeleton height={320} />}
         {/* every panel stays mounted, so unsaved edits survive a change of tab */}
         {data && (
           <>
-            <div id="site-brand" role="tabpanel" hidden={tab !== 'brand'}><BrandTab profile={data.profile} onSaved={reload} /></div>
+            <div id="site-brand" role="tabpanel" hidden={tab !== 'brand'}><BrandTab profile={data.profile} onSaved={reload} onStale={onStale} /></div>
             <div id="site-home" role="tabpanel" hidden={tab !== 'home'}>
               <VStack gap={6} hAlign="stretch">
                 <SlidesCard slides={data.spotlights} onChanged={reload} />
-                <SectionsCard profile={data.profile} onSaved={reload} />
+                <SectionsCard profile={data.profile} onSaved={reload} onStale={onStale} />
               </VStack>
             </div>
             <div id="site-pages" role="tabpanel" hidden={tab !== 'pages'}><PagesTab pages={data.pages} current={pageKey} onPick={(k) => go('pages', k)} onSaved={reload} /></div>

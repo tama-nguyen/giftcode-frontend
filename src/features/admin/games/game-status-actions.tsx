@@ -1,10 +1,11 @@
 'use client';
 
 import { Button } from '@astryxdesign/core/Button';
-import { Archive, EyeOff, Send } from '@/ui/icons/lucide';
+import { Archive, EyeOff, Send, Trash2 } from '@/ui/icons/lucide';
 import { useConfirm } from '../shared/confirm';
-import { setGameStatus } from '@/shared/api/admin/games';
+import { deleteGame, setGameStatus } from '@/shared/api/admin/games';
 import { useAction } from '../hooks';
+import { useMe } from '../shell/admin-shell';
 import type { GameStatus } from '@/shared/api/contracts/admin';
 
 const ACTIONS: Record<GameStatus, { to: GameStatus; label: string; icon: typeof Send; primary?: boolean }[]> = {
@@ -29,4 +30,17 @@ export const statusActions = (s: GameStatus) => ACTIONS[s];
 export function GameStatusActions({ id, status, onDone }: { id: string; status: GameStatus; onDone: () => void }) {
   const { go, busy } = useGameStatus(onDone);
   return <>{ACTIONS[status].map((a) => <Button key={a.to} label={a.label} variant={a.primary ? 'primary' : 'secondary'} isDisabled={busy} icon={<a.icon className="size-4" aria-hidden />} onClick={() => go(id, a.to, a.label)} />)}</>;
+}
+
+/** Removes a draft or archived game for good. Only the owner sees it; the API refuses a game that has codes. */
+export function DeleteGameButton({ id, name, status, onDeleted }: { id: string; name: string; status: GameStatus; onDeleted: () => void }) {
+  const { owner } = useMe();
+  const { run, busy } = useAction();
+  const confirm = useConfirm();
+  if (!owner || status === 'published') return null;
+  async function remove() {
+    const answer = await confirm({ title: `Xóa game "${name}"?`, body: `Xóa vĩnh viễn "${name}" cùng bản dịch, link và kênh code của game. Không hoàn tác được.`, confirm: 'Xóa game', danger: true });
+    if (answer.ok && (await run(() => deleteGame(id), 'Đã xóa game.'))) onDeleted();
+  }
+  return <Button label="Xóa game" variant="destructive" isDisabled={busy} icon={<Trash2 className="size-4" aria-hidden />} onClick={() => void remove()} />;
 }

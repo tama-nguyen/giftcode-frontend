@@ -63,6 +63,10 @@ export async function updateGame(id: string, body: Schemas['UpdateGameRequest'])
   unwrap(await adminApi.PATCH('/api/v1/admin/games/{game_id}', { params: { path: { game_id: id } }, body }));
 }
 
+export async function deleteGame(id: string): Promise<void> {
+  unwrap(await adminApi.DELETE('/api/v1/admin/games/{game_id}', { params: { path: { game_id: id } } }));
+}
+
 const ACTION = { published: 'publish', draft: 'unpublish', archived: 'archive' } as const;
 
 export async function setGameStatus(id: string, to: GameStatus): Promise<void> {

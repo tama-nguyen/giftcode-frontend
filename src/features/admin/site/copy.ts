@@ -10,6 +10,7 @@ const vi = {
   ownerOnlyText: 'Editor nhập và duyệt code; nội dung trang do owner quản lý.',
   tabs: { brand: 'Thương hiệu', home: 'Trang chủ', pages: 'Trang', tracking: 'Đo lượt truy cập' },
   save: 'Lưu thay đổi', saved: 'Đã lưu.', unsaved: 'Có thay đổi chưa lưu', undo: 'Hoàn tác',
+  stale: 'Người khác vừa lưu nội dung trang', staleText: 'Thay đổi của bạn chưa được lưu. Tải lại để lấy bản mới nhất; những ô người kia đã đổi sẽ hiện theo bản của họ, rồi bạn lưu lại.', reload: 'Tải lại',
   langs: { vi: 'Tiếng Việt', en: 'English' },
   image: { upload: 'Tải ảnh lên', uploadHint: 'PNG, JPEG, WebP hoặc GIF, tối đa 5 MB.', url: 'Đường dẫn ảnh', invalid: 'Ảnh phải là đường dẫn https:// hoặc /media/…', remove: 'Gỡ ảnh', preview: (label: string) => `Xem trước ${label}`, none: 'Chưa có ảnh' },
   brand: {
@@ -66,6 +67,7 @@ const en: SiteCopy = {
   ownerOnlyText: 'Editors add and review codes; site content is managed by the owner.',
   tabs: { brand: 'Brand', home: 'Home page', pages: 'Pages', tracking: 'Tracking' },
   save: 'Save changes', saved: 'Saved.', unsaved: 'Unsaved changes', undo: 'Discard',
+  stale: 'Someone else saved the site content', staleText: 'Your change was not saved. Reload to get the latest version; fields they changed show their values, then save again.', reload: 'Reload',
   langs: { vi: 'Tiếng Việt', en: 'English' },
   image: { upload: 'Upload image', uploadHint: 'PNG, JPEG, WebP or GIF, up to 5 MB.', url: 'Image URL', invalid: 'Use an https:// or /media/… URL', remove: 'Remove image', preview: (label) => `Preview of ${label}`, none: 'No image' },
   brand: {

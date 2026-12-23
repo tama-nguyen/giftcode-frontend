@@ -14,13 +14,14 @@ import { PageSections } from '../shared/page-section';
 import { LoadError } from '../shared/states';
 import { useAdminToast } from '../shared/toast';
 import { createGame, setGameStatus, updateGame } from '@/shared/api/admin/games';
-import { uploadMedia } from '@/shared/api/admin/media';
+import { updateMediaAlt, uploadMedia } from '@/shared/api/admin/media';
 import { getTaxonomy } from '@/shared/api/admin/taxonomy';
 import { useAction, useAdminQuery } from '../hooks';
 import type { GameDetail } from '@/shared/api/contracts/admin';
 import { GameBasicsCard } from './game-basics-card';
 import { GameContentCard } from './game-content-card';
-import { gameBody } from './game-form-body';
+import { gameBody, removeName, tName } from './game-form-body';
+import { LOCALES } from './game-options';
 import { GameMediaCard } from './game-media-card';
 import { GameSettingsCard } from './game-settings-card';
 import { GameTaxonomyCard } from './game-taxonomy-card';
@@ -42,12 +43,20 @@ export function GameForm({ game, onSaved, after }: { game?: GameDetail; onSaved:
     const file = f.get('cover');
     const hasFile = file instanceof File && file.size > 0;
     const altVi = String(f.get('altVi') ?? '').trim(), altEn = String(f.get('altEn') ?? '').trim();
-    if (hasFile && (!altVi || !altEn)) { setProblem('Ảnh bìa cần mô tả bằng cả hai ngôn ngữ.'); toast.error('Ảnh bìa cần mô tả bằng cả hai ngôn ngữ.'); return; }
-    setProblem('');
+    // the cover already there keeps its image; only its texts are saved
+    const cover = !hasFile && f.get('removeCover') !== 'on' ? game?.cover : null;
+    const altChanged = !!cover && (altVi !== cover.altVi || altEn !== cover.altEn);
+    // an emptied name would otherwise be ignored and the old text kept without a word
+    const unnamed = LOCALES.find((l) => game?.translations[l.value] && f.get(removeName(l.value)) !== 'on' && !String(f.get(tName('name', l.value)) ?? '').trim());
+    const wrong = (hasFile || altChanged) && (!altVi || !altEn) ? 'Ảnh bìa cần mô tả bằng cả hai ngôn ngữ.'
+      : unnamed ? `Tên (${unnamed.label}) đang trống. Nhập tên, hoặc đánh dấu Xóa bản dịch ${unnamed.label}.` : '';
+    setProblem(wrong);
+    if (wrong) { toast.error(wrong); return; }
     let id = game?.id ?? '';
     const ok = await run(async () => {
       const body = gameBody(f, editing);
       if (hasFile) body.coverMediaId = (await uploadMedia(file, altVi, altEn)).id;
+      if (cover && altChanged) await updateMediaAlt(cover.mediaId, altVi, altEn);
       if (editing) await updateGame(id, body);
       else id = (await createGame(body)).id;
     }, editing ? 'Đã lưu thay đổi.' : 'Đã tạo game.');

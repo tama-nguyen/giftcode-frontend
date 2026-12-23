@@ -6,15 +6,15 @@ import type { GameDetail, Translation } from '@/shared/api/contracts/admin';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Panel } from '@/ui/panel';
 import { SettingsSection } from '../shared/page-section';
-import { FArea, FText } from '../shared/fields';
-import { formatFaq, tName } from './game-form-body';
+import { FArea, FCheck, FText } from '../shared/fields';
+import { formatFaq, removeName, tName } from './game-form-body';
 import { LOCALES, type FormLocale } from './game-options';
 
 /** Texts in both languages. Both panels stay mounted (one hidden) so the hidden language is still submitted. */
 export function GameContentCard({ game }: { game?: GameDetail }) {
   const [tab, setTab] = useState<string>('vi');
   return (
-    <SettingsSection id="game-content" title="Nội dung" description="Tên, giới thiệu, cách nhập code và SEO cho từng ngôn ngữ. Một ngôn ngữ chỉ được lưu khi có tên; cần ít nhất một ngôn ngữ để đăng game.">
+    <SettingsSection id="game-content" title="Nội dung" description="Tên, giới thiệu, cách nhập code và SEO cho từng ngôn ngữ. Một ngôn ngữ chỉ được lưu khi có tên; muốn bỏ hẳn một ngôn ngữ thì đánh dấu Xóa bản dịch; cần ít nhất một ngôn ngữ để đăng game.">
       <Panel>
         <VStack gap={5}>
           <TabList value={tab} onChange={setTab} hasDivider role="tablist">{LOCALES.map((l) => <Tab key={l.value} value={l.value} label={l.label} panelId={`lang-${l.value}`} />)}</TabList>
@@ -28,6 +28,7 @@ export function GameContentCard({ game }: { game?: GameDetail }) {
 function LocaleFields({ locale: l, label, t }: { locale: FormLocale; label: string; t?: Translation }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
+      {t && <div className="sm:col-span-2"><FCheck name={removeName(l)} label={`Xóa bản dịch ${label}`} description="Xóa toàn bộ nội dung của ngôn ngữ này khi bấm Lưu thay đổi. Game phải còn ít nhất một ngôn ngữ." /></div>}
       <FText label={`Tên (${label})`} name={tName('name', l)} defaultValue={t?.name ?? ''} />
       <FText label={`Tên khác (${label})`} name={tName('alt', l)} description="Cách nhau bằng dấu phẩy. Gồm cả cách người chơi hay gõ." defaultValue={(t?.altNames ?? []).join(', ')} />
       <div className="sm:col-span-2"><FText label={`Câu giới thiệu (${label})`} name={tName('tagline', l)} description="Hiện ở đầu trang game, tối đa 160 ký tự." defaultValue={t?.tagline ?? ''} /></div>

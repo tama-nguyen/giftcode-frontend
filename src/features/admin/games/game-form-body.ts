@@ -20,14 +20,18 @@ export const formatFaq = (faq: { q: string; a: string }[] | null | undefined) =>
 
 export const splitList = (value: string) => value.split(/[,\n]/).map((x) => x.trim()).filter(Boolean).slice(0, 30);
 
+/** The checkbox that removes a saved language when the form is sent. */
+export const removeName = (l: FormLocale) => `removeTranslation_${l}`;
+
 /**
  * Request body for POST /games (create) or PATCH /games/:id (edit). When editing, an emptied field is sent as null so it is
- * cleared; when creating it is left out. A language is sent only when it has a name.
+ * cleared; when creating it is left out. A language is sent when it has a name, or as null when it is to be removed.
  */
 export function gameBody(f: FormData, editing: boolean): Schemas['UpdateGameRequest'] & { slug: string } {
   const opt = (key: string) => text(f, key) || (editing ? null : undefined);
   const translations: Schemas['TranslationsBody'] = {};
   for (const { value: l } of LOCALES) {
+    if (f.get(removeName(l)) === 'on') { translations[l] = null; continue; }
     const name = text(f, tName('name', l));
     if (!name) continue;
     translations[l] = {

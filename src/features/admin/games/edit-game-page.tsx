@@ -5,6 +5,7 @@ import { Icon } from '@astryxdesign/core/Icon';
 import { Skeleton } from '@astryxdesign/core/Skeleton';
 import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { GameIcon } from '@/features/site/game-icon';
 import { getAdminGame } from '@/shared/api/admin/games';
@@ -17,12 +18,13 @@ import { LoadError } from '../shared/states';
 import { GameStatusBadge } from '../shared/status';
 import { GameForm } from './game-form';
 import { GameLinks } from './game-links';
-import { GameStatusActions } from './game-status-actions';
+import { DeleteGameButton, GameStatusActions } from './game-status-actions';
 
 /** One game, as the Astryx settings template: the page header, then one group per part of the game, and a save bar that stays in view. */
 export function EditGamePage({ id }: { id: string }) {
   const { data: game, error, reload } = useAdminQuery(['game', id], () => getAdminGame(id));
   const [version, setVersion] = useState(0);
+  const router = useRouter();
   if (error) return <><PageHeader title="Sửa game" /><LoadError text={error} onRetry={reload} /></>;
   if (!game) return <VStack gap={6} aria-busy="true"><Skeleton width={280} height={32} /><Skeleton height={380} index={1} /></VStack>;
   const name = game.translations.vi?.name ?? game.translations.en?.name ?? game.slug;
@@ -38,6 +40,7 @@ export function EditGamePage({ id }: { id: string }) {
             actions={<>
               {game.status === 'published' && <Button label="Xem trang" href={`/vi/games/${game.slug}`} target="_blank" icon={<Icon icon={ExternalLink} />} />}
               <GameStatusActions id={game.id} status={game.status} onDone={refresh} />
+              <DeleteGameButton id={game.id} name={name} status={game.status} onDeleted={() => router.push('/admin/games')} />
             </>}
           />
         </StackItem>

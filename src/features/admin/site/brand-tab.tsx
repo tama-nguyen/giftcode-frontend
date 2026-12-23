@@ -1,8 +1,7 @@
 'use client';
 
-import { saveProfile, SITE_LOCALES, type SiteProfile } from '@/shared/api/admin/site';
+import { SITE_LOCALES, type SiteProfile } from '@/shared/api/admin/site';
 import { Panel } from '@/ui/panel';
-import { useAction } from '../hooks';
 import { PageSections, SettingsSection } from '../shared/page-section';
 import { useSiteCopy } from './copy';
 import { LimitedInput } from './limited-input';
@@ -11,19 +10,19 @@ import { validEmail, validHttpsUrl, validImageUrl } from './rules';
 import { SaveBar } from './save-bar';
 import { SocialsField } from './socials-field';
 import { useDraft } from './use-draft';
+import { useProfileSave } from './use-profile-save';
 
 /** Brand, contact, social links and the site-wide lines. The home sections are left as saved. */
-export function BrandTab({ profile, onSaved }: { profile: SiteProfile; onSaved: () => Promise<void> }) {
+export function BrandTab({ profile, onSaved, onStale }: { profile: SiteProfile; onSaved: () => Promise<void>; onStale: () => void }) {
   const c = useSiteCopy();
-  const { homeSections, ...brand } = profile;
+  // the version stays out of the draft, or saving the other card would throw away what is being typed here
+  const { homeSections, updatedAt, ...brand } = profile;
   const draft = useDraft(brand);
-  const { run, busy } = useAction();
+  const { save: saveProfile, busy } = useProfileSave(onSaved, onStale);
   const v = draft.value;
   const nameOk = v.siteName.trim().length >= 2;
   const canSave = nameOk && validEmail(v.contactEmail) && validImageUrl(v.logoUrl) && validImageUrl(v.ogImageUrl) && v.socials.every((s) => validHttpsUrl(s.url));
-  async function save() {
-    if (await run(() => saveProfile({ ...v, homeSections }), c.saved)) await onSaved();
-  }
+  const save = () => saveProfile({ ...v, homeSections, updatedAt });
   return (
     <PageSections>
       <SettingsSection id="brand-identity" title={c.brand.identity} description={c.brand.identityText}>

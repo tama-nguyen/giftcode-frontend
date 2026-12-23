@@ -1,6 +1,7 @@
 'use client';
 
 import type { Schemas } from '../types';
+import { ApiError } from './client';
 import { adminApi, unwrap } from './http';
 
 export const SITE_LOCALES = ['vi', 'en'] as const;
@@ -29,6 +30,8 @@ export type SiteProfile = {
   socials: SocialLink[];
   texts: Localized<SiteTexts>;
   homeSections: HomeSection[];
+  /** The version that was read; saving over a newer one is refused. */
+  updatedAt: string | null;
 };
 export type Tracking = { ga4MeasurementId: string; googleAdsId: string; googleAdsLabel: string; gtmContainerId: string };
 export type SitePage = { key: PageKey; ogImageUrl: string; translations: Localized<PageTexts> };
@@ -62,6 +65,7 @@ const toProfile = (p: Schemas['ProfileResponse']): SiteProfile => ({
   socials: p.socials.map((s) => ({ kind: s.kind, url: s.url })),
   texts: localized<SiteTexts>(p.texts, ['tagline', 'footerNote']),
   homeSections: p.homeSections.map((s) => ({ key: s.key, enabled: s.enabled, limit: s.limit })),
+  updatedAt: p.updatedAt,
 });
 
 const toPage = (p: Schemas['PageResponse']): SitePage => ({
@@ -103,9 +107,13 @@ export async function saveProfile(p: SiteProfile): Promise<void> {
     socials: p.socials.map((s) => ({ kind: s.kind, url: s.url.trim() })),
     texts: p.texts,
     homeSections: p.homeSections,
+    expectedUpdatedAt: p.updatedAt,
   };
   unwrap(await adminApi.PUT('/api/v1/admin/site/profile', { body }));
 }
+
+/** The profile was saved by somebody else after it was read here. */
+export const isStaleProfile = (e: unknown): boolean => e instanceof ApiError && (e.body as { error?: { code?: string } } | null)?.error?.code === 'stale_profile';
 
 export async function savePage(page: SitePage): Promise<void> {
   const body: Schemas['SavePageRequest'] = { translations: page.translations, ogImageUrl: page.ogImageUrl.trim() || null };

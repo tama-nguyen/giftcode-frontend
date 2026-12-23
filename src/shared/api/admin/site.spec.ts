@@ -28,7 +28,7 @@ describe('admin site', () => {
 
   it('sends null for the fields left empty', async () => {
     await saveProfile(content().profile);
-    expect(put).toHaveBeenCalledWith('/api/v1/admin/site/profile', { body: expect.objectContaining({ logoUrl: null, contactEmail: null, operatorName: 'Hub' }) });
+    expect(put).toHaveBeenCalledWith('/api/v1/admin/site/profile', { body: expect.objectContaining({ logoUrl: null, contactEmail: null, operatorName: 'Hub', expectedUpdatedAt: '2026-12-22T00:00:00.000Z' }) });
   });
 
   it('creates a slide without a game or link', async () => {

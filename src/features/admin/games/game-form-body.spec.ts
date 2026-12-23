@@ -11,6 +11,11 @@ describe('game form body', () => {
     expect(parseFaq(formatFaq([{ q: 'a', a: 'b' }]))).toEqual([{ q: 'a', a: 'b' }]);
   });
 
+  it('sends a language marked for removal as null, whatever its fields hold', () => {
+    const body = gameBody(form([['slug', 'a'], ['name_vi', 'Game'], ['name_en', 'Game'], ['removeTranslation_en', 'on']]), true);
+    expect(body['translations']).toMatchObject({ en: null, vi: { name: 'Game' } });
+  });
+
   it('splits alt names on commas and new lines', () => {
     expect(splitList('Chú Thuật Hồi Chiến, JJK\nPhantom Parade,, ')).toEqual(['Chú Thuật Hồi Chiến', 'JJK', 'Phantom Parade']);
   });
