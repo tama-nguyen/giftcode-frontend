@@ -43,16 +43,3 @@ export const latestApiQuery = (q: LatestQuery) => ({
   q: q.q || undefined, status: q.status, sort: q.sort, gameSlug: q.game || undefined,
   limit: String(LATEST_PAGE_SIZE), offset: String((q.page - 1) * LATEST_PAGE_SIZE),
 });
-
-const DAY_MS = 86_400_000;
-
-/** Counts for the page's figures, from the newest-codes feed and the game list. */
-export function latestStats(feed: { gameSlug: string; publishedAt?: string | null; expiresAt: string | null }[], liveTotal: number, now: number) {
-  const fresh = feed.filter((c) => c.publishedAt && now - Date.parse(c.publishedAt) <= DAY_MS);
-  return {
-    new24h: fresh.length,
-    games24h: new Set(fresh.map((c) => c.gameSlug)).size,
-    expiring24h: feed.filter((c) => c.expiresAt && Date.parse(c.expiresAt) > now && Date.parse(c.expiresAt) - now <= DAY_MS).length,
-    liveTotal,
-  };
-}

@@ -4,34 +4,26 @@ import { HStack } from '@astryxdesign/core/HStack';
 import { Section } from '@astryxdesign/core/Section';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
-import { CodeRows, rowLabels } from '@/features/site/code-row';
+import { CodeRows, rowLabels, type CodeRowView } from '@/features/site/code-row';
+import type { RewardTotals } from './model/code-view';
 import type { Locale, Messages } from '@/lib/i18n';
 import { Flag, Plus, SearchX, TicketX } from '@/ui/icons/lucide';
-import { FeedbackIcons } from './feedback-icons';
-import type { CodeRowGroup } from './model/code-view';
 
-/**
- * The game's codes in one section: a quiet label per Vietnam calendar day, then that day's rows.
- * Rows are the shared code rows, plus the vote buttons that only make sense on the game page.
- */
-export function CodeGroups({ groups, gameSlug, locale, m, redeemUrl }: { groups: CodeRowGroup[]; gameSlug: string; locale: Locale; m: Messages; redeemUrl: string | null }) {
-  const labels = rowLabels(m);
-  const votes = { group: m.feedbackLabel, worked: m.worked, failed: m.reportExpired, thanks: m.thanks };
+/** One page of the game's codes: known rewards first, then the rest, each group in its own card. `totals` count every page. */
+export function CodeList({ rows, totals, locale, m, redeemUrl }: { rows: CodeRowView[]; totals: RewardTotals | null; locale: Locale; m: Messages; redeemUrl: string | null }) {
+  const groups = [
+    { id: 'with-reward', label: m.groupWithReward, count: totals?.withReward ?? null, rows: rows.filter((r) => r.rewards.length > 0) },
+    { id: 'code-only', label: m.groupCodeOnly, count: totals?.codeOnly ?? null, rows: rows.filter((r) => r.rewards.length === 0) },
+  ].filter((g) => g.rows.length > 0);
   return (
-    <VStack gap={8}>
-        <Text type="supporting" role="note"><Flag className="inline size-4" aria-hidden /> {m.reportHint}</Text>
-        {groups.map((g) => (
-          <VStack key={g.key} gap={3} as="section" aria-labelledby={`day-${g.key}`}>
-            <span data-day-group id={`day-${g.key}`}>
-              <HStack gap={1.5} align="center">
-                <Text weight="semibold" color="secondary">{g.label}</Text>
-                <Text type="supporting" hasTabularNumbers>{`· ${g.rows.length}`}</Text>
-              </HStack>
-            </span>
-            <CodeRows rows={g.rows} labels={labels} locale={locale} redeemUrl={redeemUrl}
-              actions={(r) => (r.id ? <FeedbackIcons giftcodeId={r.id} gameSlug={gameSlug} locale={locale} labels={votes} /> : null)} />
-          </VStack>
-        ))}
+    <VStack gap={5}>
+      <Text type="supporting" role="note"><Flag className="inline size-4" aria-hidden /> {m.reportHint}</Text>
+      {groups.map((g) => (
+        <VStack key={g.id} gap={2} as="section" aria-labelledby={g.id}>
+          <span data-reward-group id={g.id}><Text type="supporting" weight="semibold" hasTabularNumbers>{g.count === null ? g.label : `${g.label} · ${g.count}`}</Text></span>
+          <CodeRows rows={g.rows} labels={rowLabels(m)} locale={locale} redeemUrl={redeemUrl} />
+        </VStack>
+      ))}
     </VStack>
   );
 }

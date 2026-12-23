@@ -30,7 +30,7 @@ export function ExpiringSoon({ rows, games, labels, locale }: { rows: CodeRowVie
                   <Link href={`/${locale}/games/${game.slug}/codes`} type="supporting" weight="semibold" color="primary">{game.name}</Link>
                 </HStack>
               )}
-              <Text type="code" size="lg" weight="bold" wordBreak="break-all">{r.code}</Text>
+              <Text type="code" size="sm" weight="medium" wordBreak="break-all">{r.code}</Text>
               <HStack gap={2} align="center" justify="between" wrap="wrap">
                 {r.expiry.countdown
                   ? <ExpiryCountdown expiresAt={r.expiry.countdown.expiresAt} initial={r.expiry.text} template={r.expiry.countdown.template} />

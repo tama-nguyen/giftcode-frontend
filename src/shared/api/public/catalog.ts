@@ -7,7 +7,7 @@ import { get } from './http';
  * Public read API (`/api/v1/public`), server side only. Every page reads the backend through this
  * file, which turns the API's shapes into the page types in contracts/public.ts.
  */
-export interface LatestItem { gameSlug: string; gameName: string; code: string; status: string; publishedAt: string; expiresAt: string | null; rewards: string | null }
+export interface LatestItem { gameSlug: string; gameName: string; code: string; status: string; publishedAt: string; expiresAt: string | null; rewards: PublicReward[] }
 export interface Taxonomy { slug: string; name: string }
 export interface HomeData { trending: PublicGameCard[]; popular: PublicGameCard[]; newGames: PublicGameCard[]; latest: LatestItem[]; categories: Taxonomy[] }
 export interface SitemapData { lastModified: string | null; games: { slug: string; lastModified: string; locales: Locale[] }[] }
@@ -22,14 +22,14 @@ const card = (g: Card): PublicGameCard => ({
   developer: g.developer ?? null, categories: g.categories, accentColor: g.accentColor ?? null,
 });
 const upper = (s: string) => s.toUpperCase() as PublicStatus;
-const rewardText = (r: Schemas['RewardResponse'][]) => (r.length ? r.map((x) => (x.quantity ? `${x.itemName} ×${x.quantity}` : x.itemName)).join(', ') : null);
+const reward = (r: Schemas['RewardResponse']): PublicReward => ({ itemName: r.itemName, quantity: r.quantity ?? null, description: r.description ?? null, category: r.category ?? null, iconUrl: r.iconUrl ?? null });
 const code = (c: ApiCode): PublicCode => ({
   id: c.id, code: c.code, status: upper(c.status), regionScope: c.regionScope, platformScope: c.platformScope, serverScope: c.serverScope,
   minRequirements: c.minRequirements ?? null, publishedAt: c.publishedAt ?? null, expiresAt: c.expiresAt ?? null, lastVerifiedAt: c.lastVerifiedAt ?? null,
-  rewards: c.rewards.map((r): PublicReward => ({ itemName: r.itemName, quantity: r.quantity ?? null, description: r.description ?? null, category: r.category ?? null, iconUrl: r.iconUrl ?? null })),
+  rewards: c.rewards.map(reward),
   sources: c.sources.map((s) => ({ label: s.label, url: s.url ?? null, reliability: s.reliability })), feedback: c.feedback,
 });
-const latest = (c: ApiCode): LatestItem => ({ gameSlug: c.gameSlug, gameName: c.gameName, code: c.code, status: upper(c.status), publishedAt: c.publishedAt ?? '', expiresAt: c.expiresAt ?? null, rewards: rewardText(c.rewards) });
+const latest = (c: ApiCode): LatestItem => ({ gameSlug: c.gameSlug, gameName: c.gameName, code: c.code, status: upper(c.status), publishedAt: c.publishedAt ?? '', expiresAt: c.expiresAt ?? null, rewards: c.rewards.map(reward) });
 const SORT_GAMES: Record<string, string> = { popular: '-popularity', updated: '-updatedAt', name: 'name' };
 const SORT_CODES: Record<string, string> = { newest: '-publishedAt', expiring: 'expiresAt' };
 /** limit/offset (what the pages ask for) to page/pageSize; offsets are multiples of the size. */

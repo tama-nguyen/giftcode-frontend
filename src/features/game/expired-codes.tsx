@@ -7,7 +7,7 @@ import { CodeRows, rowFromPublic, rowLabels } from '@/features/site/code-row';
 import { fill, type Locale, type Messages } from '@/lib/i18n';
 import type { PublicCode } from '@/shared/api/contracts/public';
 
-export const EXPIRED_SHOWN = 50;
+export const EXPIRED_SHOWN = 20;
 
 /**
  * Expired codes on the plain game page, closed by default but present in the HTML, so a search for an old

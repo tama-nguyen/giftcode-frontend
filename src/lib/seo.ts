@@ -79,7 +79,6 @@ export function gameLd(g: PublicGameDetail, locale: Locale, m: Messages) {
       isPartOf: g.ecosystem === 'roblox' ? { '@type': 'CreativeWork', name: ecosystemName(g.ecosystem, locale) } : undefined,
     },
     { '@context': 'https://schema.org', '@type': 'ItemList', name: `${g.name} ${m.codes}`, numberOfItems: g.codes.live.length, itemListElement: g.codes.live.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.code })) },
-    ...(g.faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []),
   ];
 }
 

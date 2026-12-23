@@ -36,6 +36,5 @@ export function codeQueryString(q: CodeQuery): string {
 /** A filtered or paged view is a variant of the game page: kept out of the index, links still followed. */
 export const isVariant = (q: CodeQuery) => q.status !== 'live' || !!q.q || q.sort !== 'newest' || !!q.cat || q.page > 1;
 
-/** Live codes are few: one page up to this many. Expired and all are paged by the API. */
-export const LIVE_PAGE = 50;
-export const ARCHIVE_PAGE = 20;
+/** Codes per page, in every tab. */
+export const CODE_PAGE = 20;

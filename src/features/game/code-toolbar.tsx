@@ -11,7 +11,7 @@ import type { Messages } from '@/lib/i18n';
 import type { RewardCategory } from '@/shared/api/contracts/public';
 import { Search } from '@/ui/icons/lucide';
 import { codeQueryString, type CodeQuery, type CodeStatusTab } from './model/query';
-import { categoryLabel } from '@/features/site/reward-line';
+import { categoryLabel } from '@/features/site/reward-category';
 
 /**
  * Sticky bar over the code list. Every control writes the URL: status tabs and chips push a history

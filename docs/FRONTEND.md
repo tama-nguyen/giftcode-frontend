@@ -44,13 +44,13 @@ Bản dựng đầu dùng component Astryx nhưng tự vẽ phần còn lại b�
 
 Bản phẳng hoàn toàn bị chê "nhạt". Bản thêm chip màu, đếm ngược, aurora và thẻ nghiêng 3D bị chê "rối, chả có gì đặc sắc". Chủ dự án chọn lấy TapTap (taptap.io) làm mẫu, còn dòng code thì theo Prydwen. Nguyên tắc: **cái đặc sắc là ảnh thật của game, giao diện quanh nó phải gọn**.
 
-1. **Khung trang:** như TapTap. Desktop có thanh điều hướng dọc bên trái (`SideNav` của Astryx: trang chủ, game và các thể loại, code mới, đang hot, tìm, gửi code, ngôn ngữ, giao diện; chữ nhỏ ở đáy). Header có logo, ô tìm kiếm rộng ở giữa và một nút chính. Điện thoại giữ menu ở header và footer.
+1. **Khung trang:** như TapTap. Desktop có thanh điều hướng dọc bên trái (`SideNav` của Astryx: trang chủ, game, code mới, đang hot; rồi mục "Khám phá" gồm ba nhóm gập được là Thể loại (mở sẵn), Chủ đề, Hệ game, mỗi nhóm tối đa 6 mục và link "Xem tất cả"; cuối là ngôn ngữ, giao diện). Header có logo, ô tìm kiếm rộng ở giữa và một nút chính. Điện thoại giữ menu ở header và footer.
 2. **Mặc định tối:** trang công khai mở ở chế độ tối (`publicBootScript`); người đọc chọn sáng thì giữ lựa chọn đó. Admin vẫn theo hệ điều hành.
 3. **Hai lớp nền:** khung ngoài và mục bên trong luôn khác nền. Hoặc khung ngoài trong suốt trên nền trang và mỗi mục là `Card` nổi lên, hoặc khung ngoài là `Card variant="muted"` và mục bên trong là `Card` thường. Các mục cách nhau bằng khoảng trống, không dùng đường kẻ để chia một mảng nền liền.
 4. **Thẻ game:** ảnh bìa 16:9 bo góc, bên dưới là tên đậm cỡ lớn với thể loại và nhà phát triển, bên phải là số code còn hạn cỡ lớn màu thương hiệu (chỗ TapTap đặt điểm số). Lưới tối đa 3 cột. Game chưa có ảnh bìa thì hiện icon lớn trên `Card` có `variant` màu, chọn theo slug.
 5. **Trang chủ:** mở thẳng vào khối "Đang hot" (h1 chỉ cho trình đọc màn hình). Ảnh lớn có tên và số code đè trên lớp tối (`media-scrim` cùng `MediaTheme mode="dark"`), bên cạnh là panel xám liệt kê 5 game. Rê chuột vào mục nào thì ảnh lớn đổi theo; tự chuyển sau 6 giây, dừng khi rê chuột hoặc khi người dùng giảm chuyển động.
-6. **Trang game:** ảnh bìa (ẩn trên điện thoại để code đầu tiên hiện ở 375×667), icon 80px, tên, nhà phát hành và một nút chính, rồi đến code. Ô "Thông tin game" dạng lưới 3 cột (nhãn trên, giá trị dưới) như "Game Details" của TapTap, đặt sau code. Cột phải là các panel xám bo góc: cách nhập code, game liên quan.
-7. **Dòng code (Prydwen):** mỗi code là một thẻ. Mã code đậm với nút Sao chép bên phải, bên dưới là giờ đăng và hạn dùng, rồi phần thưởng (chữ thường kèm icon vật phẩm, không tô màu), cuối là trạng thái (`StatusDot`, hoặc `Badge variant="warning"` đếm ngược khi còn dưới 24 giờ) và nút vote.
+6. **Trang game:** ảnh bìa (ẩn trên điện thoại để code đầu tiên hiện ở 375×667), icon 80px, tên, nhà phát hành và một nút chính, rồi đến code. Không có ô thông tin game. Cột phải là panel xám bo góc: game liên quan.
+7. **Dòng code:** xem mục 4.3 điểm 3. Trang game, Mới nhất, Tìm kiếm và trang chủ dùng chung `CodeRows`.
 8. Các cấm của mục 2b vẫn giữ, trừ một lớp tối `media-scrim` dưới chữ đè lên ảnh (lớp này để đủ tương phản, không để trang trí): không bóng, không ruy-băng, không chuyển động trang trí, chữ chỉ qua `Text`/`Heading`, một màu thương hiệu.
 9. **Chưa có:** API chưa có ảnh chụp màn hình hay video của game, nên trang game chưa có dải ảnh nhỏ như TapTap.
 
@@ -97,8 +97,8 @@ Trang chủ / Google ─▶ Danh sách game (tìm, lọc) ─▶ Trang game ─�
 1. **Phần đầu trang:**
    - ảnh bìa làm nền, phủ lớp tối, chữ dùng `text-on-overlay`;
    - icon, tên, nhà phát hành, nền tảng;
-   - số code còn dùng được và thời điểm có code mới gần nhất;
-   - nút chính "Cách nhập code"; nút phụ mở trang nhập code chính thức (`rel="noopener nofollow"`).
+   - số code còn dùng được;
+   - một nút chính mở trang nhập code chính thức, chỉ hiện khi game có trang đó (`rel="noopener nofollow"`).
    
    Trên điện thoại phần này gọn, để **code đầu tiên hiện ra mà không phải cuộn ở khổ 375×667**.
 2. **Thanh công cụ dính trên đầu trang khi cuộn:**
@@ -108,18 +108,17 @@ Trang chủ / Google ─▶ Danh sách game (tìm, lọc) ─▶ Trang game ─�
    - sắp xếp: mới nhất hoặc sắp hết hạn.
    
    Mọi trạng thái nằm trên URL (`?status=&q=&sort=&page=`), nên nút Back hoạt động đúng và chia sẻ link được.
-3. **Danh sách code nhóm theo ngày:** "Hôm nay", "Hôm qua", "20/12/2026", theo giờ Asia/Ho_Chi_Minh. Mỗi thẻ code có:
-   - mã code to (JetBrains Mono) và nút Copy;
-   - chip vật phẩm: icon vật phẩm, nếu không có thì icon theo loại, nếu không có nữa thì hộp quà; kèm tên, ×số lượng, màu theo loại;
-   - badge trạng thái, hạn dùng đếm ngược hoặc "chưa rõ hạn", nhãn "MỚI" cho code dưới 24 giờ, độ tin cậy của nguồn;
-   - hiệu ứng xuất hiện lần lượt, tôn trọng `prefers-reduced-motion`.
+3. **Danh sách code chia hai nhóm:** "Đã biết phần thưởng" xếp trước, rồi "Chưa rõ phần thưởng". Mỗi nhóm là một `Card`, mỗi code một dòng (`features/site/code-line.tsx`):
+   - bên trái: mã code cỡ `sm` (JetBrains Mono), dưới là phần thưởng và hạn dùng bằng chữ phụ, chỉ hiện khi biết. Mã dài chỉ xuống dòng sau dấu `_`;
+   - bên phải: hai icon "Dùng được", "Báo hết hạn", rồi nút Sao chép;
+   - không ghi giờ đăng hay nhãn "Mới", vì `publishedAt` là lúc mình thêm code chứ không phải lúc game ra code.
    
-   Bấm Copy thì hiện toast "Đã copy" kèm nút "Mở trang nhập code" (nếu game có trang nhập code), và đánh dấu "Đã copy" vào localStorage.
+   Bấm Sao chép thì hiện toast kèm nút "Mở trang nhập code" (nếu game có trang nhập code).
 4. **Phân trang:**
-   - Code còn dùng được: hiện hết, chỉ phân trang khi quá 50 code.
-   - Hết hạn hoặc Tất cả: 20 code mỗi trang, có số trang. Trên điện thoại có nút "Xem thêm".
+   - Mọi tab 20 code mỗi trang, có số trang ở cả điện thoại lẫn máy tính. Số trang là link thật.
+   - Số ở tiêu đề nhóm phần thưởng đếm mọi trang, không chỉ trang đang xem.
 5. **SEO cho trang lọc:** `rel=canonical` trỏ về trang chưa lọc. Trang có `q` hoặc `page` > 1 đặt `noindex,follow`.
-6. **Cuối trang:** các bước nhập code, câu hỏi thường gặp (JSON-LD FAQPage), game liên quan.
+6. **Cuối trang:** code đã hết hạn (đóng sẵn), thông tin game, giới thiệu. **Không có** cách nhập code, hướng dẫn, câu hỏi thường gặp hay xử lý lỗi (chủ dự án quyết định 2026-12-23: người tìm code đã biết cách nhập).
 7. **Trạng thái rỗng:**
    - Không có code còn dùng được: "Chưa có code mới, xem code đã hết hạn".
    - Tìm không ra: nút xoá bộ lọc.
@@ -132,7 +131,7 @@ Trang chủ / Google ─▶ Danh sách game (tìm, lọc) ─▶ Trang game ─�
 - Có banner đồng ý cookie (Consent Mode v2) và `/ads.txt`.
 
 ### 4.5 SEO
-Metadata theo từng trang, hreflang vi/en, sitemap, JSON-LD (VideoGame, FAQPage, BreadcrumbList). Trang công khai là Server Component có ISR. Chỉ phần cần tương tác (copy, bộ lọc, đồng ý cookie, ô quảng cáo) là client component.
+Metadata theo từng trang, hreflang vi/en, sitemap, JSON-LD (VideoGame, ItemList, BreadcrumbList). Trang công khai là Server Component có ISR. Chỉ phần cần tương tác (copy, bộ lọc, đồng ý cookie, ô quảng cáo) là client component.
 
 ### 4.6 Ảnh
 - Chỉ dùng URL do API cung cấp, qua `next/image` có khai báo kích thước. Ảnh dưới màn hình đầu tải lười.

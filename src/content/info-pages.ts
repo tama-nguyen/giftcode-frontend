@@ -56,7 +56,7 @@ const vi = (name: string, consent: InfoSection, removal: InfoSection): Record<In
     title: `Giới thiệu ${name}`, intro: `${name} tổng hợp giftcode của nhiều game vào một chỗ để người chơi tìm, chép và nhập nhanh hơn.`,
     sections: [
       { title: 'Code đến từ đâu', body: ['Phần lớn code do biên tập viên nhập hoặc dán từ nơi code đã được công bố: trang chính thức, fanpage, Discord, livestream và các danh sách công khai. Một số game được đồng bộ tự động từ nguồn có cấu trúc. Người chơi cũng có thể gửi code, và code gửi lên luôn được duyệt trước khi hiện.', 'Không phải code nào cũng được thử trong game. Nhãn trạng thái cho biết code đã được xác nhận hay chưa.'] },
-      { title: 'Các trạng thái nghĩa là gì', body: [], list: ['Còn hạn: đã được xác nhận dùng được.', 'Mới cập nhật: vừa có từ nguồn, chưa được xác nhận.', 'Chưa xác minh: đã lâu không có thông tin mới, hoặc có người báo không dùng được.', 'Hết hạn: không còn dùng được hoặc nguồn ghi là đã hết hạn, được để riêng ở cuối trang game.'] },
+      { title: 'Các trạng thái nghĩa là gì', body: [], list: ['Còn hạn: đã được xác nhận dùng được.', 'Mới cập nhật: vừa có từ nguồn, chưa được xác nhận.', 'Có thể đã hết hạn: đã lâu không được xác nhận lại, nhưng vẫn đáng thử.', 'Hết hạn: không còn dùng được hoặc nguồn ghi là đã hết hạn, được để riêng ở cuối trang game.'] },
       { title: 'Trang này không phải là gì', body: ['Đây là trang fan, không thuộc nhà phát hành game nào. Trang không bán code, không tạo code và không hỏi tài khoản game của bạn.'] },
       { title: 'Trang được duy trì bằng gì', body: ['Trang có thể hiện quảng cáo và liên kết tiếp thị. Chúng luôn có nhãn riêng và không ảnh hưởng đến việc code nào được đăng.'] },
     ],
@@ -106,7 +106,7 @@ const en = (name: string, consent: InfoSection, removal: InfoSection): Record<In
     title: `About ${name}`, intro: `${name} collects gift codes for many games in one place, so players can find, copy and redeem them faster.`,
     sections: [
       { title: 'Where codes come from', body: ['Most codes are entered or pasted in by editors from where they were published: official sites, fan pages, Discord, livestreams and public lists. Some games are synced automatically from structured sources. Players can also send codes, which are always reviewed before they appear.', 'Not every code has been tried in the game. The status label says whether a code is confirmed.'] },
-      { title: 'What each status means', body: [], list: ['Active: confirmed to work.', 'New: just picked up from a source, not confirmed yet.', 'Unverified: no fresh information for a while, or players reported a problem.', 'Expired: no longer works, or its source lists it as expired; kept apart at the bottom of the game page.'] },
+      { title: 'What each status means', body: [], list: ['Active: confirmed to work.', 'New: just picked up from a source, not confirmed yet.', 'May be expired: not confirmed for a while, but still worth a try.', 'Expired: no longer works, or its source lists it as expired; kept apart at the bottom of the game page.'] },
       { title: 'What this site is not', body: ['This is a fan site and does not belong to any game publisher. We do not sell codes, generate codes or ask for your game account.'] },
       { title: 'How the site is paid for', body: ['The site may show ads and affiliate links. They always carry their own label and have no effect on which codes are listed.'] },
     ],

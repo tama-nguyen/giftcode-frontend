@@ -9,9 +9,8 @@ import { toGameCardView } from '@/entities/game/model/game-card';
 import { ListPager } from '@/features/game/list-pager';
 import { ExpiringSoon } from '@/features/latest/expiring-soon';
 import { GamesFilter } from '@/features/latest/games-filter';
-import { LatestStats } from '@/features/latest/latest-stats';
 import { LatestToolbar } from '@/features/latest/latest-toolbar';
-import { isDefaultLatest, LATEST_PAGE_SIZE, latestApiQuery, latestQueryString, latestStats, parseLatestQuery } from '@/features/latest/model/query';
+import { isDefaultLatest, LATEST_PAGE_SIZE, latestApiQuery, latestQueryString, parseLatestQuery } from '@/features/latest/model/query';
 import { AdSlot } from '@/features/site/ad-slot';
 import { CodeRows, rowFromPublic, rowLabels } from '@/features/site/code-row';
 import { PageHeader } from '@/features/site/section';
@@ -43,7 +42,7 @@ const EXPIRING_CARDS = 3;
 const BEFORE_AD = 8;
 
 /**
- * Every game's codes in one place (docs/FRONTEND.md 2b.1): today's figures, the codes that end first,
+ * Every game's codes in one place (docs/FRONTEND.md 2b.1): the codes that end first,
  * then the full list with game, status and order, one page at a time. The rail filters by game.
  */
 export default async function Latest({ params, searchParams }: Props) {
@@ -65,7 +64,6 @@ export default async function Latest({ params, searchParams }: Props) {
   const now = Date.now();
   const icons = new Map(games.map((g) => [g.slug, g]));
   const withCodes = games.filter((g) => g.activeCodeCount > 0).sort((a, b) => b.activeCodeCount - a.activeCodeCount).map(toGameCardView);
-  const stats = latestStats(feed ?? [], withCodes.reduce((n, g) => n + g.activeCodeCount, 0), now);
   const rows = (list?.items ?? []).map((c) => rowFromPublic(c, c.gameSlug, locale, m, now));
   const ending = (expiring?.items ?? []).filter((c) => c.expiresAt).slice(0, EXPIRING_CARDS).map((c) => rowFromPublic(c, c.gameSlug, locale, m, now));
   const total = list?.total ?? 0;
@@ -75,8 +73,7 @@ export default async function Latest({ params, searchParams }: Props) {
   return (
     <div className="shell grid items-start gap-x-8 gap-y-8 pb-16 lg:grid-cols-[minmax(0,1fr)_320px]">
       <VStack gap={8} className="min-w-0">
-        <PageHeader title={page?.heading ?? m.latestTitle} subtitle={page?.intro ?? fill(m.latestSummary, { codes: stats.new24h, games: stats.games24h })} />
-        <LatestStats stats={stats} m={m} />
+        <PageHeader title={page?.heading ?? m.latestTitle} subtitle={page?.intro ?? fill(m.latestSummary, { codes: withCodes.reduce((n, g) => n + g.activeCodeCount, 0), games: withCodes.length })} />
 
         {ending.length > 0 && (
           <VStack as="section" aria-labelledby="ending" gap={4}>

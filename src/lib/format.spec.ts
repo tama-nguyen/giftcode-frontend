@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { expiryProgress, isFresh, monthYear, timeAgo, workedShare, dayKey, dayLabel, expiryText } from './format';
+import { expiryProgress, monthYear, timeAgo, workedShare, expiryText } from './format';
 import { t } from './i18n';
 
 const now = Date.parse('2026-12-22T12:00:00Z');
@@ -9,11 +9,6 @@ describe('code metadata helpers', () => {
     expect(timeAgo('2026-12-22T10:00:00Z', t('vi'), now)).toBe('2 giờ trước');
     expect(timeAgo('2026-12-22T11:59:30Z', t('en'), now)).toBe('just now');
     expect(timeAgo('2026-12-19T12:00:00Z', t('vi'), now)).toBe('3 ngày trước');
-  });
-  it('marks codes from the last 24 hours as new', () => {
-    expect(isFresh('2026-12-22T00:00:00Z', now)).toBe(true);
-    expect(isFresh('2026-12-21T11:00:00Z', now)).toBe(false);
-    expect(isFresh(null, now)).toBe(false);
   });
   it('measures the life left and its urgency', () => {
     expect(expiryProgress('2026-12-12T12:00:00Z', '2027-01-01T12:00:00Z', now)).toEqual({ left: 0.5, level: 'ok' });
@@ -28,21 +23,6 @@ describe('code metadata helpers', () => {
   it('shows a worked share only with enough votes', () => {
     expect(workedShare({ worked: 2, failed: 0 })).toBeNull();
     expect(workedShare({ worked: 6, failed: 2 })).toEqual({ pct: 75, n: 8 });
-  });
-});
-
-describe('day groups (Vietnam time)', () => {
-  const now = Date.parse('2026-12-22T10:00:00Z'); // 17:00 in Vietnam
-  const m = { groupToday: 'Hôm nay', groupYesterday: 'Hôm qua' };
-  it('keys an instant by its Vietnam calendar day', () => {
-    expect(dayKey('2026-12-21T17:30:00Z')).toBe('2026-12-22'); // 00:30 next day in Vietnam
-    expect(dayKey('2026-12-21T16:30:00Z')).toBe('2026-12-21');
-  });
-  it('names today, yesterday, then a dated label per language', () => {
-    expect(dayLabel('2026-12-22', 'vi', m, now)).toBe('Hôm nay');
-    expect(dayLabel('2026-12-21', 'vi', m, now)).toBe('Hôm qua');
-    expect(dayLabel('2026-12-20', 'vi', m, now)).toBe('20/12/2026');
-    expect(dayLabel('2026-12-20', 'en', m, now)).toBe('Dec 20, 2026');
   });
 });
 

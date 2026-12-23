@@ -21,9 +21,6 @@ export function timeAgo(iso: string, m: { justNow: string; minutesAgo: string; h
   return put(m.daysAgo, Math.floor(s / 86400));
 }
 
-/** Published within the last day: gets the "Mới" mark. */
-export const isFresh = (iso: string | null | undefined, now = Date.now(), hours = 24) => !!iso && now - new Date(iso).getTime() < hours * 3_600_000;
-
 export type ExpiryLevel = 'ok' | 'soon' | 'urgent' | 'over';
 /** Share of the code's life still left (0..1) and how urgent that is. Needs both ends; null when either is unknown. */
 export function expiryProgress(publishedIso: string | null | undefined, expiresIso: string | null, now = Date.now()): { left: number; level: ExpiryLevel } | null {
@@ -47,22 +44,6 @@ export function workedShare(f: { worked: number; failed: number } | undefined, m
   if (!f) return null;
   const n = f.worked + f.failed;
   return n >= min ? { pct: Math.round((f.worked / n) * 100), n } : null;
-}
-
-/** Day groups and "today" follow Vietnam time for every visitor, so the server HTML is the same for all of them. */
-export const SITE_TZ = 'Asia/Ho_Chi_Minh';
-const dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: SITE_TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
-
-/** "2026-12-20": the calendar day of an instant in Vietnam time. */
-export const dayKey = (iso: string | Date) => dayFmt.format(typeof iso === 'string' ? new Date(iso) : iso);
-
-/** "Hôm nay", "Hôm qua", else "20/12/2026" (vi) or "Dec 20, 2026" (en). */
-export function dayLabel(key: string, locale: Locale, m: { groupToday: string; groupYesterday: string }, now = Date.now()): string {
-  if (key === dayKey(new Date(now))) return m.groupToday;
-  if (key === dayKey(new Date(now - 86_400_000))) return m.groupYesterday;
-  const [y, mo, d] = key.split('-');
-  if (locale === 'vi') return `${d}/${mo}/${y}`;
-  return new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${key}T00:00:00Z`));
 }
 
 export type ExpiryTone = 'none' | 'ok' | 'soon' | 'urgent' | 'over';

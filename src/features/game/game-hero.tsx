@@ -6,7 +6,6 @@ import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { GameCover } from '@/features/site/game-cover';
 import { GameIcon } from '@/features/site/game-icon';
-import { timeAgo } from '@/lib/format';
 import { fill, type Locale, type Messages } from '@/lib/i18n';
 import { platformName } from '@/lib/taxonomy';
 import type { PublicGameDetail } from '@/shared/api/contracts/public';
@@ -18,11 +17,9 @@ import { RedeemButton } from './redeem-button';
  * column so the rail starts beside it. The art is a wide strip, so the first code still shows on a
  * 375×667 phone.
  */
-export function GameHero({ g, locale, m, now }: { g: PublicGameDetail; locale: Locale; m: Messages; now: number }) {
+export function GameHero({ g, locale, m }: { g: PublicGameDetail; locale: Locale; m: Messages }) {
   const live = g.codes.live.length;
-  const newest = g.stats.newestPublishedAt;
   const maker = [g.developer, (g.categories ?? []).map((c) => c.name).join(', ') || null].filter(Boolean).join(' · ');
-  const facts = [newest ? fill(m.lastNewCode, { time: timeAgo(newest, m, now) }) : null, g.platforms.map(platformName).join(', ') || null].filter(Boolean).join(' · ');
   return (
     <VStack as="header" gap={5}>
       <span className="max-sm:hidden">
@@ -50,7 +47,7 @@ export function GameHero({ g, locale, m, now }: { g: PublicGameDetail; locale: L
       </HStack>
       <HStack gap={2} align="center" wrap="wrap">
         <Badge variant={live > 0 ? 'success' : 'neutral'} label={fill(m.liveCodesStat, { n: live })} />
-        {facts && <Text type="supporting">{facts}</Text>}
+        <Text type="supporting">{g.platforms.map(platformName).join(', ')}</Text>
       </HStack>
     </VStack>
   );

@@ -1,14 +1,5 @@
-import type { SearchCode } from '@/shared/api/public/catalog';
-import { rowFromPublic, type CodeRowView } from '@/features/site/code-row';
-import { dayKey, dayLabel } from '@/lib/format';
-import type { Locale, Messages } from '@/lib/i18n';
 import type { PublicCode, PublicReward, RewardCategory } from '@/shared/api/contracts/public';
 import type { CodeQuery } from './query';
-
-type AnyCode = PublicCode | (SearchCode & Partial<Pick<PublicCode, 'sources' | 'feedback'>>);
-
-/** The date a code is filed under: when it was published, else when it was last checked. */
-const filedAt = (c: AnyCode) => c.publishedAt ?? c.lastVerifiedAt;
 
 const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
@@ -32,20 +23,13 @@ export function categoriesIn(codes: { rewards: PublicReward[] }[]): RewardCatego
   return [...seen];
 }
 
-export interface CodeRowGroup { key: string; label: string; rows: CodeRowView[] }
+const hasRewards = (c: { rewards: PublicReward[] }) => c.rewards.length > 0;
 
-/** The same day grouping, as the shared code rows (features/site/code-row) the page renders. */
-export function groupRowsByDay(codes: AnyCode[], gameSlug: string, locale: Locale, m: Messages, now = Date.now()): CodeRowGroup[] {
-  const groups: CodeRowGroup[] = [];
-  for (const c of codes) {
-    const at = filedAt(c);
-    const key = at ? dayKey(at) : 'unknown';
-    let g = groups.at(-1);
-    if (!g || g.key !== key) {
-      g = { key, label: at ? dayLabel(key, locale, m, now) : m.groupUnknown, rows: [] };
-      groups.push(g);
-    }
-    g.rows.push(rowFromPublic(c, gameSlug, locale, m, now));
-  }
-  return groups;
+export interface RewardTotals { withReward: number; codeOnly: number }
+export function rewardTotals(codes: { rewards: PublicReward[] }[]): RewardTotals {
+  const withReward = codes.filter(hasRewards).length;
+  return { withReward, codeOnly: codes.length - withReward };
 }
+
+/** Codes whose reward is known come first; the order inside each half stays. */
+export const rewardsFirst = <T extends { rewards: PublicReward[] }>(codes: T[]): T[] => [...codes.filter(hasRewards), ...codes.filter((c) => !hasRewards(c))];

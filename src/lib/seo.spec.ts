@@ -24,9 +24,9 @@ describe('structured data', () => {
     expect(gamePageTitle(game, 'en', t('en'))).toBe('Genshin Impact Codes (December 2026)');
   });
 
-  it('describes a game page with breadcrumb, page, game, code list and FAQ', () => {
+  it('describes a game page with breadcrumb, page, game and code list; no FAQ, as the page shows none', () => {
     const ld = gameLd(game, 'vi', t('vi')) as Record<string, unknown>[];
-    expect(ld.map((d) => d['@type'])).toEqual(['BreadcrumbList', 'WebPage', 'VideoGame', 'ItemList', 'FAQPage']);
+    expect(ld.map((d) => d['@type'])).toEqual(['BreadcrumbList', 'WebPage', 'VideoGame', 'ItemList']);
     for (const d of ld) expect(d['@context']).toBe('https://schema.org');
     expect(ld[1]).toMatchObject({ dateModified: '2026-12-20T00:00:00Z', inLanguage: 'vi' });
     expect(ld[3]).toMatchObject({ numberOfItems: 1, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'ABC' }] });

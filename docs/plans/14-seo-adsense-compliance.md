@@ -32,7 +32,7 @@ Chủ dự án quyết định 2026-12-23: trang game không hiện cách nhập
 "Dùng được 2 giờ trước · 5 người báo". Không có dữ liệu thì không hiện. API đã trả `lastWorkedAt` và `workedCount24h`; `code-row.tsx` đang được thiết kế lại cùng trang game.
 
 ### 4. Code hết hạn trên trang chính — ✅ xong
-Cuối trang thêm `Collapsible` "Code đã hết hạn (N)", tối đa 50 code, nội dung có sẵn trong HTML. Link "Xem tất cả" sang tab. Không đặt quảng cáo trong khối.
+Cuối trang thêm `Collapsible` "Code đã hết hạn (N)", tối đa 20 code, nội dung có sẵn trong HTML. Link "Xem tất cả" sang tab. Không đặt quảng cáo trong khối.
 
 ### 5. `dateModified` — ✅ xong
 `gameModified()` chỉ dùng `contentUpdatedAt` và `publishedAt`. Sửa `seo.spec.ts`.

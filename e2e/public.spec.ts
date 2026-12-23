@@ -110,7 +110,7 @@ test('game page: first code visible without scrolling, copy, feedback', async ({
   await expect(page.getByText('Cảm ơn')).toBeVisible();
 
   // a hint above the list, and nothing is said about a code with no expiry date
-  await expect(page.getByRole('note').filter({ hasText: 'Báo hết hạn' })).toBeVisible();
+  await expect(page.getByRole('note').filter({ hasText: 'báo hết hạn' })).toBeVisible();
   await expect(page.getByText(/Chưa rõ hạn/)).toHaveCount(0);
   // the first code now shows the thanks line, so this is the other one
   // by kind: the thumbs-up above may still be in flight
@@ -280,15 +280,16 @@ test('game page: status tab, sort and search live in the URL and Back undoes the
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`/vi/games/${SLUG}/codes$`));
 });
 
-test('game page: codes are grouped under day headings', async ({ page }) => {
+test('game page: known rewards first, no filler text, redeem guide or game info', async ({ page }) => {
   await choose(page, 'denied');
-  await page.goto(`/vi/games/${SLUG}/codes?status=all`);
-  const headings = page.locator('[data-day-group]');
-  await expect(headings.first()).toBeVisible();
-  for (const text of await headings.allTextContents()) expect(text).toMatch(/^(Hôm nay|Hôm qua|\d{2}\/\d{2}\/\d{4}|Không rõ ngày)/);
-  await page.goto(`/en/games/${SLUG}/codes?status=all`);
-  await expect(headings.first()).toBeVisible();
-  for (const text of await headings.allTextContents()) expect(text).toMatch(/^(Today|Yesterday|[A-Z][a-z]{2} \d{1,2}, \d{4}|Date not known)/);
+  await page.goto(`/vi/games/${SLUG}/codes`);
+  const main = page.getByRole('main');
+  const groups = main.locator('[data-reward-group]');
+  await expect(groups.first()).toBeVisible();
+  for (const text of await groups.allTextContents()) expect(text).toMatch(/^(Đã biết phần thưởng|Chưa rõ phần thưởng)/);
+  await expect(main.getByText('Chưa ghi phần thưởng')).toHaveCount(0);
+  await expect(main.getByText(/^Đăng .* trước/)).toHaveCount(0);
+  await expect(main.getByRole('heading', { name: /Cách nhập code|Hướng dẫn|Câu hỏi thường gặp|Thông tin game/ })).toHaveCount(0);
 });
 
 test('game page: expired codes sit collapsed under the list, without ads', async ({ page }) => {
@@ -298,7 +299,7 @@ test('game page: expired codes sit collapsed under the list, without ads', async
     await expect(block.getByRole('button', { name: `Code đã hết hạn (${EXPIRED})` })).toBeVisible({ timeout: 3000 });
   });
   // in the HTML before anyone opens it, so an old code still finds the page
-  await expect(block.locator('[data-code^="E2EOLD"]')).toHaveCount(EXPIRED);
+  await expect(block.locator('[data-code^="E2EOLD"]')).toHaveCount(20);
   await expect(block.locator('[data-code]').first()).toBeHidden();
   await expect(block.locator('ins.adsbygoogle')).toHaveCount(0);
   await expect(async () => {
@@ -315,9 +316,7 @@ test('game page: the expired tab pages by 20', async ({ page }) => {
   await expect(pager).toBeVisible();
   await expect(page.locator('[data-code]')).toHaveCount(20);
   const first = await page.locator('[data-code]').first().getAttribute('data-code');
-  const more = pager.getByRole('link', { name: 'Xem thêm' });
-  if (await more.isVisible()) await more.click();
-  else await pager.getByRole('button', { name: /(Đến trang|page) 2/i }).click();
+  await pager.getByRole('link', { name: /(trang|page) 2/i }).click();
   await expect(page).toHaveURL(/status=expired&page=2/);
   await expect(page.locator('[data-code]').first()).not.toHaveAttribute('data-code', first!);
   await page.goBack();

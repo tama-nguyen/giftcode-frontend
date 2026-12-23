@@ -6,18 +6,17 @@ import { Link } from '@astryxdesign/core/Link';
 import { Card } from '@astryxdesign/core/Card';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
-import { timeAgo } from '@/lib/format';
 import { fill, type Locale, type Messages } from '@/lib/i18n';
+import type { PublicReward } from '@/shared/api/contracts/public';
 import { CodeRows, rowFromListed, rowLabels, type CodeRowView } from './code-row';
 import { GameIcon, type IconSource } from './game-icon';
 
 /** A code from a cross-game list (latest, search, home). */
-export interface ListedCode { id?: string; gameSlug: string; gameName: string; code: string; status: string; publishedAt?: string | null; expiresAt: string | null; rewards: string | null }
+export interface ListedCode { id?: string; gameSlug: string; gameName: string; code: string; status: string; publishedAt?: string | null; expiresAt: string | null; rewards: PublicReward[] }
 
 export interface GameCodeGroup {
   game: IconSource;
   count: number;
-  newest: string | null;
   rows: CodeRowView[];
   more: number;
 }
@@ -36,11 +35,9 @@ export function groupByGame(items: ListedCode[], games: Map<string, IconSource>,
   return order.map((slug) => {
     const codes = bySlug.get(slug)!;
     const first = codes[0]!;
-    const newestAt = codes.map((c) => c.publishedAt).filter((x): x is string => !!x).sort().at(-1) ?? null;
     return {
       game: games.get(slug) ?? { slug, name: first.gameName },
       count: codes.length,
-      newest: newestAt ? fill(m.groupNewest, { time: timeAgo(newestAt, m, now) }) : null,
       rows: codes.slice(0, perGame).map((c) => rowFromListed(c, locale, m, now)),
       more: Math.max(0, codes.length - perGame),
     };
@@ -56,7 +53,7 @@ function GroupSection({ g, locale, m }: { g: GameCodeGroup; locale: Locale; m: M
           <GameIcon game={g.game} px={40} />
           <VStack gap={0.5} className="min-w-0 flex-1">
             <Heading level={3} maxLines={1}><Link href={href}>{g.game.name}</Link></Heading>
-            <Text type="supporting">{[fill(m.groupNewCodes, { n: g.count }), g.newest].filter(Boolean).join(' · ')}</Text>
+            <Text type="supporting">{fill(m.groupNewCodes, { n: g.count })}</Text>
           </VStack>
           <Button label={m.viewAll} href={href} variant="ghost" size="sm" />
         </HStack>

@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { GameIcon } from '@/features/site/game-icon';
-import { Steps } from '@/features/site/guide';
+import { Steps } from '@/features/site/steps';
 import { PageHeader } from '@/features/site/section';
 import { SubmitForm } from '@/features/site/submit-form';
 import { getAllGames } from '@/shared/api/public/catalog';

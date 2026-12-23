@@ -1,5 +1,6 @@
 import { getLatest } from '@/shared/api/public/catalog';
 import { getSite } from '@/shared/api/public/site';
+import { rewardLines } from '@/features/site/code-row';
 import { fill, isLocale, LOCALES, t } from '@/lib/i18n';
 import { url } from '@/lib/seo';
 
@@ -18,8 +19,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ locale:
   const self = url(locale, '/latest/feed.xml');
   const entries = items.map((c) => {
     const link = url(locale, `/games/${c.gameSlug}/codes`);
-    const title = `${c.gameName}: ${c.code}${c.rewards ? ` (${c.rewards})` : ''}`;
-    const body = [c.rewards && `${m.reward}: ${c.rewards}`, c.expiresAt && `${m.expires}: ${c.expiresAt.slice(0, 10)}`].filter(Boolean).join('. ');
+    const rewards = rewardLines(c.rewards, locale).join(', ');
+    const title = `${c.gameName}: ${c.code}${rewards ? ` (${rewards})` : ''}`;
+    const body = [rewards && `${m.reward}: ${rewards}`, c.expiresAt && `${m.expires}: ${c.expiresAt.slice(0, 10)}`].filter(Boolean).join('. ');
     return `<item><title>${esc(title)}</title><link>${esc(link)}</link><guid isPermaLink="false">${esc(`${c.gameSlug}:${c.code}`)}</guid><pubDate>${new Date(c.publishedAt).toUTCString()}</pubDate><category>${esc(c.gameName)}</category>${body ? `<description>${esc(body)}</description>` : ''}</item>`;
   });
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

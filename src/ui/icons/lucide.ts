@@ -68,6 +68,7 @@ export {
   Send,
   Server,
   ShieldCheck,
+  Shapes,
   Shirt,
   SlidersHorizontal,
   Sparkles,
