@@ -1,6 +1,13 @@
 # 12. Màn "Kênh code": link của 100 game, mở nhanh, dán là xong
 
 Ngày lập: 2026-12-23. Backend: [`backend/docs/plans/09-code-channels-board.md`](../../../backend/docs/plans/09-code-channels-board.md).
+**Trạng thái (2026-12-23): đã có màn `/admin/channels`.** Khác kế hoạch:
+- Lọc theo nhóm game thay cho tier, vì backend không lưu tier.
+- Nút kênh dùng chữ (X, Discord, Web…), vì bộ icon không có logo thương hiệu.
+- "Sửa kênh" mở trang sửa game. Kênh vẫn sửa trong `backend/data/catalog/code-channels/*.json` rồi chạy import.
+- Đăng code dùng `quick-import` với trạng thái `announced`, rồi đóng tín hiệu bằng `done`.
+- Chưa làm: thẻ "Kênh code" trên trang sửa game, ô tín hiệu trên dashboard, phím tắt ⌘/Ctrl+Enter và e2e `admin-channels.spec.ts`.
+
 Phụ thuộc: 04 (khung admin), 05 (tạo/import code).
 
 ## Mục tiêu

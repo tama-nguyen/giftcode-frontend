@@ -14,7 +14,7 @@ const vi = {
   nav: {
     label: 'Quản trị',
     groups: { general: 'Chung', content: 'Nội dung', operations: 'Vận hành', revenue: 'Doanh thu' },
-    dashboard: 'Tổng quan', codes: 'Code', review: 'Cần duyệt', import: 'Nhập nhanh', games: 'Game', gameList: 'Danh sách game', newGame: 'Thêm game',
+    dashboard: 'Tổng quan', codes: 'Code', review: 'Cần duyệt', channels: 'Kênh code', import: 'Nhập nhanh', games: 'Game', gameList: 'Danh sách game', newGame: 'Thêm game',
     links: 'Nơi lấy code', taxonomy: 'Nền tảng, thể loại', sources: 'Nguồn đồng bộ', workers: 'Tác vụ nền', ads: 'Quảng cáo', site: 'Nội dung trang',
   },
   shell: {
@@ -58,7 +58,7 @@ const en: AdminMessages = {
   nav: {
     label: 'Admin',
     groups: { general: 'General', content: 'Content', operations: 'Operations', revenue: 'Revenue' },
-    dashboard: 'Overview', codes: 'Codes', review: 'Review queue', import: 'Quick import', games: 'Games', gameList: 'All games', newGame: 'New game',
+    dashboard: 'Overview', codes: 'Codes', review: 'Review queue', channels: 'Code channels', import: 'Quick import', games: 'Games', gameList: 'All games', newGame: 'New game',
     links: 'Code sources', taxonomy: 'Platforms, genres', sources: 'Sync sources', workers: 'Background jobs', ads: 'Ads', site: 'Site content',
   },
   shell: {

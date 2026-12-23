@@ -1,4 +1,4 @@
-import { Boxes, ClipboardCheck, ClipboardPaste, Cpu, Gamepad2, LayoutDashboard, LayoutTemplate, Link2, Megaphone, RefreshCw, Ticket } from '@/ui/icons/lucide';
+import { Boxes, ClipboardCheck, ClipboardPaste, Cpu, Gamepad2, LayoutDashboard, LayoutTemplate, Link2, Megaphone, Radio, RefreshCw, Ticket } from '@/ui/icons/lucide';
 import type { AdminMessages } from '../i18n';
 
 type NavKey = keyof AdminMessages['nav'];
@@ -11,6 +11,7 @@ export const NAV: NavGroup[] = [
   { key: 'content', items: [
     { href: '/admin/codes', key: 'codes', icon: Ticket },
     { href: '/admin/review', key: 'review', icon: ClipboardCheck, count: 'review' },
+    { href: '/admin/channels', key: 'channels', icon: Radio },
     { href: '/admin/import', key: 'import', icon: ClipboardPaste },
     { href: '/admin/games', key: 'games', icon: Gamepad2 },
     { href: '/admin/links', key: 'links', icon: Link2 },

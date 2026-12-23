@@ -251,6 +251,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/code-channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Code Channel Board */
+        get: operations["list_code_channel_board"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/codes": {
         parameters: {
             query?: never;
@@ -297,6 +314,26 @@ export interface paths {
         put?: never;
         /** Bulk Set Code Status */
         post: operations["bulk_set_code_status"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/codes/actions/extract": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Extract Codes
+         * @description A pasted post read into a game guess and candidate codes. Nothing is saved.
+         */
+        post: operations["extract_codes"];
         delete?: never;
         options?: never;
         head?: never;
@@ -507,7 +544,11 @@ export interface paths {
         get: operations["get_admin_game"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Game
+         * @description Draft or archived games without codes only.
+         */
+        delete: operations["delete_game"];
         options?: never;
         head?: never;
         /** Update Game */
@@ -670,6 +711,23 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/media/{media_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Media */
+        patch: operations["update_media"];
         trace?: never;
     };
     "/api/v1/admin/platforms": {
@@ -1766,6 +1824,32 @@ export interface components {
              */
             verified: boolean;
         };
+        /** BoardAlertResponse */
+        BoardAlertResponse: {
+            /** Createdat */
+            createdAt: string | null;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Link */
+            link: string | null;
+            /** Summary */
+            summary: string;
+        };
+        /** BoardGameResponse */
+        BoardGameResponse: {
+            /** Coverurl */
+            coverUrl: string | null;
+            /** Ecosystem */
+            ecosystem: string;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+        };
         /** Body_upload_image */
         Body_upload_image: {
             /**
@@ -1823,6 +1907,17 @@ export interface components {
             name: string;
             /** Slug */
             slug: string;
+        };
+        /** ChannelBoardItemResponse */
+        ChannelBoardItemResponse: {
+            /** Channels */
+            channels: components["schemas"]["ChannelResponse"][];
+            game: components["schemas"]["BoardGameResponse"];
+            /** Lastcodeat */
+            lastCodeAt: string | null;
+            openAlert: components["schemas"]["BoardAlertResponse"] | null;
+            /** Searchurl */
+            searchUrl: string;
         };
         /** ChannelResponse */
         ChannelResponse: {
@@ -2218,6 +2313,30 @@ export interface components {
              */
             type: "code_copy" | "code_copy_all" | "redeem_click" | "feedback_submit" | "share";
         };
+        /** ExtractCodesRequest */
+        ExtractCodesRequest: {
+            /** Gameid */
+            gameId?: string | null;
+            /** Text */
+            text: string;
+        };
+        /** ExtractCodesResponse */
+        ExtractCodesResponse: {
+            /** Candidates */
+            candidates: components["schemas"]["ExtractedCodeResponse"][];
+            game: components["schemas"]["GameGuessResponse"] | null;
+        };
+        /** ExtractedCodeResponse */
+        ExtractedCodeResponse: {
+            /** Code */
+            code: string;
+            /** Exists */
+            exists: boolean;
+            /** Expiresat */
+            expiresAt: string | null;
+            /** Rewards */
+            rewards: string | null;
+        };
         /** ExtractionFailureResponse */
         ExtractionFailureResponse: {
             /** Createdat */
@@ -2457,6 +2576,17 @@ export interface components {
             /** Tagline */
             tagline: string;
         };
+        /** GameGuessResponse */
+        GameGuessResponse: {
+            /** Confidence */
+            confidence: number | null;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string | null;
+            /** Slug */
+            slug: string;
+        };
         /** GameItemResponse */
         GameItemResponse: {
             /** Aliases */
@@ -2658,6 +2788,15 @@ export interface components {
              */
             role: "owner" | "editor";
         };
+        /** MediaAltResponse */
+        MediaAltResponse: {
+            /** Alten */
+            altEn: string;
+            /** Altvi */
+            altVi: string;
+            /** Id */
+            id: string;
+        };
         /** MediaResponse */
         MediaResponse: {
             /** Id */
@@ -2734,6 +2873,17 @@ export interface components {
         PageResponse_AlertResponse_: {
             /** Items */
             items: components["schemas"]["AlertResponse"][];
+            /** Page */
+            page: number;
+            /** Pagesize */
+            pageSize: number;
+            /** Total */
+            total: number;
+        };
+        /** PageResponse[ChannelBoardItemResponse] */
+        PageResponse_ChannelBoardItemResponse_: {
+            /** Items */
+            items: components["schemas"]["ChannelBoardItemResponse"][];
             /** Page */
             page: number;
             /** Pagesize */
@@ -3701,7 +3851,10 @@ export interface components {
              */
             tagline: string;
         };
-        /** TranslationsBody */
+        /**
+         * TranslationsBody
+         * @description A locale sent as null is removed; a locale not sent stays.
+         */
         TranslationsBody: {
             en?: components["schemas"]["TranslationBody"] | null;
             vi?: components["schemas"]["TranslationBody"] | null;
@@ -3792,6 +3945,16 @@ export interface components {
             /** Url */
             url?: string | null;
         };
+        /**
+         * UpdateMediaRequest
+         * @description Only the sent texts change.
+         */
+        UpdateMediaRequest: {
+            /** Alten */
+            altEn?: string | null;
+            /** Altvi */
+            altVi?: string | null;
+        };
         /** UpdatePlacementRequest */
         UpdatePlacementRequest: {
             /** Config */
@@ -3817,6 +3980,8 @@ export interface components {
         UpdateProfileRequest: {
             /** Contactemail */
             contactEmail?: string | null;
+            /** Expectedupdatedat */
+            expectedUpdatedAt?: string | null;
             /** Homesections */
             homeSections?: components["schemas"]["HomeSectionBody-Input"][];
             /** Logourl */
@@ -5524,6 +5689,106 @@ export interface operations {
             };
         };
     };
+    list_code_channel_board: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string | null;
+                platform?: ("x" | "facebook" | "discord" | "official_site" | "roblox_group" | "roblox_description" | "youtube" | "tiktok" | "other")[];
+                ecosystem?: string | null;
+                hasOpenAlert?: boolean | null;
+                sort?: "alert" | "name" | "popularity";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponse_ChannelBoardItemResponse_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_admin_codes: {
         parameters: {
             query?: {
@@ -5839,6 +6104,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BulkResultsResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    extract_codes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExtractCodesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtractCodesResponse"];
                 };
             };
             /** @description Bad Request */
@@ -7362,6 +7723,98 @@ export interface operations {
             };
         };
     };
+    delete_game: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                game_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     update_game: {
         parameters: {
             query?: never;
@@ -8429,6 +8882,104 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MediaResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_media: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMediaRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaAltResponse"];
                 };
             };
             /** @description Bad Request */

@@ -49,7 +49,7 @@ export function DashboardPage() {
               <StatTile label={d.pending} value={num(data.review.pending)} tone={data.review.pending ? 'warning' : 'success'} href="/admin/review" hint={`${d.pendingHint} · ${num(data.review.flagged)} ${d.flagged}`} />
               <StatTile label={d.active} value={num(data.liveCodes)} tone="success" href="/admin/codes" hint={d.activeHint} />
               <StatTile label={d.new24h} value={num(data.newCodes24h)} tone="accent" href="/admin/codes" hint={d.new24hHint} spark={week.map((x) => x.codesNew)} />
-              <StatTile label={d.failing} value={num(data.failingSources)} tone={data.failingSources ? 'error' : 'success'} href="/admin/sources" hint={`${d.failingHint} · ${dashboardCopy(locale).alerts(data.openAlerts)}`} />
+              <StatTile label={d.failing} value={num(data.failingSources)} tone={data.failingSources ? 'error' : 'success'} href={data.openAlerts && !data.failingSources ? '/admin/channels?alert=1' : '/admin/sources'} hint={`${d.failingHint} · ${dashboardCopy(locale).alerts(data.openAlerts)}`} />
               <StatTile label={d.reports} value={num(data.badReports24h)} tone={data.badReports24h ? 'warning' : 'neutral'} href="/admin/review" hint={`${d.reportsHint} · ${num(data.review.submissions)} ${d.submissions}`} />
             </>
           )}

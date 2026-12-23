@@ -56,6 +56,7 @@ export {
   Moon,
   PencilLine,
   Play,
+  Radio,
   Plus,
   RefreshCw,
   RefreshCwOff,
