@@ -47,7 +47,10 @@ Trang miễn trừ là chữ trong code (`content/info-pages.ts`), chưa sửa �
 - Trang Liên hệ hiện email từ thông tin site, kèm cam kết thời gian xử lý yêu cầu gỡ.
 - Cập nhật trang Giới thiệu cho đúng với cách nhập code thực tế.
 
-### 7. Test CLS
+### 7. Test CLS — ✅ xong
+Test nằm trong `e2e/public.spec.ts`, cần `NEXT_PUBLIC_ADSENSE_CLIENT`. Web `next dev` không có biến này nên test bị bỏ qua ở đó; chạy trên bản build:
+`NEXT_PUBLIC_ADSENSE_CLIENT=ca-pub-0000000000000000 npm run build && NEXT_PUBLIC_ADSENSE_CLIENT=ca-pub-0000000000000000 npx next start -p 3100`, rồi `E2E_BASE_URL=http://localhost:3100 NEXT_PUBLIC_ADSENSE_CLIENT=ca-pub-0000000000000000 npx playwright test public.spec.ts --project=mobile -g "ads:"`.
+
 Playwright, Pixel 7, quảng cáo giả tải chậm: CLS < 0.1 và nút Sao chép không dịch chỗ.
 
 ## Thứ tự

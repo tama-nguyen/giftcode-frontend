@@ -213,6 +213,48 @@ test('ads: shown after consent on a game with codes, never on a game without cod
   }
 });
 
+/** AdSense stand-in: answers late, then fills every unit with a block the height the page reserved for it. */
+const SLOW_ADSENSE = `setTimeout(() => {
+  const fill = () => document.querySelectorAll('ins.adsbygoogle:empty').forEach((ins) => {
+    const ad = document.createElement('div');
+    ad.style.height = ins.style.minHeight || '250px';
+    ad.textContent = 'fake ad';
+    ins.append(ad);
+  });
+  fill();
+  window.adsbygoogle = { push: fill };
+}, 1500);`;
+
+test('ads: a slow ad does not shift the page or move a Copy button', async ({ page, request }, info) => {
+  test.skip(!process.env.NEXT_PUBLIC_ADSENSE_CLIENT, 'needs NEXT_PUBLIC_ADSENSE_CLIENT (a fake ca-pub id is enough)');
+  test.skip(info.project.name !== 'mobile', 'measured on the phone layout');
+  const restore = await ensureGamePlacement(request);
+  try {
+    await choose(page, 'granted');
+    await page.addInitScript(() => {
+      const w = window as unknown as { cls: number };
+      w.cls = 0;
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) w.cls += e.value;
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    // registered after the blanket Google block, so it wins for this one script
+    await page.route(/adsbygoogle\.js/, (r) => r.fulfill({ contentType: 'application/javascript', body: SLOW_ADSENSE }));
+    const slot = page.locator('aside[data-slot="game-mid"]');
+    await eventually(page, `/vi/games/${SLUG}/codes`, () => expect(slot).toHaveCount(1, { timeout: 1000 }));
+    const copy = page.getByRole('button', { name: 'Sao chép', exact: true }).last();
+    // position in the document, so scrolling does not count as moving
+    const place = async () => copy.evaluate((el) => ({ x: el.getBoundingClientRect().x, y: el.getBoundingClientRect().y + window.scrollY }));
+    const before = await place();
+    await slot.scrollIntoViewIfNeeded();
+    await expect(slot.getByText('fake ad')).toBeVisible();
+    expect(await place()).toEqual(before);
+    expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThan(0.1);
+  } finally {
+    await restore();
+  }
+});
+
 test('game page: status tab, sort and search live in the URL and Back undoes them', async ({ page }) => {
   await choose(page, 'denied');
   await page.goto(`/vi/games/${SLUG}/codes`);
