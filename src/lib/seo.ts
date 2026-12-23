@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { PublicGameDetail } from '@/shared/api/contracts/public';
 import { DEFAULT_LOCALE, fill, LOCALES, t, type Locale, type Messages } from './i18n';
 import { env } from './env';
+import type { PageKey, SiteContent } from '@/shared/api/public/site';
 import { ecosystemName, platformName } from './taxonomy';
 
 export const url = (locale: Locale, path = '') => `${env.siteUrl}/${locale}${path}`;
@@ -18,13 +19,22 @@ export function alternates(locale: Locale, path: string, available: readonly Loc
 }
 
 /** Title, description, canonical, hreflang and social cards for an ordinary page. */
-export function pageMeta(locale: Locale, path: string, title: string, description: string, opts: { feed?: boolean } = {}): Metadata {
+export function pageMeta(locale: Locale, path: string, title: string, description: string, opts: { feed?: boolean; siteName?: string; image?: string | null } = {}): Metadata {
   const alt = alternates(locale, path);
+  const siteName = opts.siteName ?? env.siteName;
+  // an uploaded image is a relative /media path, and its size is not known
+  const image = opts.image ? { url: opts.image.startsWith('/') ? `${env.siteUrl}${opts.image}` : opts.image } : { url: DEFAULT_OG_IMAGE, width: 1200, height: 630 };
   return {
-    title, description, alternates: opts.feed ? { ...alt, types: { 'application/rss+xml': [{ url: feedUrl(locale), title: fill(t(locale).feedTitle, { site: env.siteName }) }] } } : alt,
-    openGraph: { title, description, url: url(locale, path), siteName: env.siteName, locale: locale === 'vi' ? 'vi_VN' : 'en_US', type: 'website', images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630 }] },
-    twitter: { card: 'summary_large_image', title, description, images: [DEFAULT_OG_IMAGE] },
+    title, description, alternates: opts.feed ? { ...alt, types: { 'application/rss+xml': [{ url: feedUrl(locale), title: fill(t(locale).feedTitle, { site: siteName }) }] } } : alt,
+    openGraph: { title, description, url: url(locale, path), siteName, locale: locale === 'vi' ? 'vi_VN' : 'en_US', type: 'website', images: [image] },
+    twitter: { card: 'summary_large_image', title, description, images: [image.url] },
   };
+}
+
+/** `pageMeta` with the owner's title, description and share image for that page; the given text is the fallback. */
+export function sitePageMeta(site: SiteContent, key: PageKey, locale: Locale, path: string, title: string, description: string, opts: { feed?: boolean } = {}): Metadata {
+  const page = site.pages[key];
+  return pageMeta(locale, path, page?.title ?? title, page?.description ?? description, { ...opts, siteName: site.siteName, image: page?.ogImageUrl ?? site.ogImageUrl });
 }
 
 /** JSON-LD is serialised with < escaped so content from the database can never close the script tag. */

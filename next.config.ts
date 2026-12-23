@@ -4,24 +4,29 @@ const api = process.env.API_URL ?? 'http://localhost:4020';
 
 /**
  * CSP: nonces would force every page to render dynamically and lose ISR, so scripts allow 'unsafe-inline' (Next inline bootstrap + JSON-LD).
- * Google hosts are added only when the matching id is configured, and never on /admin.
+ * Google hosts are never allowed on /admin.
  *
- * GA4 hosts: https://developers.google.com/tag-platform/security/guides/csp
+ * Public pages always allow Google's tag hosts, because the GA4, Ads and Tag Manager ids are set in admin at runtime,
+ * after this policy is built. The scripts themselves still load only when an id is set and the visitor agreed.
+ *
+ * GA4, Ads and GTM hosts: https://developers.google.com/tag-platform/security/guides/csp
  * AdSense: Google does not support a host allow-list ("the domains we use change over time") and documents a policy built on
  * a nonce with `'unsafe-inline' 'unsafe-eval' 'strict-dynamic' https: http:` (https://support.google.com/adsense/answer/16283098).
  * Without a nonce the closest working policy is any https script, so that is what turning on AdSense costs. object-src,
  * base-uri, form-action and frame-ancestors stay locked.
  */
-function csp({ ga, ads }: { ga: boolean; ads: boolean }) {
+function csp({ google, ads }: { google: boolean; ads: boolean }) {
   const list = (...parts: (string | false)[]) => parts.filter(Boolean).join(' ');
+  const scripts = 'https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com';
+  const connects = 'https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.google.com https://google.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com';
   return [
     "default-src 'self'",
-    list("script-src 'self' 'unsafe-inline'", ads ? "'unsafe-eval' https:" : ga && 'https://www.googletagmanager.com'),
+    list("script-src 'self' 'unsafe-inline'", ads ? "'unsafe-eval' https:" : google && scripts),
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: https:",
     "font-src 'self' data:",
-    list("connect-src 'self'", ads ? 'https:' : ga && 'https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com'),
-    list('frame-src', ads ? 'https:' : "'none'"),
+    list("connect-src 'self'", ads ? 'https:' : google && connects),
+    list('frame-src', ads ? 'https:' : google ? 'https://www.googletagmanager.com https://td.doubleclick.net' : "'none'"),
     "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
   ].join('; ');
 }
@@ -45,11 +50,11 @@ const config: NextConfig = {
   output,
   poweredByHeader: false,
   async headers() {
-    const site = csp({ ga: Boolean(process.env.NEXT_PUBLIC_GA_ID), ads: Boolean(process.env.NEXT_PUBLIC_ADSENSE_CLIENT) });
+    const site = csp({ google: true, ads: Boolean(process.env.NEXT_PUBLIC_ADSENSE_CLIENT) });
     // the later match wins for the same header, so /admin always ends up with the strict policy
     return [
       { source: '/:path*', headers: securityHeaders(site) },
-      { source: '/admin/:path*', headers: securityHeaders(csp({ ga: false, ads: false })) },
+      { source: '/admin/:path*', headers: securityHeaders(csp({ google: false, ads: false })) },
     ];
   },
   // Admin API is same-origin from the browser's point of view so the httpOnly session cookie never crosses origins.

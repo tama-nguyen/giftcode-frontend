@@ -16,9 +16,10 @@ import { AdSlot } from '@/features/site/ad-slot';
 import { CodeRows, rowFromPublic, rowLabels } from '@/features/site/code-row';
 import { PageHeader } from '@/features/site/section';
 import { getAds, getAllGames, getLatest, searchCodes } from '@/shared/api/public/catalog';
+import { getSite } from '@/shared/api/public/site';
 import { monthYear } from '@/lib/format';
 import { fill, isLocale, t } from '@/lib/i18n';
-import { jsonLd, latestLd, pageMeta } from '@/lib/seo';
+import { jsonLd, latestLd, sitePageMeta } from '@/lib/seo';
 import { Inbox } from '@/ui/icons/lucide';
 
 // the view depends on the URL; the API reads under it stay cached by tag
@@ -32,7 +33,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const m = t(locale);
   const newest = (await getLatest(locale))?.[0]?.publishedAt;
   const q = parseLatestQuery(await searchParams);
-  const meta = pageMeta(locale, '/latest', fill(m.latestSeoTitle, { date: newest ? monthYear(newest, locale) : '' }).trim(), m.latestSeoDesc, { feed: true });
+  const meta = sitePageMeta(await getSite(locale), 'latest', locale, '/latest', fill(m.latestSeoTitle, { date: newest ? monthYear(newest, locale) : '' }).trim(), m.latestSeoDesc, { feed: true });
   // filtered views and later pages keep the plain page as canonical and stay out of the index
   return isDefaultLatest(q) ? meta : { ...meta, robots: { index: false, follow: true } };
 }
@@ -51,13 +52,15 @@ export default async function Latest({ params, searchParams }: Props) {
   const m = t(locale);
   const query = parseLatestQuery(await searchParams);
   const isFirst = query.page === 1 && !query.game && query.status === 'live';
-  const [list, expiring, feed, games, ads] = await Promise.all([
+  const [list, expiring, feed, games, ads, site] = await Promise.all([
     searchCodes(locale, latestApiQuery(query)),
     isFirst ? searchCodes(locale, { status: 'live', sort: 'expiring', limit: String(EXPIRING_CARDS * 2) }) : null,
     getLatest(locale),
     getAllGames(locale),
     getAds('latest', locale),
+    getSite(locale),
   ]);
+  const page = site.pages.latest;
   // eslint-disable-next-line react-hooks/purity -- a server component renders once per request; this time is part of that response
   const now = Date.now();
   const icons = new Map(games.map((g) => [g.slug, g]));
@@ -72,7 +75,7 @@ export default async function Latest({ params, searchParams }: Props) {
   return (
     <div className="shell grid items-start gap-x-8 gap-y-8 pb-16 lg:grid-cols-[minmax(0,1fr)_320px]">
       <VStack gap={8} className="min-w-0">
-        <PageHeader title={m.latestTitle} subtitle={fill(m.latestSummary, { codes: stats.new24h, games: stats.games24h })} />
+        <PageHeader title={page?.heading ?? m.latestTitle} subtitle={page?.intro ?? fill(m.latestSummary, { codes: stats.new24h, games: stats.games24h })} />
         <LatestStats stats={stats} m={m} />
 
         {ending.length > 0 && (

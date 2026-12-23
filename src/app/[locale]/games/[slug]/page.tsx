@@ -5,6 +5,7 @@ import { PageHeader } from '@/features/site/section';
 import { isGamesVariant, parseGamesQuery } from '@/features/games/model/catalog';
 import { GamesCatalog } from '@/features/games/games-catalog';
 import { getAds, getAllGames, resolveSlug } from '@/shared/api/public/catalog';
+import { getSite } from '@/shared/api/public/site';
 import { ANIME, hubsFrom, inHub, inlineName, type Hub } from '@/lib/hubs';
 import { fill, isLocale, t, type Locale, type Messages } from '@/lib/i18n';
 import { breadcrumbLd, jsonLd, pageMeta, url } from '@/lib/seo';
@@ -27,7 +28,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const { hub } = await load(slug, locale);
   if (!hub) return { robots: { index: false, follow: false } };
   const c = copyFor(hub, t(locale));
-  const meta = pageMeta(locale, `/games/${slug}`, c.title, c.sub);
+  const site = await getSite(locale);
+  const meta = pageMeta(locale, `/games/${slug}`, c.title, c.sub, { siteName: site.siteName, image: site.ogImageUrl });
   return isGamesVariant(parseGamesQuery(await searchParams)) ? { ...meta, robots: { index: false, follow: true } } : meta;
 }
 

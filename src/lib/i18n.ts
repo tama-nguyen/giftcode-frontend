@@ -4,6 +4,7 @@ export { DEFAULT_LOCALE, LOCALES, isLocale };
 export type { Locale };
 
 const en = {
+  spotlightRegion: 'Featured', spotlightCta: 'View codes', spotlightSlideOf: '{n} of {m}', socialOther: 'Website',
   newBadge: 'New', justNow: 'just now', minutesAgo: '{n} min ago', hoursAgo: '{n} h ago', daysAgo: '{n} days ago', postedAgo: 'Posted {time}', noReward: 'Reward not listed', workedScore: '{pct}% worked · {n} votes', platform: 'Platform', server: 'Server', expiryLeft: 'Time left until expiry', rssFeed: 'RSS: latest codes', feedTitle: 'Latest gift codes · {site}', gameTitle: '{name} Codes ({date})', gameDesc: '{n} working {name} codes, checked {date}. Copy in one tap and see how to redeem.', gameDescEmpty: 'Gift codes for {name} and how to redeem them. New codes show up here as soon as they are confirmed.', latestSeoTitle: 'Latest gift codes for every game ({date})', latestSeoDesc: 'Newest working gift codes across all games, newest first, each with its reward and expiry date.',
   // navigation and shared words
   home: 'Home', games: 'Games', latest: 'Latest codes', trending: 'Trending', submit: 'Submit a code', search: 'Search games', skip: 'Skip to content', mainNav: 'Main', menu: 'Menu', close: 'Close', theme: 'Switch light and dark', lang: 'Language', breadcrumb: 'Breadcrumb',
@@ -56,6 +57,7 @@ const en = {
 export type Messages = { [K in keyof typeof en]: string };
 
 const vi: Messages = {
+  spotlightRegion: 'Nổi bật', spotlightCta: 'Xem code', spotlightSlideOf: '{n} trên {m}', socialOther: 'Trang web',
   newBadge: 'Mới', justNow: 'vừa xong', minutesAgo: '{n} phút trước', hoursAgo: '{n} giờ trước', daysAgo: '{n} ngày trước', postedAgo: 'Đăng {time}', noReward: 'Chưa ghi phần thưởng', workedScore: '{pct}% dùng được · {n} lượt', platform: 'Nền tảng', server: 'Máy chủ', expiryLeft: 'Thời gian còn lại trước khi hết hạn', rssFeed: 'RSS: code mới nhất', feedTitle: 'Giftcode mới nhất · {site}', gameTitle: 'Code {name} mới nhất {date}', gameDesc: '{n} giftcode {name} còn dùng được, kiểm tra {date}. Chép code một chạm, kèm cách nhập code.', gameDescEmpty: 'Giftcode {name} và cách nhập code. Code mới hiện ở đây ngay khi được xác nhận.', latestSeoTitle: 'Giftcode mới nhất mọi game {date}', latestSeoDesc: 'Tổng hợp giftcode mới nhất còn dùng được của mọi game, mới nhất ở trên, ghi rõ phần thưởng và ngày hết hạn.',
   home: 'Trang chủ', games: 'Game', latest: 'Code mới nhất', trending: 'Đang hot', submit: 'Gửi code', search: 'Tìm game', skip: 'Tới nội dung chính', mainNav: 'Điều hướng chính', menu: 'Menu', close: 'Đóng', theme: 'Đổi giao diện sáng tối', lang: 'Ngôn ngữ', breadcrumb: 'Đường dẫn',
   code: 'Code', codes: 'code', game: 'Game', allGames: 'Tất cả game', viewAll: 'Xem tất cả', empty: 'Chưa có nội dung.', prev: 'Trước', next: 'Sau', pagination: 'Phân trang', newTab: 'mở tab mới',

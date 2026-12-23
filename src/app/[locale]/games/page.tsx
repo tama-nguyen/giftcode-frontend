@@ -5,8 +5,9 @@ import { PageHeader } from '@/features/site/section';
 import { isGamesVariant, parseGamesQuery } from '@/features/games/model/catalog';
 import { GamesCatalog } from '@/features/games/games-catalog';
 import { getAds, getAllGames } from '@/shared/api/public/catalog';
+import { getSite } from '@/shared/api/public/site';
 import { isLocale, t } from '@/lib/i18n';
-import { pageMeta } from '@/lib/seo';
+import { sitePageMeta } from '@/lib/seo';
 
 // the view depends on the filters in the URL, so it renders per request; the API reads under it stay cached by tag
 export const dynamic = 'force-dynamic';
@@ -17,7 +18,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const m = t(locale);
-  const meta = pageMeta(locale, '/games', m.gamesTitle, m.gamesSub);
+  const meta = sitePageMeta(await getSite(locale), 'games', locale, '/games', m.gamesTitle, m.gamesSub);
   // filtered and paged views keep the plain list as canonical and stay out of the index
   return isGamesVariant(parseGamesQuery(await searchParams)) ? { ...meta, robots: { index: false, follow: true } } : meta;
 }
@@ -26,10 +27,11 @@ export default async function Games({ params, searchParams }: Props) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const m = t(locale);
-  const [games, ads, sp] = await Promise.all([getAllGames(locale), getAds('game_list', locale), searchParams]);
+  const [games, ads, sp, site] = await Promise.all([getAllGames(locale), getAds('game_list', locale), searchParams, getSite(locale)]);
+  const page = site.pages.games;
   return (
     <div className="shell pb-16">
-      <PageHeader title={m.gamesTitle} subtitle={m.gamesSub} />
+      <PageHeader title={page?.heading ?? m.gamesTitle} subtitle={page?.intro ?? m.gamesSub} />
       <GamesCatalog games={games} query={parseGamesQuery(sp)} locale={locale} m={m} base={`/${locale}/games`} midSlot={<AdSlot ads={ads} slotKey="list-mid" m={m} />} />
     </div>
   );

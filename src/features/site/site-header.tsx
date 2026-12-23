@@ -1,10 +1,9 @@
 import { Button } from '@astryxdesign/core/Button';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import Link from 'next/link';
-import { env } from '@/lib/env';
 import { LOCALES, type Locale, type Messages } from '@/lib/i18n';
 import { Plus, Search } from '@/ui/icons/lucide';
-import { LogoMark } from '@/ui/logo-mark';
+import { BrandMark } from './brand-mark';
 import { LangSwitch } from './lang-switch';
 import { SearchForm } from './search-form';
 import { MobileNav } from './site-nav';
@@ -15,7 +14,7 @@ import { ThemeToggle } from './theme-toggle';
  * left rail, a wide search field in the middle, the one main action on the right. The page links
  * live in the left rail on desktop and in the menu on phones.
  */
-export function SiteHeader({ locale, m, animeHref }: { locale: Locale; m: Messages; animeHref: string | null }) {
+export function SiteHeader({ locale, m, animeHref, siteName, logoUrl }: { locale: Locale; m: Messages; animeHref: string | null; siteName: string; logoUrl: string | null }) {
   const items = [
     { href: `/${locale}/games`, label: m.games },
     ...(animeHref ? [{ href: animeHref, label: m.animeTitle }] : []),
@@ -25,7 +24,7 @@ export function SiteHeader({ locale, m, animeHref }: { locale: Locale; m: Messag
   return (
     <header className="sticky top-0 z-sticky bg-surface/95 backdrop-blur-md">
       <nav aria-label={m.mainNav} className="flex h-16 items-center gap-2 px-4 lg:gap-6 lg:px-6">
-        <Link href={`/${locale}`} className="mr-auto flex min-w-0 items-center gap-2.5 text-base font-bold tracking-tight lg:mr-0 lg:w-56 lg:shrink-0"><LogoMark className="size-8" /><span className="truncate">{env.siteName}</span></Link>
+        <Link href={`/${locale}`} className="mr-auto flex min-w-0 items-center gap-2.5 text-base font-bold tracking-tight lg:mr-0 lg:w-56 lg:shrink-0"><BrandMark logoUrl={logoUrl} /><span className="truncate">{siteName}</span></Link>
         <span className="hidden min-w-0 max-w-xl flex-1 lg:block"><SearchForm locale={locale} m={m} isCompact /></span>
         <div className="flex items-center gap-0.5 sm:gap-1 lg:ml-auto">
           <span className="lg:hidden"><IconButton label={m.searchTitle} href={`/${locale}/search`} variant="ghost" icon={<Search className="size-5" aria-hidden />} /></span>

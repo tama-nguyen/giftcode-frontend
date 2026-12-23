@@ -7,8 +7,9 @@ import { toGameCardView } from '@/entities/game/model/game-card';
 import { GameGrid } from '@/features/site/game-card';
 import { PageHeader } from '@/features/site/section';
 import { getAds, getTrending } from '@/shared/api/public/catalog';
+import { getSite } from '@/shared/api/public/site';
 import { isLocale, t } from '@/lib/i18n';
-import { pageMeta } from '@/lib/seo';
+import { sitePageMeta } from '@/lib/seo';
 
 // pages built without an API come out empty, so they refresh quickly; tag revalidation makes real updates instant
 export const revalidate = 300;
@@ -19,17 +20,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const m = t(locale);
-  return pageMeta(locale, '/trending', m.trendingTitle, m.trendingSub);
+  return sitePageMeta(await getSite(locale), 'trending', locale, '/trending', m.trendingTitle, m.trendingSub);
 }
 
 export default async function Trending({ params }: Props) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const m = t(locale);
-  const [games, ads] = await Promise.all([getTrending(locale), getAds('trending', locale)]);
+  const [games, ads, site] = await Promise.all([getTrending(locale), getAds('trending', locale), getSite(locale)]);
+  const page = site.pages.trending;
   return (
     <div className="shell pb-16">
-      <PageHeader title={m.trendingTitle} subtitle={m.trendingSub} />
+      <PageHeader title={page?.heading ?? m.trendingTitle} subtitle={page?.intro ?? m.trendingSub} />
       {games?.length ? <><GameGrid games={(games).map(toGameCardView)} locale={locale} m={m} /><AdSlot ads={ads} slotKey="trending-mid" m={m} /></> : <div className="rounded-card border border-dashed border-border-strong bg-surface py-6"><EmptyState icon={<Gamepad2 className="size-8" aria-hidden />} title={m.empty} /></div>}
     </div>
   );

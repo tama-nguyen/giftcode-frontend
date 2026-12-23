@@ -10,7 +10,9 @@ import { Steps } from '@/features/site/guide';
 import { PageHeader } from '@/features/site/section';
 import { SubmitForm } from '@/features/site/submit-form';
 import { getAllGames } from '@/shared/api/public/catalog';
+import { getSite } from '@/shared/api/public/site';
 import { isLocale, t } from '@/lib/i18n';
+import { sitePageMeta } from '@/lib/seo';
 
 // ?game picks the game; the game list under it stays cached by tag
 export const dynamic = 'force-dynamic';
@@ -20,7 +22,8 @@ type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  return { title: t(locale).submitTitle, robots: { index: false, follow: true } };
+  const m = t(locale);
+  return { ...sitePageMeta(await getSite(locale), 'submit', locale, '/submit', m.submitTitle, m.submitHint), robots: { index: false, follow: true } };
 }
 
 const WAITING = 6;
@@ -34,7 +37,8 @@ export default async function Submit({ params, searchParams }: Props) {
   const wanted = (await searchParams).game;
   if (!isLocale(locale)) notFound();
   const m = t(locale);
-  const all = await getAllGames(locale);
+  const [all, site] = await Promise.all([getAllGames(locale), getSite(locale)]);
+  const page = site.pages.submit;
   const games = all.map((g) => ({ slug: g.slug, name: g.name, iconUrl: g.iconUrl, activeCodeCount: g.activeCodeCount })).sort((a, b) => a.name.localeCompare(b.name, locale));
   const waiting = all.filter((g) => g.activeCodeCount === 0).slice(0, WAITING);
   const panel = (id: string, title: string, body: ReactNode, padding: 2 | 4 = 4) => (
@@ -47,7 +51,7 @@ export default async function Submit({ params, searchParams }: Props) {
   );
   return (
     <div className="shell pb-20">
-      <PageHeader title={m.submitTitle} subtitle={m.submitHint} />
+      <PageHeader title={page?.heading ?? m.submitTitle} subtitle={page?.intro ?? m.submitHint} />
       <div className="grid items-start gap-x-8 gap-y-6 pt-2 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Card padding={6}><SubmitForm key={typeof wanted === 'string' ? wanted : ''} m={m} games={games} locale={locale} initialGame={games.find((g) => g.slug === wanted)?.slug} /></Card>
         <VStack as="aside" gap={4} className="min-w-0">

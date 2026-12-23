@@ -1,5 +1,5 @@
 import { getLatest } from '@/shared/api/public/catalog';
-import { env } from '@/lib/env';
+import { getSite } from '@/shared/api/public/site';
 import { fill, isLocale, LOCALES, t } from '@/lib/i18n';
 import { url } from '@/lib/seo';
 
@@ -14,6 +14,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ locale:
   if (!isLocale(locale)) return new Response('Not found', { status: 404 });
   const m = t(locale);
   const items = (await getLatest(locale)) ?? [];
+  const { siteName } = await getSite(locale);
   const self = url(locale, '/latest/feed.xml');
   const entries = items.map((c) => {
     const link = url(locale, `/games/${c.gameSlug}/codes`);
@@ -22,6 +23,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ locale:
     return `<item><title>${esc(title)}</title><link>${esc(link)}</link><guid isPermaLink="false">${esc(`${c.gameSlug}:${c.code}`)}</guid><pubDate>${new Date(c.publishedAt).toUTCString()}</pubDate><category>${esc(c.gameName)}</category>${body ? `<description>${esc(body)}</description>` : ''}</item>`;
   });
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${esc(fill(m.feedTitle, { site: env.siteName }))}</title><link>${esc(url(locale, '/latest'))}</link><description>${esc(m.latestSeoDesc)}</description><language>${locale}</language><atom:link href="${esc(self)}" rel="self" type="application/rss+xml"/>${items[0] ? `<lastBuildDate>${new Date(items[0].publishedAt).toUTCString()}</lastBuildDate>` : ''}${entries.join('')}</channel></rss>`;
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${esc(fill(m.feedTitle, { site: siteName }))}</title><link>${esc(url(locale, '/latest'))}</link><description>${esc(m.latestSeoDesc)}</description><language>${locale}</language><atom:link href="${esc(self)}" rel="self" type="application/rss+xml"/>${items[0] ? `<lastBuildDate>${new Date(items[0].publishedAt).toUTCString()}</lastBuildDate>` : ''}${entries.join('')}</channel></rss>`;
   return new Response(xml, { headers: { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'public, max-age=300' } });
 }

@@ -15,7 +15,9 @@ import { CodeRows, rowFromPublic, rowLabels } from '@/features/site/code-row';
 import { GameGrid } from '@/features/site/game-card';
 import { SearchForm } from '@/features/site/search-form';
 import { getAllGames, getGames, searchCodes } from '@/shared/api/public/catalog';
+import { getSite } from '@/shared/api/public/site';
 import { fill, isLocale, t } from '@/lib/i18n';
+import { sitePageMeta } from '@/lib/seo';
 import { SearchX } from '@/ui/icons/lucide';
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -24,7 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   // search result pages are never indexed: they are infinite combinations of thin content
-  return { title: t(locale).searchTitle, robots: { index: false, follow: true } };
+  const m = t(locale);
+  return { ...sitePageMeta(await getSite(locale), 'search', locale, '/search', m.searchTitle, m.heroSub), robots: { index: false, follow: true } };
 }
 
 const GAME_MATCHES = 6;
@@ -41,12 +44,14 @@ export default async function SearchPage({ params, searchParams }: Props) {
   const m = t(locale);
   const query = parseLatestQuery(await searchParams);
   const hasQuery = query.q.length > 0;
-  const [codes, all, matches] = await Promise.all([
+  const [codes, all, matches, site] = await Promise.all([
     hasQuery ? searchCodes(locale, latestApiQuery(query)) : null,
     getAllGames(locale),
     // games by name too: a game without codes would otherwise look as if we did not know it
     query.q.length >= 2 && query.page === 1 ? getGames(locale, { q: query.q, sort: 'popular', limit: String(GAME_MATCHES) }) : null,
+    getSite(locale),
   ]);
+  const page = site.pages.search;
   // eslint-disable-next-line react-hooks/purity -- a server component renders once per request; this time is part of that response
   const now = Date.now();
   const icons = new Map(all.map((g) => [g.slug, g]));
@@ -59,7 +64,8 @@ export default async function SearchPage({ params, searchParams }: Props) {
     <div className="shell pb-16">
       <VStack gap={8}>
         <VStack as="header" gap={4} className="pt-6 sm:pt-8">
-          <Heading level={1}>{m.searchTitle}</Heading>
+          <Heading level={1}>{page?.heading ?? m.searchTitle}</Heading>
+          {page?.intro && <Text color="secondary">{page.intro}</Text>}
           <span className="block max-w-2xl"><SearchForm locale={locale} m={m} initial={query.q} /></span>
         </VStack>
 

@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { env } from '@/lib/env';
+import type { Schemas } from '@/shared/api/types';
+import { SECTION_KEYS, toSite } from './site';
+
+const response: Schemas['PublicSiteResponse'] = {
+  siteName: 'My Codes', logoUrl: '/media/2026-12/logo.png', ogImageUrl: null, contactEmail: null, operatorName: null, tagline: 'Hi', footerNote: '  ',
+  socials: [{ kind: 'x', url: 'https://x.com/a' }, { kind: 'other', url: 'javascript:alert(1)' }],
+  sections: [{ key: 'latest', enabled: true, limit: 4 }, { key: 'unknown', enabled: true, limit: 4 }, { key: 'trending', enabled: false, limit: 8 }],
+  pages: [{ key: 'about', title: 'About us', description: null, heading: null, intro: null, body: 'One\n\nTwo', ogImageUrl: null }],
+  spotlights: [{ id: '1', imageUrl: 'https://img.test/a.jpg', logoUrl: null, kicker: null, title: null, description: null, ctaLabel: null, ctaUrl: null, game: null }],
+  tracking: { ga4MeasurementId: '', googleAdsId: 'AW-123456', googleAdsLabel: 'abcdef', gtmContainerId: '' },
+};
+
+describe('toSite', () => {
+  it('falls back to the built-in site when the API gives nothing', () => {
+    const site = toSite(null);
+    expect(site.siteName).toBe(env.siteName);
+    expect(site.sections.map((s) => s.key)).toEqual([...SECTION_KEYS]);
+    expect(site.spotlights).toEqual([]);
+    expect(site.pages).toEqual({});
+    expect(site.tracking).toEqual({ gaId: env.gaId, adsId: '', adsLabel: '', gtmId: '' });
+  });
+
+  it('keeps the saved content, dropping blanks, unknown sections and unsafe links', () => {
+    const site = toSite(response);
+    expect(site).toMatchObject({ siteName: 'My Codes', tagline: 'Hi', footerNote: null, logoUrl: '/media/2026-12/logo.png' });
+    expect(site.socials).toEqual([{ kind: 'x', url: 'https://x.com/a' }]);
+    expect(site.sections.map((s) => s.key)).toEqual(['latest', 'trending']);
+    expect(site.pages.about).toMatchObject({ title: 'About us', description: null, body: 'One\n\nTwo' });
+    expect(site.spotlights[0]).toMatchObject({ id: '1', activeCodeCount: 0 });
+    expect(site.tracking).toMatchObject({ adsId: 'AW-123456', adsLabel: 'abcdef', gaId: env.gaId });
+  });
+});

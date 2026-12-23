@@ -21,6 +21,7 @@ import { RelatedGames } from '@/features/game/related-games';
 import { ListPager } from '@/features/game/list-pager';
 import { ARCHIVE_PAGE, codeQueryString, isVariant, LIVE_PAGE, parseCodeQuery, type CodeQuery } from '@/features/game/model/query';
 import { getAds, getGame, listCodes, NO_ADS, resolveSlug, type SearchCode } from '@/shared/api/public/catalog';
+import { getSite } from '@/shared/api/public/site';
 import { env } from '@/lib/env';
 import { formatDate, monthYear } from '@/lib/format';
 import { fill, isLocale, t, type Locale } from '@/lib/i18n';
@@ -39,6 +40,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const g = await getGame(slug, locale);
   if (!g) return { robots: { index: false, follow: false } };
   const m = t(locale);
+  const { siteName } = await getSite(locale);
   const live = g.codes.live.length;
   // month and year come from the newest real date on the page, never from the build time
   const modified = gameModified(g);
@@ -53,7 +55,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     alternates: alternates(locale, `/games/${slug}/codes`, g.availableLocales),
     // a page with no live codes or no real translation is kept out of the index to avoid thin content
     robots: variant || live === 0 || !g.availableLocales.includes(locale) ? { index: false, follow: true } : undefined,
-    openGraph: { title, description, url: url(locale, `/games/${slug}/codes`), siteName: env.siteName, locale: locale === 'vi' ? 'vi_VN' : 'en_US', type: 'website', images: [image] },
+    openGraph: { title, description, url: url(locale, `/games/${slug}/codes`), siteName, locale: locale === 'vi' ? 'vi_VN' : 'en_US', type: 'website', images: [image] },
     twitter: { card: 'summary_large_image', title, description, images: [image.url] },
   };
 }

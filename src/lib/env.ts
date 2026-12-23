@@ -15,5 +15,5 @@ export const env = {
   operatorName: process.env.NEXT_PUBLIC_OPERATOR_NAME ?? '',
 };
 
-/** Something on this site needs the visitor's permission: only then is there a cookie banner. */
-export const needsConsent = Boolean(env.gaId || env.adsenseClient);
+/** Something on this site needs the visitor's permission: only then is there a cookie banner. Ids can come from the env or from admin. */
+export const needsConsent = (...ids: string[]) => Boolean(env.gaId || env.adsenseClient || ids.some(Boolean));
