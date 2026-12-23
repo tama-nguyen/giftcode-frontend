@@ -6,6 +6,7 @@ const TEXT: Record<string, string> = {
   slug_taken: 'Slug này đã được dùng cho game khác.', translation_required: 'Cần ít nhất một bản dịch trước khi đăng game.', duplicate_code: 'Code này đã có cho game và khu vực đó.', game_not_found: 'Không tìm thấy game.',
   no_adapter: 'Loại nguồn này chưa có bộ đồng bộ tự động.', invalid_config: 'Cấu hình nguồn chưa đúng', unsafe_url: 'Địa chỉ này không được phép tải', interval_too_short: 'Nguồn tự động chỉ được đồng bộ tối đa 60 phút một lần.',
   media_disabled: 'Máy chủ chưa cấu hình nơi lưu ảnh (R2 hoặc MEDIA_LOCAL_DIR).', file_too_large: 'Ảnh lớn hơn 5 MB.', alt_text_required: 'Cần mô tả ảnh bằng cả hai ngôn ngữ.', unsupported_image_type: 'Chỉ nhận PNG, JPEG, WebP hoặc GIF.', file_required: 'Chưa chọn ảnh.',
+  challenge_required: 'Cần xác nhận thêm trước khi làm việc này.', invalid_input: 'Dữ liệu chưa hợp lệ.', not_found: 'Không tìm thấy mục này. Có thể nó đã bị xóa.', conflict: 'Dữ liệu vừa bị thay đổi ở nơi khác. Tải lại trang rồi thử lại.', already_resolved: 'Mục này đã được xử lý rồi.', cannot_modify_self: 'Không tự đổi quyền hoặc khóa chính tài khoản của mình.', duplicate_email: 'Email này đã có tài khoản.', admin_user_not_found: 'Không tìm thấy tài khoản.', item_not_in_game: 'Vật phẩm không thuộc game này.', invalid_code: 'Code không hợp lệ.', unavailable: 'Dịch vụ tạm thời không sẵn sàng.',
   job_not_runnable: 'Tác vụ này không chạy tay được.', bad_job: 'Không tìm thấy tác vụ.', rate_limited: 'Bạn thao tác quá nhanh. Đợi một chút rồi thử lại.',
 };
 const WITH_DETAIL = new Set(['invalid_config', 'unsafe_url']);
@@ -17,17 +18,20 @@ const FIELD: Record<string, string> = {
 /** Turns anything thrown by the client into one Vietnamese sentence. Raw JSON never reaches the screen. */
 export function errorText(e: unknown): string {
   if (!(e instanceof ApiError)) return 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.';
-  const b = (e.body && typeof e.body === 'object' ? e.body : {}) as { error?: string; message?: string; games?: number; retryAt?: string; issues?: { path: string }[] };
-  if (b.error === 'synced_recently') return b.retryAt ? `Nguồn vừa đồng bộ, thử lại sau ${new Intl.DateTimeFormat('vi', { timeStyle: 'short' }).format(new Date(b.retryAt))}.` : 'Nguồn vừa đồng bộ, thử lại sau ít phút.';
-  if (b.error === 'owner_only' && /trusted|official/.test(b.message ?? '')) return 'Chỉ owner được đánh dấu nguồn tin cậy, hoặc đổi cấu hình và game của nguồn tin cậy.';
-  if (b.error === 'in_use') return `Không xóa được: đang có ${b.games ?? 'một số'} game sử dụng mục này.`;
-  if (b.error === 'transition_not_allowed') return transitionText(b.message);
-  if (b.error === 'validation_failed') {
-    const fields = [...new Set((b.issues ?? []).map((i) => i.path.split('.').findLast((p) => FIELD[p])).filter((p): p is string => !!p).map((p) => FIELD[p]))];
-    return fields.length ? `Chưa hợp lệ: ${fields.join(', ')}.` : 'Có ô chưa hợp lệ. Kiểm tra lại các ô đã nhập.';
+  const body = (e.body && typeof e.body === 'object' ? e.body : {}) as { error?: { code?: string; message?: string; fields?: Record<string, string> | null } | string; detail?: unknown };
+  const err = typeof body.error === 'object' && body.error ? body.error : {};
+  const code = err.code ?? '';
+  const fields = err.fields ?? {};
+  if (code === 'synced_recently') return fields['retryAt'] ? `Nguồn vừa đồng bộ, thử lại sau ${new Intl.DateTimeFormat('vi', { timeStyle: 'short' }).format(new Date(fields['retryAt']))}.` : 'Nguồn vừa đồng bộ, thử lại sau ít phút.';
+  if (code === 'owner_only' && /trusted|official/.test(err.message ?? '')) return 'Chỉ owner được đánh dấu nguồn tin cậy, hoặc đổi cấu hình và game của nguồn tin cậy.';
+  if (code === 'in_use') return `Không xóa được: đang có ${fields['games'] ?? 'một số'} game sử dụng mục này.`;
+  if (code === 'transition_not_allowed') return transitionText(err.message);
+  if (code === 'validation_failed') {
+    const names = [...new Set(Object.keys(fields).map((k) => k.split('.').findLast((p) => FIELD[p])).filter((p): p is string => !!p).map((p) => FIELD[p]))];
+    return names.length ? `Chưa hợp lệ: ${names.join(', ')}.` : 'Có ô chưa hợp lệ. Kiểm tra lại các ô đã nhập.';
   }
-  const known = b.error && TEXT[b.error];
-  if (known) return WITH_DETAIL.has(b.error!) && b.message ? `${known}: ${b.message}` : known;
+  const known = code && TEXT[code];
+  if (known) return WITH_DETAIL.has(code) && err.message ? `${known}: ${err.message}` : known;
   if (e.status === 404) return 'Không tìm thấy mục này. Có thể nó đã bị xóa.';
   if (e.status === 403) return 'Bạn không có quyền làm việc này.';
   if (e.status === 429) return TEXT['rate_limited']!;

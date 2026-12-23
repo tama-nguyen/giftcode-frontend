@@ -2,7 +2,7 @@
 
 let csrf = '';
 export const setCsrf = (t: string) => { csrf = t; try { sessionStorage.setItem('csrf', t); } catch { /* ignore */ } };
-const getCsrf = () => { if (!csrf) { try { csrf = sessionStorage.getItem('csrf') ?? ''; } catch { /* ignore */ } } return csrf; };
+export const getCsrf = () => { if (!csrf) { try { csrf = sessionStorage.getItem('csrf') ?? ''; } catch { /* ignore */ } } return csrf; };
 
 export class ApiError extends Error { constructor(public status: number, public body: unknown) { super(`HTTP ${status}`); } }
 
@@ -19,7 +19,7 @@ async function read<T>(res: Response): Promise<T> {
   return data as T;
 }
 
-/** Same-origin call to the admin API (Next rewrites /admin-api to the NestJS server). Session is an httpOnly cookie; writes carry the CSRF token. */
+/** @deprecated use `adminApi` from ./http. Same-origin call to the admin API (Next rewrites /admin-api to /api/v1/admin). Session is an httpOnly cookie; writes carry the CSRF token. */
 export async function admin<T = unknown>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const method = init.method ?? 'GET';
   const res = await fetch(`/admin-api${path}`, {
