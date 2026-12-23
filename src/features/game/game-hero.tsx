@@ -1,6 +1,5 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { BreadcrumbItem, Breadcrumbs } from '@astryxdesign/core/Breadcrumbs';
-import { Button } from '@astryxdesign/core/Button';
 import { Heading } from '@astryxdesign/core/Heading';
 import { HStack } from '@astryxdesign/core/HStack';
 import { Text } from '@astryxdesign/core/Text';
@@ -11,7 +10,7 @@ import { timeAgo } from '@/lib/format';
 import { fill, type Locale, type Messages } from '@/lib/i18n';
 import { platformName } from '@/lib/taxonomy';
 import type { PublicGameDetail } from '@/shared/api/contracts/public';
-import { ExternalLink } from '@/ui/icons/lucide';
+import { RedeemButton } from './redeem-button';
 
 /**
  * The game page header, the TapTap way (docs/FRONTEND.md 2b.1): the game's art first, then icon,
@@ -45,7 +44,7 @@ export function GameHero({ g, locale, m, now }: { g: PublicGameDetail; locale: L
         </HStack>
         {g.officialRedeemUrl && (
           <span className="w-full sm:w-auto">
-            <Button label={m.officialRedeem} href={g.officialRedeemUrl} target="_blank" rel="noopener nofollow" variant="primary" width="100%" endContent={<ExternalLink className="size-4" aria-hidden />} />
+            <RedeemButton label={m.officialRedeem} href={g.officialRedeemUrl} gameSlug={g.slug} locale={locale} />
           </span>
         )}
       </HStack>

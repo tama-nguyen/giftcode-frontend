@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+import { consentSection, infoPage } from './info-pages';
+
+const none = { gaId: '', adsId: '', gtmId: '' };
+const text = (s: { body: string[] }) => s.body.join(' ');
+
+describe('consentSection', () => {
+  it('says nothing is loaded when no tool is set', () => {
+    expect(text(consentSection('en', { tracking: none }, ''))).toContain('does not currently load');
+    expect(text(consentSection('vi', { tracking: none }, ''))).toContain('không tải');
+  });
+
+  it('names only the tools that are set', () => {
+    const body = text(consentSection('en', { tracking: { gaId: 'G-1', adsId: '', gtmId: '' } }, ''));
+    expect(body).toContain('we load Google Analytics to count visits.');
+    expect(body).not.toMatch(/Google Ads|Tag Manager|AdSense/);
+  });
+
+  it('lists every tool in both languages', () => {
+    for (const locale of ['vi', 'en'] as const) {
+      const body = text(consentSection(locale, { tracking: { gaId: 'G-1', adsId: 'AW-1', gtmId: 'GTM-1' } }, 'ca-pub-1'));
+      for (const tool of ['AdSense', 'Google Analytics', 'Google Ads ', 'Google Tag Manager']) expect(body).toContain(tool);
+    }
+  });
+});
+
+describe('infoPage', () => {
+  it('uses the site name saved in admin', () => {
+    expect(infoPage('about', 'en', { siteName: 'My Codes', tracking: none }).title).toBe('About My Codes');
+  });
+});

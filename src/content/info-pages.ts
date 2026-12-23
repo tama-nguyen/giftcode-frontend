@@ -9,19 +9,32 @@ export type InfoSlug = 'about' | 'contact' | 'privacy' | 'terms';
 export interface InfoSection { title: string; body: string[]; list?: string[] }
 export interface InfoPage { title: string; intro: string; sections: InfoSection[] }
 
-export const INFO_UPDATED = '2026-12-22T00:00:00Z';
-const ads = Boolean(env.adsenseClient);
-const ga = Boolean(env.gaId);
-const name = env.siteName;
+export const INFO_UPDATED = '2026-12-23T00:00:00Z';
 
-const consentVi: InfoSection = ads || ga
-  ? { title: 'Cookie và dịch vụ của Google', body: [`Khi bạn vào lần đầu, trang hỏi bạn có cho phép không. Nếu bạn chưa chọn hoặc từ chối, trang không tải mã của Google. Nếu bạn cho phép, trang tải ${[ads && 'Google AdSense để hiện quảng cáo', ga && 'Google Analytics để đếm lượt truy cập'].filter(Boolean).join(' và ')}. Google có thể đặt cookie và nhận địa chỉ IP, loại trình duyệt và trang bạn xem.`, 'Bạn đổi lựa chọn bất cứ lúc nào ở mục "Cài đặt cookie" cuối trang. Cách Google dùng dữ liệu: policies.google.com/technologies/partner-sites.'] }
-  : { title: 'Cookie và dịch vụ của Google', body: ['Trang hiện không tải mã quảng cáo hay thống kê của Google.'] };
-const consentEn: InfoSection = ads || ga
-  ? { title: 'Cookies and Google services', body: [`On your first visit we ask for your permission. Until you choose, and if you say no, no Google code is loaded. If you allow it, we load ${[ads && 'Google AdSense to show ads', ga && 'Google Analytics to count visits'].filter(Boolean).join(' and ')}. Google may set cookies and receive your IP address, browser type and the page you are viewing.`, 'You can change your choice at any time under "Cookie settings" at the bottom of every page. How Google uses the data: policies.google.com/technologies/partner-sites.'] }
-  : { title: 'Cookies and Google services', body: ['The site does not currently load any advertising or analytics code from Google.'] };
+/** What the pages take from the admin "Site" screen: the name and the Google tools that are set. */
+export interface InfoSite { siteName: string; tracking: { gaId: string; adsId: string; gtmId: string } }
 
-const vi: Record<InfoSlug, InfoPage> = {
+const TOOLS: Record<Locale, { adsense: string; ga: string; googleAds: string; gtm: string; and: string }> = {
+  vi: { adsense: 'Google AdSense để hiện quảng cáo', ga: 'Google Analytics để đếm lượt truy cập', googleAds: 'Google Ads để đo chuyển đổi từ quảng cáo', gtm: 'Google Tag Manager để quản lý các thẻ đo lường', and: ' và ' },
+  en: { adsense: 'Google AdSense to show ads', ga: 'Google Analytics to count visits', googleAds: 'Google Ads conversion measurement to see which ads work', gtm: 'Google Tag Manager to manage measurement tags', and: ' and ' },
+};
+
+/** The privacy section about Google: names each tool that is set, or says none is loaded. */
+export function consentSection(locale: Locale, { tracking }: Pick<InfoSite, 'tracking'>, adsenseClient: string = env.adsenseClient): InfoSection {
+  const words = TOOLS[locale];
+  const used = [adsenseClient && words.adsense, tracking.gaId && words.ga, tracking.adsId && words.googleAds, tracking.gtmId && words.gtm].filter((x): x is string => Boolean(x));
+  const list = used.length > 1 ? `${used.slice(0, -1).join(', ')}${words.and}${used.at(-1)}` : used[0];
+  if (locale === 'vi') {
+    return { title: 'Cookie và dịch vụ của Google', body: list
+      ? [`Khi bạn vào lần đầu, trang hỏi bạn có cho phép không. Nếu bạn chưa chọn hoặc từ chối, trang không tải mã của Google. Nếu bạn cho phép, trang tải ${list}. Google có thể đặt cookie và nhận địa chỉ IP, loại trình duyệt và trang bạn xem.`, 'Bạn đổi lựa chọn bất cứ lúc nào ở mục "Cài đặt cookie" cuối trang. Cách Google dùng dữ liệu: policies.google.com/technologies/partner-sites.']
+      : ['Trang hiện không tải mã quảng cáo hay thống kê của Google.'] };
+  }
+  return { title: 'Cookies and Google services', body: list
+    ? [`On your first visit we ask for your permission. Until you choose, and if you say no, no Google code is loaded. If you allow it, we load ${list}. Google may set cookies and receive your IP address, browser type and the page you are viewing.`, 'You can change your choice at any time under "Cookie settings" at the bottom of every page. How Google uses the data: policies.google.com/technologies/partner-sites.']
+    : ['The site does not currently load any advertising or analytics code from Google.'] };
+}
+
+const vi = (name: string, consent: InfoSection): Record<InfoSlug, InfoPage> => ({
   about: {
     title: `Giới thiệu ${name}`, intro: `${name} tổng hợp giftcode của nhiều game vào một chỗ để người chơi tìm, chép và nhập nhanh hơn.`,
     sections: [
@@ -45,7 +58,7 @@ const vi: Record<InfoSlug, InfoPage> = {
       { title: 'Khi bạn chép code hoặc tìm kiếm', body: ['Trang ghi lại loại thao tác (chép code, mở trang nhập code, báo cáo), game, code, ngôn ngữ và từ khóa tìm kiếm. Các dòng này không kèm địa chỉ IP hay mã nhận dạng, và bị xóa sau 400 ngày.'] },
       { title: 'Khi bạn báo cáo hoặc gửi code', body: ['Trang lưu nội dung bạn gửi, kèm hai chuỗi băm một chiều tạo từ địa chỉ IP, trình duyệt và một mã ngẫu nhiên trong trình duyệt của bạn. Chuỗi băm dùng để chặn gửi lặp và spam. Cách băm đổi mỗi ngày nên không nối được các ngày với nhau. Trang không lưu địa chỉ IP gốc.'] },
       { title: 'Lưu trong trình duyệt của bạn', body: [], list: ['Lựa chọn giao diện sáng hoặc tối.', 'Lựa chọn về cookie, hỏi lại sau một năm.', 'Một mã ngẫu nhiên, chỉ tạo khi bạn báo cáo hoặc gửi code.'] },
-      consentVi,
+      consent,
       { title: 'Ảnh từ máy chủ khác', body: ['Một số icon game được tải trực tiếp từ máy chủ của Apple, Roblox hoặc nhà phát hành. Khi đó máy chủ ấy thấy địa chỉ IP của bạn, như mọi ảnh trên web. Trang không gửi kèm địa chỉ trang bạn đang xem.'] },
       { title: 'Xóa dữ liệu', body: ['Bạn xóa phần lưu trong trình duyệt bằng cách xóa dữ liệu trang web. Vì không lưu danh tính, chúng tôi không tìm được báo cáo nào là của bạn.'] },
     ],
@@ -60,9 +73,9 @@ const vi: Record<InfoSlug, InfoPage> = {
       { title: 'Liên kết ngoài', body: ['Trang dẫn tới trang chính thức, cửa hàng ứng dụng và có thể có liên kết tiếp thị có nhãn. Chúng tôi không chịu trách nhiệm về nội dung của các trang đó.'] },
     ],
   },
-};
+});
 
-const en: Record<InfoSlug, InfoPage> = {
+const en = (name: string, consent: InfoSection): Record<InfoSlug, InfoPage> => ({
   about: {
     title: `About ${name}`, intro: `${name} collects gift codes for many games in one place, so players can find, copy and redeem them faster.`,
     sections: [
@@ -86,7 +99,7 @@ const en: Record<InfoSlug, InfoPage> = {
       { title: 'When you copy a code or search', body: ['We record the type of action (copy, open the redeem page, report), the game, the code, the language and search words. These rows carry no IP address or identifier and are deleted after 400 days.'] },
       { title: 'When you report or submit a code', body: ['We store what you send, plus two one-way hashes made from your IP address, your browser and a random id kept in your browser. They are used to stop repeat votes and spam. The hashing changes every day, so days cannot be linked together. The original IP address is not stored.'] },
       { title: 'Kept in your browser', body: [], list: ['Your light or dark choice.', 'Your cookie choice, asked again after a year.', 'A random id, created only when you report or submit a code.'] },
-      consentEn,
+      consent,
       { title: 'Pictures from other servers', body: ['Some game icons load directly from servers of Apple, Roblox or the publisher. That server then sees your IP address, as with any picture on the web. We do not pass on the address of the page you are viewing.'] },
       { title: 'Deleting data', body: ['Clear the site data in your browser to remove what is kept there. Because we store no identity, we cannot tell which reports are yours.'] },
     ],
@@ -101,6 +114,6 @@ const en: Record<InfoSlug, InfoPage> = {
       { title: 'External links', body: ['We link to official sites and app stores, and there may be labelled affiliate links. We are not responsible for the content of those sites.'] },
     ],
   },
-};
+});
 
-export const infoPage = (slug: InfoSlug, locale: Locale): InfoPage => ({ vi, en })[locale][slug];
+export const infoPage = (slug: InfoSlug, locale: Locale, site: InfoSite): InfoPage => ({ vi, en })[locale](site.siteName, consentSection(locale, site))[slug];

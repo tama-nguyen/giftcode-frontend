@@ -5,7 +5,7 @@ import { useToast } from '@astryxdesign/core/Toast';
 import { useEffect, useRef, useState } from 'react';
 import { track } from '@/lib/client';
 import { Check, Copy, ExternalLink } from '@/ui/icons/lucide';
-import { trackRedeemConversion } from './conversion';
+import { redeemClick } from './redeem-click';
 
 async function copyText(text: string): Promise<boolean> {
   try { await navigator.clipboard.writeText(text); return true; } catch { /* no permission or an old in-app browser: try the older way */ }
@@ -50,7 +50,7 @@ export function CopyButton({ text, labels, giftcodeId, gameSlug, locale, all = f
       uniqueID: 'code-copy',
       autoHideDuration: 6000,
       endContent: redeemUrl && labels.openRedeem
-        ? <Button label={labels.openRedeem} href={redeemUrl} target="_blank" rel="noopener nofollow" size="sm" variant="secondary" onClick={trackRedeemConversion} endContent={<ExternalLink className="size-3.5" aria-hidden />} />
+        ? <Button label={labels.openRedeem} href={redeemUrl} target="_blank" rel="noopener nofollow" size="sm" variant="secondary" onClick={() => redeemClick({ gameSlug, giftcodeId, locale })} endContent={<ExternalLink className="size-3.5" aria-hidden />} />
         : undefined,
     });
     onCopied?.();

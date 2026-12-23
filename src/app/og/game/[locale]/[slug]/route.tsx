@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { accentFor } from '@/lib/accent';
 import { getGame } from '@/shared/api/public/catalog';
-import { env } from '@/lib/env';
+import { getSite } from '@/shared/api/public/site';
 import { isLocale } from '@/lib/i18n';
 
 export const revalidate = 3600;
@@ -23,7 +23,8 @@ async function inline(src: string | null): Promise<string | null> {
  */
 export async function GET(_req: Request, { params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
-  const g = isLocale(locale) ? await getGame(slug, locale) : null;
+  if (!isLocale(locale)) return new Response('Not found', { status: 404 });
+  const [g, { siteName }] = await Promise.all([getGame(slug, locale), getSite(locale)]);
   if (!g) return new Response('Not found', { status: 404 });
   const accent = accentFor(g.slug, g.accentColor);
   const icon = await inline(g.iconUrl ?? g.coverUrl);
@@ -45,7 +46,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ locale:
             <div style={{ display: 'flex', marginTop: 36 }}>
               <div style={{ display: 'flex', padding: '14px 30px', borderRadius: 999, background: '#fff', color: '#0f1222', fontSize: 34, fontWeight: 700 }}>{count}</div>
             </div>
-            <div style={{ display: 'flex', fontSize: 28, marginTop: 30, opacity: 0.7 }}>{env.siteName}</div>
+            <div style={{ display: 'flex', fontSize: 28, marginTop: 30, opacity: 0.7 }}>{siteName}</div>
           </div>
         </div>
       </div>

@@ -15,8 +15,8 @@ type Props = { params: Promise<{ locale: string }> };
 export const infoMetadata = (slug: InfoSlug) => async ({ params }: Props): Promise<Metadata> => {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const p = infoPage(slug, locale);
   const site = await getSite(locale);
+  const p = infoPage(slug, locale, site);
   return sitePageMeta(site, slug, locale, `/${slug}`, p.title, site.pages[slug]?.intro ?? p.intro);
 };
 
@@ -28,8 +28,8 @@ export const infoRoute = (slug: InfoSlug) => async function InfoRoute({ params }
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const m = t(locale);
-  const p = infoPage(slug, locale);
   const site = await getSite(locale);
+  const p = infoPage(slug, locale, site);
   const page = site.pages[slug];
   const paragraphs = page?.body?.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
   return (
