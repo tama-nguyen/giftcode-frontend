@@ -1,23 +1,23 @@
 import Link from 'next/link';
 import type { SiteContent } from '@/shared/api/public/site';
-import type { Hub } from '@/lib/hubs';
 import type { Locale, Messages } from '@/lib/i18n';
+import { cn } from '@/ui/lib/cn';
 import { BrandMark } from './brand-mark';
 import { CookieSettingsButton } from './cookie-settings-button';
+import type { FooterColumn } from './navigation';
 import { socialLinks } from './social-links';
 
 const link = 'inline-flex min-h-8 items-center text-left text-body text-fg-muted hover:text-fg hover:underline pointer-coarse:min-h-11';
 
-export function SiteFooter({ locale, m, hubs, site, needsConsent }: { locale: Locale; m: Messages; hubs: Hub[]; site: SiteContent; needsConsent: boolean }) {
+/** Written out, as Tailwind only sees whole class names. */
+const GRID = ['', 'lg:grid-cols-[1.6fr_1fr]', 'lg:grid-cols-[1.6fr_1fr_1fr]', 'lg:grid-cols-[1.6fr_1fr_1fr_1fr]', 'lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]'];
+
+export function SiteFooter({ locale, m, columns, site, needsConsent }: { locale: Locale; m: Messages; columns: FooterColumn[]; site: SiteContent; needsConsent: boolean }) {
   const socials = socialLinks(site.socials, m);
-  const columns = [
-    { title: m.explore, links: [['/games', m.allGames], ['/latest', m.latest], ['/trending', m.trending], ['/search', m.searchTitle], ['/submit', m.submit]] },
-    ...(hubs.length ? [{ title: m.genres, links: hubs.slice(0, 5).map((h) => [`/games/${h.slug}`, h.name]) }] : []),
-    { title: m.information, links: [['/about', m.about], ['/contact', m.contact], ['/privacy', m.privacy], ['/terms', m.terms], ['/disclaimer', m.disclaimer]] },
-  ];
+  const privacy = `/${locale}/privacy`;
   return (
     <footer className="border-t border-border bg-surface">
-      <div className="shell grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+      <div className={cn('shell grid gap-10 py-12 sm:grid-cols-2', GRID[columns.length])}>
         <div>
           <p className="flex items-center gap-2.5 font-bold tracking-tight"><BrandMark logoUrl={site.logoUrl} />{site.siteName}</p>
           {site.tagline && <p className="mt-3 max-w-xs text-body">{site.tagline}</p>}
@@ -35,11 +35,11 @@ export function SiteFooter({ locale, m, hubs, site, needsConsent }: { locale: Lo
           )}
         </div>
         {columns.map((c) => (
-          <nav key={c.title} aria-label={c.title}>
+          <nav key={c.key} aria-label={c.title}>
             <p className="mb-2 text-body font-semibold">{c.title}</p>
             <ul>
-              {c.links.map(([href, label]) => <li key={href}><Link href={`/${locale}${href}`} prefetch={false} className={link}>{label}</Link></li>)}
-              {c.title === m.information && needsConsent && <li><CookieSettingsButton label={m.cookieSettings} className={link} /></li>}
+              {c.links.map((l) => <li key={`${l.href} ${l.label}`}><Link href={l.href} prefetch={false} className={link} {...(l.external && { target: '_blank', rel: 'noopener' })}>{l.label}</Link></li>)}
+              {needsConsent && c.links.some((l) => l.href === privacy) && <li><CookieSettingsButton label={m.cookieSettings} className={link} /></li>}
             </ul>
           </nav>
         ))}

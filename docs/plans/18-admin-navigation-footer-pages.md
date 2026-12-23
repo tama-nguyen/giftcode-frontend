@@ -1,6 +1,6 @@
 # Plan 18: admin sửa sidebar, footer và nội dung các trang thông tin
 
-Trạng thái: **chờ duyệt** (lập 2026-12-23, chủ dự án yêu cầu). Phần API ở BE [13](../../../backend/docs/plans/13-banner-moves-and-site-navigation.md) mục B, C.
+Trạng thái: **đã làm** (duyệt và làm 2026-12-23). Phần API ở BE [13](../../../backend/docs/plans/13-banner-moves-and-site-navigation.md) mục B, C.
 
 ## Mục tiêu
 Owner tự sửa, không cần sửa code: mục và thứ tự trong sidebar, các cột link ở footer, và nội dung trang Giới thiệu, Liên hệ, Chính sách quyền riêng tư, Điều khoản sử dụng, Miễn trừ trách nhiệm.
@@ -70,6 +70,13 @@ Trang > Miễn trừ trách nhiệm
 - `## Tiêu đề` hiện thành đề mục. `<script>` hiện thành chữ. Link `javascript:` bị bỏ.
 - Hai người cùng sửa: người lưu sau nhận cảnh báo, không ghi đè im lặng.
 - 375px không cuộn ngang khi tên mục dài.
+
+## Khác với thiết kế ban đầu
+- Footer tối đa 4 cột, không phải 3, để thêm được một cột riêng cạnh ba cột có sẵn.
+- Tab menu không có khung xem trước. Lưu xong thì trang công khai đổi trong khoảng một phút.
+- Trên máy tính, footer ẩn nên các trang thông tin và liên kết riêng của footer hiện ở cuối sidebar. Miễn trừ trách nhiệm nay cũng hiện ở đó.
+- Trang chưa có nội dung ở một ngôn ngữ thì dùng chữ mặc định của ngôn ngữ đó, không lấy chữ của ngôn ngữ kia.
+- Tên file: `shared/rich-text/parse.ts`, `ui/rich-text.tsx`, `admin/site/name-dialog.tsx`, `footer-column-card.tsx`, `page-body.tsx`.
 
 ## Ngoài phạm vi
 Tạo trang mới có đường dẫn riêng (blog là plan 15), trình soạn thảo WYSIWYG, sửa màu và bố cục.

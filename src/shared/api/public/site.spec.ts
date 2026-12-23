@@ -30,6 +30,7 @@ describe('toSite', () => {
     expect(site.sections.map((s) => s.key)).toEqual(['latest', 'trending']);
     expect(site.pages.about).toMatchObject({ title: 'About us', description: null, body: 'One\n\nTwo' });
     expect(site.spotlights[0]).toMatchObject({ id: '1', activeCodeCount: 0 });
+    expect(site.navigation.sidebar).toEqual([{ key: 'home', url: null, label: 'Start' }]);
     expect(site.tracking).toMatchObject({ adsId: 'AW-123456', adsLabel: 'abcdef', gaId: env.gaId });
   });
 });

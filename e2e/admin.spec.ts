@@ -250,6 +250,27 @@ test('admin: a banner is dragged to a slot of another page, trades places, and c
   }
 });
 
+test('admin: a renamed menu link reaches the public site, and a required page cannot be hidden', async ({ page }) => {
+  await login(page);
+  const headers = await apiLogin(page.request);
+  const { navigation } = (await (await page.request.get('/admin-api/site')).json()) as { navigation: { sidebar: unknown[]; footer: unknown[] } };
+  try {
+    await page.goto('/admin/site?tab=menus');
+    await page.getByRole('list', { name: 'Menu bên trái' }).getByRole('button', { name: 'Sửa Đang hot' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Sửa liên kết' });
+    await dialog.getByLabel('Tên (Tiếng Việt)').fill('E2E hot');
+    await dialog.getByRole('button', { name: 'Xong' }).click();
+    await expect(page.getByRole('switch', { name: 'Hiện Chính sách quyền riêng tư' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Lưu thay đổi' }).filter({ visible: true }).click();
+    await toast(page, 'Đã lưu.');
+    await expect(async () => {
+      expect(await (await page.request.get('/vi/about')).text()).toContain('E2E hot');
+    }).toPass({ timeout: 60_000, intervals: [1000] });
+  } finally {
+    await page.request.put('/admin-api/site/navigation', { headers, data: { sidebar: navigation.sidebar, footer: navigation.footer } });
+  }
+});
+
 test('admin: workers view shows a live worker and can run a maintenance job', async ({ page }) => {
   await login(page);
   await page.goto('/admin/workers');

@@ -1,4 +1,5 @@
 import { useAdminI18n, type AdminLocale } from '../i18n';
+import type { ColumnKey, NavKey } from '@/shared/api/admin/navigation';
 import type { PageKey, SectionKey, SocialKind } from '@/shared/api/admin/site';
 
 const SOCIAL: Record<SocialKind, string> = { facebook: 'Facebook', x: 'X', youtube: 'YouTube', tiktok: 'TikTok', discord: 'Discord', telegram: 'Telegram', instagram: 'Instagram', other: 'Khác' };
@@ -8,7 +9,7 @@ const vi = {
   description: 'Thương hiệu, trang chủ, chữ trên từng trang và mã đo lượt truy cập. Trang công khai cập nhật sau khi lưu, thường dưới một phút.',
   ownerOnly: 'Chỉ owner được xem mục này',
   ownerOnlyText: 'Editor nhập và duyệt code; nội dung trang do owner quản lý.',
-  tabs: { brand: 'Thương hiệu', home: 'Trang chủ', pages: 'Trang', tracking: 'Đo lượt truy cập' },
+  tabs: { brand: 'Thương hiệu', home: 'Trang chủ', menus: 'Menu và chân trang', pages: 'Trang', tracking: 'Đo lượt truy cập' },
   save: 'Lưu thay đổi', saved: 'Đã lưu.', unsaved: 'Có thay đổi chưa lưu', undo: 'Hoàn tác',
   stale: 'Người khác vừa lưu nội dung trang', staleText: 'Thay đổi của bạn chưa được lưu. Tải lại để lấy bản mới nhất; những ô người kia đã đổi sẽ hiện theo bản của họ, rồi bạn lưu lại.', reload: 'Tải lại',
   langs: { vi: 'Tiếng Việt', en: 'English' },
@@ -42,8 +43,19 @@ const vi = {
   pages: {
     pick: 'Trang', card: 'Nội dung trang', cardText: 'Tiêu đề và mô tả hiện trên công cụ tìm kiếm; phần còn lại hiện trên trang. Để trống thì dùng chữ mặc định.',
     name: { home: 'Trang chủ', games: 'Danh sách game', latest: 'Code mới nhất', trending: 'Đang thịnh hành', search: 'Tìm kiếm', submit: 'Gửi code', about: 'Giới thiệu', contact: 'Liên hệ', privacy: 'Chính sách riêng tư', terms: 'Điều khoản', disclaimer: 'Miễn trừ trách nhiệm' } satisfies Record<PageKey, string>,
-    title: 'Tiêu đề SEO', description: 'Mô tả SEO', heading: 'Tiêu đề trên trang', intro: 'Đoạn mở đầu', body: 'Nội dung', bodyHint: "Dòng trống tách đoạn, '## Tiêu đề' là đề mục, dòng bắt đầu bằng '- ' là danh sách.",
+    title: 'Tiêu đề SEO', description: 'Mô tả SEO', heading: 'Tiêu đề trên trang', intro: 'Đoạn mở đầu', body: 'Nội dung', bodyHint: "Dòng trống tách đoạn, '## Tiêu đề' là đề mục, dòng bắt đầu bằng '- ' là danh sách, [chữ](https://…) là liên kết.", privacyHint: 'Phần cookie và dịch vụ Google luôn được trang tự thêm ở cuối theo mã đo đang bật.',
+    copyDefault: 'Chép chữ mặc định để sửa', clearBody: 'Dùng lại chữ mặc định', preview: 'Xem trước', hidePreview: 'Ẩn xem trước',
     og: 'Ảnh chia sẻ của trang', ogHint: 'Để trống thì dùng ảnh mặc định.', save: 'Lưu trang',
+  },
+  menus: {
+    sidebar: 'Menu bên trái', sidebarText: 'Kéo để đổi thứ tự. Menu trên điện thoại dùng cùng danh sách này. Đổi ngôn ngữ và giao diện luôn nằm cuối menu.',
+    footer: 'Chân trang', footerText: 'Tối đa 4 cột, mỗi cột 8 liên kết. Trên máy tính, các trang thông tin và liên kết riêng hiện ở cuối menu bên trái.',
+    kind: { home: 'Trang chủ', games: 'Game', latest: 'Code mới nhất', trending: 'Đang hot', genre: 'Nhóm thể loại', theme: 'Nhóm chủ đề', ecosystem: 'Nhóm hệ game', search: 'Tìm kiếm', submit: 'Gửi code', about: 'Giới thiệu', contact: 'Liên hệ', privacy: 'Chính sách quyền riêng tư', terms: 'Điều khoản sử dụng', disclaimer: 'Miễn trừ trách nhiệm' } satisfies Record<NavKey, string>,
+    column: { explore: 'Khám phá', genres: 'Thể loại', information: 'Thông tin' } satisfies Record<ColumnKey, string>,
+    genresText: 'Tự lấy 5 thể loại nhiều game nhất.', required: 'Bắt buộc hiện',
+    addLink: 'Thêm liên kết', editLink: 'Sửa liên kết', ownLink: 'Liên kết riêng', newLink: 'Liên kết mới', addColumn: 'Thêm cột', editColumn: 'Sửa cột', ownColumn: 'Cột riêng', newColumn: 'Cột mới',
+    name: 'Tên', emptyName: (name: string) => `Để trống thì dùng tên mặc định "${name}".`, url: 'Đường dẫn', urlHint: 'https://… hoặc một trang của web này, ví dụ /games/roblox. Không nhận link cờ bạc, cá cược.', urlError: 'Dùng https:// hoặc đường dẫn bắt đầu bằng một dấu /', apply: 'Xong', reset: 'Về mặc định',
+    show: (name: string) => `Hiện ${name}`, edit: (name: string) => `Sửa ${name}`, remove: (name: string) => `Xóa ${name}`, before: (name: string) => `Đưa cột ${name} lên trước`, after: (name: string) => `Đưa cột ${name} ra sau`,
   },
   tracking: {
     title: 'Mã đo lượt truy cập', text: 'Các thẻ chỉ được tải sau khi khách đồng ý cookie. Để trống ô nào thì tắt thẻ đó.',
@@ -65,7 +77,7 @@ const en: SiteCopy = {
   description: 'Brand, home page, page texts and visitor tracking ids. The public site updates after saving, usually within a minute.',
   ownerOnly: 'Owners only',
   ownerOnlyText: 'Editors add and review codes; site content is managed by the owner.',
-  tabs: { brand: 'Brand', home: 'Home page', pages: 'Pages', tracking: 'Tracking' },
+  tabs: { brand: 'Brand', home: 'Home page', menus: 'Menus and footer', pages: 'Pages', tracking: 'Tracking' },
   save: 'Save changes', saved: 'Saved.', unsaved: 'Unsaved changes', undo: 'Discard',
   stale: 'Someone else saved the site content', staleText: 'Your change was not saved. Reload to get the latest version; fields they changed show their values, then save again.', reload: 'Reload',
   langs: { vi: 'Tiếng Việt', en: 'English' },
@@ -99,8 +111,19 @@ const en: SiteCopy = {
   pages: {
     pick: 'Page', card: 'Page content', cardText: 'Title and description appear in search engines; the rest appears on the page. Empty fields use the default text.',
     name: { home: 'Home', games: 'Games', latest: 'Latest codes', trending: 'Trending', search: 'Search', submit: 'Submit a code', about: 'About', contact: 'Contact', privacy: 'Privacy', terms: 'Terms', disclaimer: 'Disclaimer' },
-    title: 'SEO title', description: 'SEO description', heading: 'Page heading', intro: 'Intro', body: 'Body', bodyHint: "A blank line separates paragraphs, '## Title' is a heading, lines starting with '- ' form a list.",
+    title: 'SEO title', description: 'SEO description', heading: 'Page heading', intro: 'Intro', body: 'Body', bodyHint: "A blank line separates paragraphs, '## Title' is a heading, lines starting with '- ' form a list, [text](https://…) is a link.", privacyHint: 'The section on cookies and Google services is always added at the end, from the tracking ids that are on.',
+    copyDefault: 'Start from the default text', clearBody: 'Use the default text again', preview: 'Preview', hidePreview: 'Hide preview',
     og: 'Page share image', ogHint: 'Left empty, the default image is used.', save: 'Save page',
+  },
+  menus: {
+    sidebar: 'Side menu', sidebarText: 'Drag to reorder. The phone menu uses the same list. Language and appearance always come last.',
+    footer: 'Footer', footerText: 'Up to 4 columns of 8 links. On desktop, information pages and your own links appear at the foot of the side menu.',
+    kind: { home: 'Home', games: 'Games', latest: 'Latest codes', trending: 'Trending', genre: 'Genre group', theme: 'Theme group', ecosystem: 'Platform group', search: 'Search', submit: 'Submit a code', about: 'About', contact: 'Contact', privacy: 'Privacy policy', terms: 'Terms of use', disclaimer: 'Disclaimer' },
+    column: { explore: 'Explore', genres: 'Genres', information: 'Information' },
+    genresText: 'Takes the 5 genres with the most games.', required: 'Always shown',
+    addLink: 'Add link', editLink: 'Edit link', ownLink: 'Your own link', newLink: 'New link', addColumn: 'Add column', editColumn: 'Edit column', ownColumn: 'Your own column', newColumn: 'New column',
+    name: 'Name', emptyName: (name) => `Left empty, the default name "${name}" is used.`, url: 'Address', urlHint: 'https://… or a page of this site, such as /games/roblox. No gambling links.', urlError: 'Use https:// or a path starting with one /', apply: 'Done', reset: 'Use defaults',
+    show: (name) => `Show ${name}`, edit: (name) => `Edit ${name}`, remove: (name) => `Remove ${name}`, before: (name) => `Move column ${name} earlier`, after: (name) => `Move column ${name} later`,
   },
   tracking: {
     title: 'Visitor tracking ids', text: 'Tags load only after the visitor accepts cookies. An empty field turns that tag off.',

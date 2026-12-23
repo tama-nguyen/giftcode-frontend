@@ -18,12 +18,13 @@ import { LoadError } from '../shared/states';
 import { useMe } from '../shell/admin-shell';
 import { BrandTab } from './brand-tab';
 import { useSiteCopy } from './copy';
+import { NavigationTab } from './navigation-tab';
 import { PagesTab } from './pages-tab';
 import { SectionsCard } from './sections-card';
 import { SlidesCard } from './slides-card';
 import { TrackingTab } from './tracking-tab';
 
-const TABS = ['brand', 'home', 'pages', 'tracking'] as const;
+const TABS = ['brand', 'home', 'menus', 'pages', 'tracking'] as const;
 type TabKey = (typeof TABS)[number];
 
 export function SitePage() {
@@ -64,7 +65,8 @@ function SiteOwnerView() {
                 <SectionsCard profile={data.profile} onSaved={reload} onStale={onStale} />
               </VStack>
             </div>
-            <div id="site-pages" role="tabpanel" hidden={tab !== 'pages'}><PagesTab pages={data.pages} current={pageKey} onPick={(k) => go('pages', k)} onSaved={reload} /></div>
+            <div id="site-menus" role="tabpanel" hidden={tab !== 'menus'}><NavigationTab navigation={data.navigation} defaults={data.defaultNavigation} onSaved={reload} onStale={onStale} /></div>
+            <div id="site-pages" role="tabpanel" hidden={tab !== 'pages'}><PagesTab pages={data.pages} site={{ siteName: data.profile.siteName, contactEmail: data.profile.contactEmail, tracking: { gaId: data.tracking.ga4MeasurementId, adsId: data.tracking.googleAdsId, gtmId: data.tracking.gtmContainerId } }} current={pageKey} onPick={(k) => go('pages', k)} onSaved={reload} onStale={onStale} /></div>
             <div id="site-tracking" role="tabpanel" hidden={tab !== 'tracking'}><TrackingTab tracking={data.tracking} onSaved={reload} /></div>
           </>
         )}

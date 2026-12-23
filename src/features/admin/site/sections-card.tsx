@@ -7,20 +7,20 @@ import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack';
 import { Switch } from '@astryxdesign/core/Switch';
 import { Text } from '@astryxdesign/core/Text';
 import { Fragment } from 'react';
-import { type HomeSection, type SiteProfile } from '@/shared/api/admin/site';
+import { saveProfile as sendProfile, type HomeSection, type SiteProfile } from '@/shared/api/admin/site';
 import { ChevronDown } from '@/ui/icons/lucide';
 import { Panel } from '@/ui/panel';
 import { useSiteCopy } from './copy';
 import { moved } from './rules';
 import { SaveBar } from './save-bar';
 import { useDraft } from './use-draft';
-import { useProfileSave } from './use-profile-save';
+import { useStaleSave } from './use-stale-save';
 
 /** Order, visibility and size of the home page blocks. Saved through the profile, which is sent whole. */
 export function SectionsCard({ profile, onSaved, onStale }: { profile: SiteProfile; onSaved: () => Promise<void>; onStale: () => void }) {
   const c = useSiteCopy();
   const draft = useDraft<{ sections: HomeSection[] }>({ sections: profile.homeSections });
-  const { save: saveProfile, busy } = useProfileSave(onSaved, onStale);
+  const { save: saveProfile, busy } = useStaleSave(sendProfile, onSaved, onStale);
   const { sections } = draft.value;
   const change = (index: number, part: Partial<HomeSection>) => draft.patch({ sections: sections.map((s, i) => (i === index ? { ...s, ...part } : s)) });
   const save = () => saveProfile({ ...profile, homeSections: sections });

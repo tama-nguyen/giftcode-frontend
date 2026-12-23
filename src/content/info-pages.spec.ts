@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { consentSection, infoPage } from './info-pages';
+import { consentSection, editableText, infoBody, infoPage } from './info-pages';
 
 const none = { gaId: '', adsId: '', gtmId: '' };
 const text = (s: { body: string[] }) => s.body.join(' ');
@@ -43,5 +43,23 @@ describe('removal requests', () => {
     const body = infoPage('disclaimer', 'vi', { siteName: 'S', tracking: none }).sections.flatMap((s) => s.body).join(' ');
     expect(body).toContain('trang Liên hệ');
     expect(body).not.toContain('@');
+  });
+});
+
+describe('the owner\'s own text', () => {
+  const site = { siteName: 'S', tracking: { gaId: 'G-1', adsId: '', gtmId: '' } };
+
+  it('replaces the built-in text, but the privacy page keeps saying what Google loads', () => {
+    expect(infoBody('about', 'en', site, 'Mine')).toBe('Mine');
+    const privacy = infoBody('privacy', 'en', site, 'Mine');
+    expect(privacy).toMatch(/^Mine\n\n## Cookies and Google services/);
+    expect(privacy).toContain('Google Analytics');
+  });
+
+  it('starts from the built-in text, without the part the site adds itself', () => {
+    const text = editableText('privacy', 'en', site);
+    expect(text).toContain('## When you copy a code or search');
+    expect(text).toContain('- Your light or dark choice.');
+    expect(text).not.toContain('Google Analytics');
   });
 });

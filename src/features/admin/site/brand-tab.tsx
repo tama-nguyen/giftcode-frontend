@@ -1,6 +1,6 @@
 'use client';
 
-import { SITE_LOCALES, type SiteProfile } from '@/shared/api/admin/site';
+import { saveProfile as sendProfile, SITE_LOCALES, type SiteProfile } from '@/shared/api/admin/site';
 import { Panel } from '@/ui/panel';
 import { PageSections, SettingsSection } from '../shared/page-section';
 import { useSiteCopy } from './copy';
@@ -10,7 +10,7 @@ import { validEmail, validHttpsUrl, validImageUrl } from './rules';
 import { SaveBar } from './save-bar';
 import { SocialsField } from './socials-field';
 import { useDraft } from './use-draft';
-import { useProfileSave } from './use-profile-save';
+import { useStaleSave } from './use-stale-save';
 
 /** Brand, contact, social links and the site-wide lines. The home sections are left as saved. */
 export function BrandTab({ profile, onSaved, onStale }: { profile: SiteProfile; onSaved: () => Promise<void>; onStale: () => void }) {
@@ -18,7 +18,7 @@ export function BrandTab({ profile, onSaved, onStale }: { profile: SiteProfile; 
   // the version stays out of the draft, or saving the other card would throw away what is being typed here
   const { homeSections, updatedAt, ...brand } = profile;
   const draft = useDraft(brand);
-  const { save: saveProfile, busy } = useProfileSave(onSaved, onStale);
+  const { save: saveProfile, busy } = useStaleSave(sendProfile, onSaved, onStale);
   const v = draft.value;
   const nameOk = v.siteName.trim().length >= 2;
   const canSave = nameOk && validEmail(v.contactEmail) && validImageUrl(v.logoUrl) && validImageUrl(v.ogImageUrl) && v.socials.every((s) => validHttpsUrl(s.url));

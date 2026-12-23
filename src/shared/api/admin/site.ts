@@ -3,6 +3,7 @@
 import type { Schemas } from '../types';
 import { ApiError } from './client';
 import { adminApi, unwrap } from './http';
+import { toNavigation, type Navigation } from './navigation';
 
 export const SITE_LOCALES = ['vi', 'en'] as const;
 export type SiteLocale = (typeof SITE_LOCALES)[number];
@@ -34,7 +35,7 @@ export type SiteProfile = {
   updatedAt: string | null;
 };
 export type Tracking = { ga4MeasurementId: string; googleAdsId: string; googleAdsLabel: string; gtmContainerId: string };
-export type SitePage = { key: PageKey; ogImageUrl: string; translations: Localized<PageTexts> };
+export type SitePage = { key: PageKey; ogImageUrl: string; translations: Localized<PageTexts>; updatedAt: string | null };
 export type SpotlightInput = {
   gameId: string;
   imageUrl: string;
@@ -46,7 +47,7 @@ export type SpotlightInput = {
   endsAt: string | null;
 };
 export type Spotlight = SpotlightInput & { id: string };
-export type SiteContent = { profile: SiteProfile; tracking: Tracking; pages: SitePage[]; spotlights: Spotlight[] };
+export type SiteContent = { profile: SiteProfile; tracking: Tracking; navigation: Navigation; defaultNavigation: Navigation; pages: SitePage[]; spotlights: Spotlight[] };
 
 function localized<T extends Record<string, string>>(raw: Record<string, object> | undefined, fields: readonly (keyof T & string)[]): Localized<T> {
   const one = (locale: SiteLocale) => {
@@ -72,6 +73,7 @@ const toPage = (p: Schemas['PageResponse']): SitePage => ({
   key: p.key,
   ogImageUrl: p.ogImageUrl ?? '',
   translations: localized<PageTexts>(p.translations, ['title', 'description', 'heading', 'intro', 'body']),
+  updatedAt: p.updatedAt,
 });
 
 const toSpotlight = (s: Schemas['SpotlightResponse']): Spotlight => ({
@@ -89,6 +91,8 @@ const toSpotlight = (s: Schemas['SpotlightResponse']): Spotlight => ({
 export const toSiteContent = (data: Schemas['SiteContentResponse']): SiteContent => ({
   profile: toProfile(data.profile),
   tracking: { ...data.tracking },
+  navigation: toNavigation(data.navigation, data.navigation.updatedAt),
+  defaultNavigation: toNavigation(data.defaultNavigation, null),
   pages: data.pages.map(toPage),
   spotlights: data.spotlights.map(toSpotlight),
 });
@@ -112,11 +116,11 @@ export async function saveProfile(p: SiteProfile): Promise<void> {
   unwrap(await adminApi.PUT('/api/v1/admin/site/profile', { body }));
 }
 
-/** The profile was saved by somebody else after it was read here. */
-export const isStaleProfile = (e: unknown): boolean => e instanceof ApiError && (e.body as { error?: { code?: string } } | null)?.error?.code === 'stale_profile';
+/** Somebody else saved it after it was read here. */
+export const isStale = (e: unknown): boolean => e instanceof ApiError && ['stale_profile', 'stale_page'].includes((e.body as { error?: { code?: string } } | null)?.error?.code ?? '');
 
 export async function savePage(page: SitePage): Promise<void> {
-  const body: Schemas['SavePageRequest'] = { translations: page.translations, ogImageUrl: page.ogImageUrl.trim() || null };
+  const body: Schemas['SavePageRequest'] = { translations: page.translations, ogImageUrl: page.ogImageUrl.trim() || null, expectedUpdatedAt: page.updatedAt };
   unwrap(await adminApi.PUT('/api/v1/admin/site/pages/{page_key}', { params: { path: { page_key: page.key } }, body }));
 }
 

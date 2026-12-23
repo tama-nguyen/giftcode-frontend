@@ -7,6 +7,7 @@ import { GoogleTags } from '@/features/site/google-tags';
 import { SiteFooter } from '@/features/site/site-footer';
 import { PublicSideNav } from '@/features/site/public-side-nav';
 import { SiteHeader } from '@/features/site/site-header';
+import { footerColumns, mobileLinks, sidebarEntries, sidebarRuns, smallPrint } from '@/features/site/navigation';
 import { socialLinks } from '@/features/site/social-links';
 import { VStack } from '@astryxdesign/core/VStack';
 import { getAllGames } from '@/shared/api/public/catalog';
@@ -37,7 +38,12 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const [games, site] = await Promise.all([getAllGames(locale).catch(() => []), getSite(locale)]);
   const hubs = hubsFrom(games, locale);
   const groupLabels = { genre: m.genres, theme: m.navThemes, ecosystem: m.navEcosystems };
-  const navGroups = hubGroups(hubs).map((g) => ({ key: g.key, label: groupLabels[g.key], more: g.more, items: g.hubs.map((h) => ({ href: `/${locale}/games/${h.slug}`, name: h.name })) }));
+  const nav = site.navigation;
+  const menu = sidebarEntries(nav, locale, m);
+  const hubLink = (h: { slug: string; name: string }) => ({ href: `/${locale}/games/${h.slug}`, name: h.name });
+  const anime = hubs.some((h) => h.slug === ANIME) ? { key: null, href: `/${locale}/games/${ANIME}`, label: m.animeTitle, external: false } : null;
+  const ownGroupName = (key: string) => menu.find((e) => e.kind === 'group' && e.key === key)?.label;
+  const navGroups = hubGroups(hubs).map((g) => ({ key: g.key, label: ownGroupName(g.key) ?? groupLabels[g.key], more: g.more, items: g.hubs.map(hubLink) }));
   const { gaId, adsId, gtmId } = site.tracking;
   const asksConsent = needsConsent(gaId, adsId, gtmId);
   return (
@@ -47,18 +53,18 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <AstryxProviders locale={locale}>
         <div className="flex min-h-dvh flex-col">
         <a href="#main" className="sr-only rounded-control bg-fg px-4 py-2 font-semibold text-canvas focus:not-sr-only focus:z-overlay focus:fixed focus:left-4 focus:top-3">{m.skip}</a>
-        <SiteHeader locale={locale} m={m} siteName={site.siteName} logoUrl={site.logoUrl} animeHref={hubs.some((h) => h.slug === ANIME) ? `/${locale}/games/${ANIME}` : null} />
+        <SiteHeader locale={locale} m={m} siteName={site.siteName} logoUrl={site.logoUrl} links={mobileLinks(menu, anime)} />
         {/* TapTap's frame: a left rail on desktop beside the page; the footer stays for phones and crawlers */}
         <div className="flex-1 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
           <aside className="max-lg:hidden">
             <span className="sticky top-16 block h-[calc(100dvh-4rem)]">
-              <PublicSideNav asksConsent={asksConsent} locale={locale} otherLocale={LOCALES.find((l) => l !== locale)!} groups={navGroups}
-                labels={{ home: m.home, games: m.games, latest: m.latest, trending: m.trending, browse: m.browse, viewAll: m.viewAll, language: m.language, appearance: m.appearance, about: m.about, contact: m.contact, privacy: m.privacy, terms: m.terms, siteName: site.siteName, cookieSettings: m.cookieSettings }} socials={socialLinks(site.socials, m)} />
+              <PublicSideNav asksConsent={asksConsent} locale={locale} otherLocale={LOCALES.find((l) => l !== locale)!} runs={sidebarRuns(menu)} groups={navGroups} small={smallPrint(nav, locale, m)}
+                labels={{ menu: m.menu, browse: m.browse, viewAll: m.viewAll, language: m.language, appearance: m.appearance, siteName: site.siteName, cookieSettings: m.cookieSettings }} socials={socialLinks(site.socials, m)} />
             </span>
           </aside>
           <VStack gap={0} className="min-w-0">
             <main id="main" className="flex-1">{children}</main>
-            <span className="lg:hidden"><SiteFooter locale={locale} m={m} hubs={hubs} site={site} needsConsent={asksConsent} /></span>
+            <span className="lg:hidden"><SiteFooter locale={locale} m={m} columns={footerColumns(nav, hubs.slice(0, 5).map(hubLink), locale, m)} site={site} needsConsent={asksConsent} /></span>
           </VStack>
         </div>
         {asksConsent && (

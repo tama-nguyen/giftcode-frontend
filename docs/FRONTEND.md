@@ -44,7 +44,7 @@ Bản dựng đầu dùng component Astryx nhưng tự vẽ phần còn lại b�
 
 Bản phẳng hoàn toàn bị chê "nhạt". Bản thêm chip màu, đếm ngược, aurora và thẻ nghiêng 3D bị chê "rối, chả có gì đặc sắc". Chủ dự án chọn lấy TapTap (taptap.io) làm mẫu, còn dòng code thì theo Prydwen. Nguyên tắc: **cái đặc sắc là ảnh thật của game, giao diện quanh nó phải gọn**.
 
-1. **Khung trang:** như TapTap. Desktop có thanh điều hướng dọc bên trái (`SideNav` của Astryx: trang chủ, game, code mới, đang hot; rồi mục "Khám phá" gồm ba nhóm gập được là Thể loại (mở sẵn), Chủ đề, Hệ game, mỗi nhóm tối đa 6 mục và link "Xem tất cả"; cuối là ngôn ngữ, giao diện). Header có logo, ô tìm kiếm rộng ở giữa và một nút chính. Điện thoại giữ menu ở header và footer.
+1. **Khung trang:** như TapTap. Desktop có thanh điều hướng dọc bên trái (`SideNav` của Astryx: trang chủ, game, code mới, đang hot; rồi mục "Khám phá" gồm ba nhóm gập được là Thể loại (mở sẵn), Chủ đề, Hệ game, mỗi nhóm tối đa 6 mục và link "Xem tất cả"; cuối là ngôn ngữ, giao diện). Owner đổi thứ tự, tên, ẩn và thêm link ở "Nội dung trang > Menu và chân trang"; `features/site/navigation.ts` đổi cấu hình đó thành link cho sidebar, menu điện thoại và footer. Trên đây là mặc định. Header có logo, ô tìm kiếm rộng ở giữa và một nút chính. Điện thoại giữ menu ở header và footer.
 2. **Mặc định tối:** trang công khai mở ở chế độ tối (`publicBootScript`); người đọc chọn sáng thì giữ lựa chọn đó. Admin vẫn theo hệ điều hành.
 3. **Hai lớp nền:** khung ngoài và mục bên trong luôn khác nền. Hoặc khung ngoài trong suốt trên nền trang và mỗi mục là `Card` nổi lên, hoặc khung ngoài là `Card variant="muted"` và mục bên trong là `Card` thường. Các mục cách nhau bằng khoảng trống, không dùng đường kẻ để chia một mảng nền liền.
 4. **Thẻ game:** ảnh bìa 16:9 bo góc, bên dưới là tên đậm cỡ lớn với thể loại và nhà phát triển, bên phải là số code còn hạn cỡ lớn màu thương hiệu (chỗ TapTap đặt điểm số). Lưới tối đa 3 cột. Game chưa có ảnh bìa thì hiện icon lớn trên `Card` có `variant` màu, chọn theo slug.
@@ -128,6 +128,7 @@ Trang chủ / Google ─▶ Danh sách game (tìm, lọc) ─▶ Trang game ─�
 - Không đặt quảng cáo giữa các code còn dùng được.
 - Quảng cáo cách nút Copy ít nhất 32px.
 - Trang không có code thì không có quảng cáo.
+- Owner kéo banner giữa các ô có sẵn ở màn Quảng cáo (`features/admin/ads/slot-board.tsx`). Thêm một ô mới phải khai báo ở `ad-slots.ts`, ở trang công khai và ở `ads/domain/slots.py` của backend.
 - Có banner đồng ý cookie (Consent Mode v2) và `/ads.txt`.
 
 ### 4.5 SEO

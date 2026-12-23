@@ -5,12 +5,97 @@
     "ogImageUrl": "/media/2026-12/og.png",
     "contactEmail": null,
     "operatorName": "Hub",
-    "socials": [{ "kind": "discord", "url": "https://discord.gg/example" }],
-    "texts": { "vi": { "tagline": "Code mới mỗi ngày", "footerNote": null } },
-    "homeSections": [{ "key": "latest", "enabled": false, "limit": 12 }],
+    "socials": [
+      {
+        "kind": "discord",
+        "url": "https://discord.gg/example"
+      }
+    ],
+    "texts": {
+      "vi": {
+        "tagline": "Code mới mỗi ngày",
+        "footerNote": null
+      }
+    },
+    "homeSections": [
+      {
+        "key": "latest",
+        "enabled": false,
+        "limit": 12
+      }
+    ],
     "updatedAt": "2026-12-22T00:00:00.000Z"
   },
-  "tracking": { "ga4MeasurementId": "G-TEST1234", "googleAdsId": "", "googleAdsLabel": "", "gtmContainerId": "" },
-  "pages": [{ "key": "home", "translations": { "en": { "title": "Home", "description": null, "heading": null, "intro": null, "body": null } }, "ogImageUrl": null, "updatedAt": null }],
-  "spotlights": [{ "id": "7", "position": 0, "gameId": null, "imageUrl": "https://img.example/a.jpg", "logoUrl": null, "texts": { "vi": { "kicker": null, "title": "Sự kiện", "description": null, "ctaLabel": null } }, "ctaUrl": null, "enabled": true, "startsAt": null, "endsAt": null }]
+  "tracking": {
+    "ga4MeasurementId": "G-TEST1234",
+    "googleAdsId": "",
+    "googleAdsLabel": "",
+    "gtmContainerId": ""
+  },
+  "pages": [
+    {
+      "key": "home",
+      "translations": {
+        "en": {
+          "title": "Home",
+          "description": null,
+          "heading": null,
+          "intro": null,
+          "body": null
+        }
+      },
+      "ogImageUrl": null,
+      "updatedAt": null
+    }
+  ],
+  "spotlights": [
+    {
+      "id": "7",
+      "position": 0,
+      "gameId": null,
+      "imageUrl": "https://img.example/a.jpg",
+      "logoUrl": null,
+      "texts": {
+        "vi": {
+          "kicker": null,
+          "title": "Sự kiện",
+          "description": null,
+          "ctaLabel": null
+        }
+      },
+      "ctaUrl": null,
+      "enabled": true,
+      "startsAt": null,
+      "endsAt": null
+    }
+  ],
+  "navigation": {
+    "sidebar": [
+      {
+        "key": "home",
+        "url": null,
+        "enabled": true,
+        "labels": {
+          "vi": "",
+          "en": ""
+        }
+      }
+    ],
+    "footer": [],
+    "updatedAt": "2026-12-22T00:00:00.000Z"
+  },
+  "defaultNavigation": {
+    "sidebar": [
+      {
+        "key": "home",
+        "url": null,
+        "enabled": true,
+        "labels": {
+          "vi": "",
+          "en": ""
+        }
+      }
+    ],
+    "footer": []
+  }
 }

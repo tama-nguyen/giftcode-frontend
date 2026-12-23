@@ -5,7 +5,9 @@ import { env } from '@/lib/env';
  * Trust pages. They describe what the code in this repository does today (checked against apps/api and lib/consent.ts).
  * Change the behaviour, change the text, and move `updated`.
  */
-export type InfoSlug = 'about' | 'contact' | 'disclaimer' | 'privacy' | 'terms';
+export const INFO_SLUGS = ['about', 'contact', 'disclaimer', 'privacy', 'terms'] as const;
+export type InfoSlug = (typeof INFO_SLUGS)[number];
+export const isInfoSlug = (key: string): key is InfoSlug => (INFO_SLUGS as readonly string[]).includes(key);
 export interface InfoSection { title: string; body: string[]; list?: string[] }
 export interface InfoPage { title: string; intro: string; sections: InfoSection[] }
 
@@ -152,3 +154,22 @@ const en = (name: string, consent: InfoSection, removal: InfoSection): Record<In
 });
 
 export const infoPage = (slug: InfoSlug, locale: Locale, site: InfoSite): InfoPage => ({ vi, en })[locale](site.siteName, consentSection(locale, site), takedown(locale, site.contactEmail))[slug];
+
+/** Sections in the markup of shared/rich-text/parse.ts, which both the page and the admin's text box read. */
+export const sectionsText = (sections: InfoSection[]) =>
+  sections.map((s) => [`## ${s.title}`, ...s.body, ...(s.list ? [s.list.map((x) => `- ${x}`).join('\n')] : [])].join('\n\n')).join('\n\n');
+
+/**
+ * The built-in body for the owner to start from. The privacy page leaves out the Google section: the site
+ * always adds it from the tools that are on, so the policy cannot say something else.
+ */
+export function editableText(slug: InfoSlug, locale: Locale, site: InfoSite): string {
+  const { title } = consentSection(locale, site);
+  return sectionsText(infoPage(slug, locale, site).sections.filter((s) => s.title !== title));
+}
+
+/** What the page shows: the owner's body when there is one, else the built-in text. */
+export function infoBody(slug: InfoSlug, locale: Locale, site: InfoSite, own: string | null | undefined): string {
+  if (!own) return sectionsText(infoPage(slug, locale, site).sections);
+  return slug === 'privacy' ? `${own}\n\n${sectionsText([consentSection(locale, site)])}` : own;
+}
