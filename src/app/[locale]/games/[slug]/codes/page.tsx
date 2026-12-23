@@ -9,6 +9,8 @@ import { Text } from '@astryxdesign/core/Text';
 import { Token } from '@astryxdesign/core/Token';
 import { VStack } from '@astryxdesign/core/VStack';
 import { AdSlot } from '@/features/site/ad-slot';
+import { afterCopyPartner } from '@/features/site/partner-view';
+import { SponsorCard } from '@/features/site/sponsor-card';
 import { toGameCardView } from '@/entities/game/model/game-card';
 import { rowFromPublic } from '@/features/site/code-row';
 import { CodeList, NoLiveCodes, NoMatch } from '@/features/game/code-list';
@@ -22,7 +24,7 @@ import { ListPager } from '@/features/site/list-pager';
 import { codeQueryString, isVariant, parseCodeQuery } from '@/features/game/model/query';
 import { getAds, getGame, NO_ADS, resolveSlug } from '@/shared/api/public/catalog';
 import { getSite } from '@/shared/api/public/site';
-import { env } from '@/lib/env';
+import { env, needsConsent } from '@/lib/env';
 import { formatDate } from '@/lib/format';
 import { fill, isLocale, t } from '@/lib/i18n';
 import { alternates, gameLd, gameModified, gamePageTitle, jsonLd, url } from '@/lib/seo';
@@ -80,16 +82,18 @@ export default async function GameCodes({ params, searchParams }: Props) {
   const m = t(locale);
   const query = parseCodeQuery(await searchParams);
   const live = g.codes.live.length;
-  const [view, expiredCount, allCount, ads] = await Promise.all([
+  const [view, expiredCount, allCount, ads, { tracking }] = await Promise.all([
     loadView(g, query, locale),
     countFor(slug, 'expired', locale),
     countFor(slug, 'all', locale),
     // no ads on a page without codes, whatever the API says
     g.adsEnabled && live > 0 ? getAds('game_detail', locale) : Promise.resolve(NO_ADS),
+    getSite(locale),
   ]);
   // eslint-disable-next-line react-hooks/purity -- a server component renders once per request; this time is part of that response
   const now = Date.now();
   const rows = rewardsFirst(view.items).map((c) => rowFromPublic(c, slug, locale, m, now));
+  const partner = afterCopyPartner(ads, m);
   const base = `/${locale}/games/${slug}/codes`;
   const filtered = !!query.q || !!query.cat;
   const statusOnly = codeQueryString({ ...query, q: '', cat: null, sort: 'newest', page: 1 });
@@ -151,6 +155,7 @@ export default async function GameCodes({ params, searchParams }: Props) {
         </VStack>
       </div>
 
+      {partner && <SponsorCard partner={partner} labels={{ open: m.sponsorOpen, close: m.close }} gameSlug={slug} locale={locale} asksConsent={needsConsent(tracking.gaId, tracking.adsId, tracking.gtmId)} />}
       {gameLd(g, locale, m).map((d, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(d) }} />)}
     </>
   );

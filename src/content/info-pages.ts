@@ -81,9 +81,9 @@ const vi = (name: string, consent: InfoSection, removal: InfoSection): Record<In
   privacy: {
     title: 'Chính sách quyền riêng tư', intro: 'Trang không có tài khoản người chơi và không hỏi tên, email hay tài khoản game của bạn. Dưới đây là những gì thực sự được lưu.',
     sections: [
-      { title: 'Khi bạn chép code hoặc tìm kiếm', body: ['Trang ghi lại loại thao tác (chép code, mở trang nhập code, báo cáo), game, code, ngôn ngữ và từ khóa tìm kiếm. Các dòng này không kèm địa chỉ IP hay mã nhận dạng, và bị xóa sau 400 ngày.'] },
+      { title: 'Khi bạn chép code hoặc tìm kiếm', body: ['Trang ghi lại loại thao tác (chép code, mở trang nhập code, báo cáo, xem hoặc đóng thẻ tài trợ), game, code, ngôn ngữ và từ khóa tìm kiếm. Các dòng này không kèm địa chỉ IP hay mã nhận dạng, và bị xóa sau 400 ngày.'] },
       { title: 'Khi bạn báo cáo hoặc gửi code', body: ['Trang lưu nội dung bạn gửi, kèm hai chuỗi băm một chiều tạo từ địa chỉ IP, trình duyệt và một mã ngẫu nhiên trong trình duyệt của bạn. Chuỗi băm dùng để chặn gửi lặp và spam. Cách băm đổi mỗi ngày nên không nối được các ngày với nhau. Trang không lưu địa chỉ IP gốc.'] },
-      { title: 'Lưu trong trình duyệt của bạn', body: [], list: ['Lựa chọn giao diện sáng hoặc tối.', 'Lựa chọn về cookie, hỏi lại sau một năm.', 'Một mã ngẫu nhiên, chỉ tạo khi bạn báo cáo hoặc gửi code.'] },
+      { title: 'Lưu trong trình duyệt của bạn', body: [], list: ['Lựa chọn giao diện sáng hoặc tối.', 'Lựa chọn về cookie, hỏi lại sau một năm.', 'Một mã ngẫu nhiên, chỉ tạo khi bạn báo cáo hoặc gửi code.', 'Số lần chép code trong ngày và lần gần nhất bạn thấy hoặc đóng thẻ tài trợ, để thẻ không hiện quá một lần mỗi ngày. Số này không gửi về máy chủ.'] },
       consent,
       { title: 'Ảnh từ máy chủ khác', body: ['Một số icon game được tải trực tiếp từ máy chủ của Apple, Roblox hoặc nhà phát hành. Khi đó máy chủ ấy thấy địa chỉ IP của bạn, như mọi ảnh trên web. Trang không gửi kèm địa chỉ trang bạn đang xem.'] },
       { title: 'Xóa dữ liệu', body: ['Bạn xóa phần lưu trong trình duyệt bằng cách xóa dữ liệu trang web. Vì không lưu danh tính, chúng tôi không tìm được báo cáo nào là của bạn.'] },
@@ -131,9 +131,9 @@ const en = (name: string, consent: InfoSection, removal: InfoSection): Record<In
   privacy: {
     title: 'Privacy policy', intro: 'The site has no player accounts and never asks for your name, email or game account. This is what is actually stored.',
     sections: [
-      { title: 'When you copy a code or search', body: ['We record the type of action (copy, open the redeem page, report), the game, the code, the language and search words. These rows carry no IP address or identifier and are deleted after 400 days.'] },
+      { title: 'When you copy a code or search', body: ['We record the type of action (copy, open the redeem page, report, see or close a sponsor card), the game, the code, the language and search words. These rows carry no IP address or identifier and are deleted after 400 days.'] },
       { title: 'When you report or submit a code', body: ['We store what you send, plus two one-way hashes made from your IP address, your browser and a random id kept in your browser. They are used to stop repeat votes and spam. The hashing changes every day, so days cannot be linked together. The original IP address is not stored.'] },
-      { title: 'Kept in your browser', body: [], list: ['Your light or dark choice.', 'Your cookie choice, asked again after a year.', 'A random id, created only when you report or submit a code.'] },
+      { title: 'Kept in your browser', body: [], list: ['Your light or dark choice.', 'Your cookie choice, asked again after a year.', 'A random id, created only when you report or submit a code.', 'How many codes you copied today and when you last saw or closed a sponsor card, so it appears at most once a day. This is not sent to our server.'] },
       consent,
       { title: 'Pictures from other servers', body: ['Some game icons load directly from servers of Apple, Roblox or the publisher. That server then sees your IP address, as with any picture on the web. We do not pass on the address of the page you are viewing.'] },
       { title: 'Deleting data', body: ['Clear the site data in your browser to remove what is kept there. Because we store no identity, we cannot tell which reports are yours.'] },

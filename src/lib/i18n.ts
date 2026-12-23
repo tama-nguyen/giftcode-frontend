@@ -28,7 +28,7 @@ const en = {
   status_UNKNOWN: 'May be expired',
   today: 'today', tomorrow: 'tomorrow', inDays: 'in {n} days', topRewards: 'What you can get',
   // game page
-  browse: 'Browse', updated: 'Updated', navThemes: 'Themes', navEcosystems: 'Platforms', statLive: 'codes live', aboutGame: 'About', platforms: 'Platforms', genres: 'Genres', getGame: 'Get the game', related: 'Related games', expiredBlock: 'Expired codes ({n})', caseSensitive: 'Enter codes exactly as shown.',
+  sponsorOpen: 'Take a look', browse: 'Browse', updated: 'Updated', navThemes: 'Themes', navEcosystems: 'Platforms', statLive: 'codes live', aboutGame: 'About', platforms: 'Platforms', genres: 'Genres', getGame: 'Get the game', related: 'Related games', expiredBlock: 'Expired codes ({n})', caseSensitive: 'Enter codes exactly as shown.',
   // games list
   gamesTitle: 'All games with gift codes', gamesSub: 'Pick your game to see its codes.', filterCategory: 'Type', all: 'All', noGames: 'No games match. Try another name or clear the filters.', clearFilters: 'Clear filters', gamesShown: '{n} games', noCodesYet: 'No codes yet',
   hubTitle: '{name} games with gift codes', hubSub: 'Working codes for {name} games.', hubAnimeTitle: 'Anime game codes', hubAnimeSub: 'Gift codes for anime and gacha games on mobile and PC.',
@@ -77,7 +77,7 @@ const vi: Messages = {
   reportExpired: 'Báo hết hạn', reportHint: 'Code không dùng được? Bấm lá cờ bên cạnh để báo hết hạn.', groupWithReward: 'Đã biết phần thưởng', groupCodeOnly: 'Chưa rõ phần thưởng',
   status_UNKNOWN: 'Có thể đã hết hạn',
   today: 'hôm nay', tomorrow: 'ngày mai', inDays: 'còn {n} ngày', topRewards: 'Bạn nhận được gì',
-  browse: 'Khám phá', updated: 'Cập nhật', navThemes: 'Chủ đề', navEcosystems: 'Hệ game', statLive: 'code đang có', aboutGame: 'Giới thiệu', platforms: 'Nền tảng', genres: 'Thể loại', getGame: 'Tải game', related: 'Game liên quan', expiredBlock: 'Code đã hết hạn ({n})', caseSensitive: 'Nhập code đúng như hiển thị.',
+  sponsorOpen: 'Xem thử', browse: 'Khám phá', updated: 'Cập nhật', navThemes: 'Chủ đề', navEcosystems: 'Hệ game', statLive: 'code đang có', aboutGame: 'Giới thiệu', platforms: 'Nền tảng', genres: 'Thể loại', getGame: 'Tải game', related: 'Game liên quan', expiredBlock: 'Code đã hết hạn ({n})', caseSensitive: 'Nhập code đúng như hiển thị.',
   gamesTitle: 'Tất cả game có giftcode', gamesSub: 'Chọn game để xem code.', filterCategory: 'Thể loại', all: 'Tất cả', noGames: 'Không có game phù hợp. Thử tên khác hoặc bỏ bộ lọc.', clearFilters: 'Bỏ bộ lọc', gamesShown: '{n} game', noCodesYet: 'Chưa có code',
   hubTitle: 'Giftcode game {name}', hubSub: 'Code còn hạn của các game {name}.', hubAnimeTitle: 'Giftcode game anime', hubAnimeSub: 'Giftcode cho game anime và gacha trên điện thoại và PC.',
   trendingTitle: 'Game đang hot', expiringSoon: 'Sắp hết hạn', expiringSoonSub: 'Nhập ngay kẻo lỡ.', latestList: 'Tất cả code', byGame: 'Theo game', latestResults: '{n} code', latestTitle: 'Giftcode mới nhất', latestSummary: '{codes} code còn hạn từ {games} game', latestFilter: 'Lọc theo game', latestNoMatch: 'Không có code mới nào khớp bộ lọc.', moreCodes: 'Xem thêm {n} code', groupNewCodes: '{n} code', sourceLabel: 'Nguồn',

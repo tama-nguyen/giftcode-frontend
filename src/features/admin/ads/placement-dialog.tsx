@@ -26,6 +26,11 @@ export function PlacementDialog({ onClose, onDone }: { onClose: () => void; onDo
   const [enabled, setEnabled] = useState(false);
   const [schedule, setSchedule] = useState<ScheduleDraft>({});
   const { run, busy } = useAction();
+  const partnerOnly = !!SLOTS.find((s) => s.key === slotKey)?.partnerOnly;
+  function chooseSlot(key: string) {
+    setSlotKey(key);
+    if (provider === 'adsense' && SLOTS.find((s) => s.key === key)?.partnerOnly) setProvider('sponsored');
+  }
   const valid = !endsBeforeStart(schedule) && (provider === 'adsense' ? /^\d{4,30}$/.test(slotId.trim()) : !!title.trim() && /^https:\/\//.test(url.trim()));
   async function submit() {
     const slot = SLOTS.find((s) => s.key === slotKey)!;
@@ -35,15 +40,15 @@ export function PlacementDialog({ onClose, onDone }: { onClose: () => void; onDo
   }
   return (
     <FormDialog title="Thêm vị trí quảng cáo" subtitle="Mỗi vị trí và ngôn ngữ chỉ có một cấu hình." onClose={onClose} onSubmit={submit} submitLabel="Thêm vị trí" busy={busy} canSubmit={valid}>
-      <Wide><Selector label="Vị trí" options={SLOTS.map((s) => ({ value: s.key, label: s.key, description: s.where }))} value={slotKey} onChange={setSlotKey} /></Wide>
+      <Wide><Selector label="Vị trí" options={SLOTS.map((s) => ({ value: s.key, label: s.key, description: s.where }))} value={slotKey} onChange={chooseSlot} /></Wide>
       <Selector label="Ngôn ngữ" options={[{ value: ANY, label: 'Mọi ngôn ngữ' }, { value: 'vi', label: 'Tiếng Việt' }, { value: 'en', label: 'English' }]} value={locale} onChange={setLocale} />
-      <Selector label="Loại" options={(['adsense', 'sponsored', 'affiliate', 'custom'] as const).map((p) => ({ value: p, label: PROVIDER[p]! }))} value={provider} onChange={(v) => setProvider(v as NewPlacement['provider'])} />
+      <Selector label="Loại" description={partnerOnly ? 'Vị trí này hiện sau khi bấm nút nên không dùng được AdSense.' : undefined} options={(['adsense', 'sponsored', 'affiliate', 'custom'] as const).filter((p) => !partnerOnly || p !== 'adsense').map((p) => ({ value: p, label: PROVIDER[p]! }))} value={provider} onChange={(v) => setProvider(v as NewPlacement['provider'])} />
       {provider === 'adsense' ? (
         <Wide><TextInput label="Mã đơn vị quảng cáo (data-ad-slot)" description="Dãy số trong mã AdSense của đơn vị quảng cáo." value={slotId} onChange={(v) => setSlotId(v.replace(/\D/g, ''))} placeholder="1234567890" isRequired /></Wide>
       ) : (
         <>
           <TextInput label="Tiêu đề" value={title} onChange={setTitle} isRequired />
-          <TextInput label="Đường dẫn" type="url" description="https, mở với rel=sponsored." value={url} onChange={setUrl} placeholder="https://" isRequired />
+          <TextInput label="Đường dẫn" type="url" description="https, mở với rel=sponsored. Không nhận link cờ bạc, cá cược." value={url} onChange={setUrl} placeholder="https://" isRequired />
           <Wide><TextInput label="Mô tả ngắn" value={text} onChange={setText} isOptional /></Wide>
         </>
       )}

@@ -82,8 +82,8 @@ export default async function globalTeardown(config: FullConfig) {
     purge();
     const platforms = await list<{ slug: string }>(api, '/admin-api/platforms?pageSize=100');
     for (const p of platforms.filter((x) => x.slug.startsWith('e2e-'))) await send(api, headers, 'delete', `/admin-api/platforms/${p.slug}`);
-    const ads = (await (await api.get('/admin-api/ads')).json()) as { placements: { id: string; config: { slotId?: string } }[] };
-    for (const p of ads.placements.filter((x) => x.config.slotId === FAKE_SLOT)) await send(api, headers, 'delete', `/admin-api/ad-placements/${p.id}`);
+    const ads = (await (await api.get('/admin-api/ads')).json()) as { placements: { id: string; config: { slotId?: string; title?: string } }[] };
+    for (const p of ads.placements.filter((x) => x.config.slotId === FAKE_SLOT || x.config.title?.startsWith('E2E '))) await send(api, headers, 'delete', `/admin-api/ad-placements/${p.id}`);
   } catch (e) {
     console.warn(`[e2e teardown] could not remove e2e data: ${(e as Error).message.split('\n')[0]}`);
   } finally {

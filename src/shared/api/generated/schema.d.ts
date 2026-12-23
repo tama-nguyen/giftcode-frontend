@@ -2340,7 +2340,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "code_copy" | "code_copy_all" | "redeem_click" | "feedback_submit" | "share";
+            type: "code_copy" | "code_copy_all" | "redeem_click" | "feedback_submit" | "share" | "sponsor_view" | "sponsor_click" | "sponsor_close";
         };
         /** ExtractCodesRequest */
         ExtractCodesRequest: {

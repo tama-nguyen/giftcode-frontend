@@ -190,6 +190,40 @@ async function ensureGamePlacement(request: APIRequestContext) {
   };
 }
 
+test('sponsor card: from the third copy, labelled, closable, and never opens anything by itself', async ({ page, context, request }) => {
+  const headers = await apiLogin(request);
+  const { adsEnabled } = (await (await request.get('/admin-api/ads')).json()) as { adsEnabled: boolean };
+  await request.patch('/admin-api/ad-settings', { headers, data: { adsEnabled: true } });
+  const res = await request.post('/admin-api/ad-placements', { headers, data: { slotKey: 'after-copy', pageType: 'game_detail', provider: 'sponsored', config: { title: 'E2E sponsor', url: 'https://example.com/' }, enabled: true } });
+  expect(res.ok(), await res.text()).toBe(true);
+  const { id } = (await res.json()) as { id: string };
+  try {
+    await choose(page, 'denied');
+    const card = page.locator('[data-sponsor-card]');
+    const copy = page.locator('#codes').getByRole('button', { name: /^(Sao chép|Đã chép)/ }).first();
+    // the card is in the page once the placement has reached it through the outbox
+    await eventually(page, `/vi/games/${SLUG}/codes`, async () => {
+      await page.evaluate(() => localStorage.removeItem('copies'));
+      await copy.click();
+      await copy.click();
+      await expect(card).toHaveCount(0);
+      await copy.click();
+      await expect(card).toBeVisible({ timeout: 1000 });
+    });
+    await expect(card).toContainText('Được tài trợ');
+    await expect(card.getByRole('link')).toHaveAttribute('rel', /sponsored nofollow/);
+    await expect(page).toHaveURL(new RegExp(`/vi/games/${SLUG}/codes$`));
+    expect(context.pages()).toHaveLength(1);
+    await card.getByRole('button', { name: 'Đóng' }).click();
+    await expect(card).toHaveCount(0);
+    await copy.click();
+    await expect(card).toHaveCount(0);
+  } finally {
+    await request.delete(`/admin-api/ad-placements/${id}`, { headers });
+    await request.patch('/admin-api/ad-settings', { headers, data: { adsEnabled } });
+  }
+});
+
 test('ads: shown after consent on a game with codes, never on a game without codes', async ({ page, request }) => {
   test.skip(!process.env.NEXT_PUBLIC_ADSENSE_CLIENT, 'needs NEXT_PUBLIC_ADSENSE_CLIENT (a fake ca-pub id is enough)');
   const restore = await ensureGamePlacement(request);

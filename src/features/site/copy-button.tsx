@@ -5,6 +5,7 @@ import { useToast } from '@astryxdesign/core/Toast';
 import { useEffect, useRef, useState } from 'react';
 import { track } from '@/lib/client';
 import { Check, Copy, ExternalLink } from '@/ui/icons/lucide';
+import { countCopy } from './copy-count';
 import { redeemClick } from './redeem-click';
 
 async function copyText(text: string): Promise<boolean> {
@@ -53,6 +54,7 @@ export function CopyButton({ text, labels, giftcodeId, gameSlug, locale, all = f
         ? <Button label={labels.openRedeem} href={redeemUrl} target="_blank" rel="noopener nofollow" size="sm" variant="secondary" onClick={() => redeemClick({ gameSlug, giftcodeId, locale })} endContent={<ExternalLink className="size-3.5" aria-hidden />} />
         : undefined,
     });
+    countCopy();
     onCopied?.();
   }
   return (

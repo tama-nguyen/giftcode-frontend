@@ -11,7 +11,7 @@ export function clientId(): string {
   } catch { return 'anon'; }
 }
 
-export interface TrackEvent { type: 'code_copy' | 'code_copy_all' | 'redeem_click' | 'feedback_submit' | 'share'; giftcodeId?: string; gameSlug?: string; locale?: string }
+export interface TrackEvent { type: 'code_copy' | 'code_copy_all' | 'redeem_click' | 'feedback_submit' | 'share' | 'sponsor_view' | 'sponsor_click' | 'sponsor_close'; giftcodeId?: string; gameSlug?: string; locale?: string }
 
 /** Business events go to our own table; GA4 gets a copy only when the visitor allowed it (gtag exists only then). */
 export function track(event: TrackEvent) {
