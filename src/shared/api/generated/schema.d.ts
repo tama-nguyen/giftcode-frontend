@@ -813,6 +813,23 @@ export interface paths {
         patch: operations["update_spotlight"];
         trace?: never;
     };
+    "/api/v1/admin/site/tracking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Site Tracking */
+        put: operations["update_site_tracking"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/sources": {
         parameters: {
             query?: never;
@@ -2943,6 +2960,7 @@ export interface components {
             spotlights: components["schemas"]["PublicSpotlightResponse"][];
             /** Tagline */
             tagline: string | null;
+            tracking: components["schemas"]["PublicTrackingResponse"];
         };
         /** PublicSocialResponse */
         PublicSocialResponse: {
@@ -2970,6 +2988,20 @@ export interface components {
             logoUrl: string | null;
             /** Title */
             title: string | null;
+        };
+        /**
+         * PublicTrackingResponse
+         * @description Ids of the measurement tags to load; empty means off.
+         */
+        PublicTrackingResponse: {
+            /** Ga4Measurementid */
+            ga4MeasurementId: string;
+            /** Googleadsid */
+            googleAdsId: string;
+            /** Googleadslabel */
+            googleAdsLabel: string;
+            /** Gtmcontainerid */
+            gtmContainerId: string;
         };
         /** QueueResponse */
         QueueResponse: {
@@ -3202,6 +3234,7 @@ export interface components {
             profile: components["schemas"]["ProfileResponse"];
             /** Spotlights */
             spotlights: components["schemas"]["SpotlightResponse"][];
+            tracking: components["schemas"]["TrackingResponse"];
         };
         /** SiteTexts */
         "SiteTexts-Input": {
@@ -3619,6 +3652,17 @@ export interface components {
             /** Total */
             total: number | null;
         };
+        /** TrackingResponse */
+        TrackingResponse: {
+            /** Ga4Measurementid */
+            ga4MeasurementId: string;
+            /** Googleadsid */
+            googleAdsId: string;
+            /** Googleadslabel */
+            googleAdsLabel: string;
+            /** Gtmcontainerid */
+            gtmContainerId: string;
+        };
         /**
          * TranslationBody
          * @description One locale's texts. A sent locale is replaced as a whole.
@@ -3825,6 +3869,17 @@ export interface components {
             texts?: {
                 [key: string]: components["schemas"]["SpotlightTexts-Input"];
             } | null;
+        };
+        /** UpdateTrackingRequest */
+        UpdateTrackingRequest: {
+            /** Ga4Measurementid */
+            ga4MeasurementId?: string | null;
+            /** Googleadsid */
+            googleAdsId?: string | null;
+            /** Googleadslabel */
+            googleAdsLabel?: string | null;
+            /** Gtmcontainerid */
+            gtmContainerId?: string | null;
         };
         /** WorkerResponse */
         WorkerResponse: {
@@ -5470,8 +5525,6 @@ export interface operations {
     list_admin_codes: {
         parameters: {
             query?: {
-                page?: number;
-                pageSize?: number;
                 gameId?: string | null;
                 status?: ("pending" | "announced" | "active" | "unknown" | "expired" | "invalid" | "rejected")[];
                 q?: string | null;
@@ -5480,6 +5533,8 @@ export interface operations {
                 discoveredFrom?: string | null;
                 discoveredTo?: string | null;
                 sort?: "-discoveredAt" | "discoveredAt" | "expiresAt" | "-expiresAt" | "review";
+                page?: number;
+                pageSize?: number;
             };
             header?: never;
             path?: never;
@@ -5956,7 +6011,16 @@ export interface operations {
     };
     export_codes: {
         parameters: {
-            query?: never;
+            query?: {
+                gameId?: string | null;
+                status?: ("pending" | "announced" | "active" | "unknown" | "expired" | "invalid" | "rejected")[];
+                q?: string | null;
+                sourceId?: string | null;
+                needsReview?: boolean | null;
+                discoveredFrom?: string | null;
+                discoveredTo?: string | null;
+                sort?: "-discoveredAt" | "discoveredAt" | "expiresAt" | "-expiresAt" | "review";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -9313,6 +9377,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SpotlightResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_site_tracking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTrackingRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackingResponse"];
                 };
             };
             /** @description Bad Request */

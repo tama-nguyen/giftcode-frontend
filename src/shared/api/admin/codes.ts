@@ -22,7 +22,6 @@ export type CodeSort = 'newest' | 'expiring' | 'review';
 export interface CodeListFilter { q?: string; gameId?: string; status?: CodeStatus[]; needsReview?: boolean; sort?: CodeSort; page?: number; pageSize?: number }
 export const CODES_PAGE_SIZE = 20;
 /** A plain link: the session cookie goes with it and the API answers with a CSV attachment (owner only). */
-export const CODES_EXPORT_HREF = '/admin-api/codes/export';
 
 const SORT = { newest: '-discoveredAt', expiring: 'expiresAt', review: 'review' } as const;
 
@@ -36,6 +35,17 @@ export const codesQuery = (f: CodeListFilter) => ({
   ...(f.status?.length && { status: f.status }),
   ...(f.needsReview && { needsReview: true }),
 });
+
+/** The CSV of the list as filtered on screen (same query, no paging). */
+export function codesExportHref(f: CodeListFilter): string {
+  const { page: _page, pageSize: _size, ...query } = codesQuery(f);
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    for (const one of Array.isArray(value) ? value : [value]) params.append(key, String(one));
+  }
+  const text = params.toString();
+  return `/admin-api/codes/export${text ? `?${text}` : ''}`;
+}
 
 export const toCodeRow = (c: Schemas['AdminCodeResponse']): CodeRow => ({
   id: c.id, gameId: c.gameId, gameSlug: c.gameSlug, gameName: c.gameName ?? c.gameSlug, code: c.code, status: c.status,

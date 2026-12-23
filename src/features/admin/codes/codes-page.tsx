@@ -4,7 +4,7 @@ import { Icon } from '@astryxdesign/core/Icon';
 import { Button } from '@astryxdesign/core/Button';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useState } from 'react';
-import { CODES_EXPORT_HREF } from '@/shared/api/admin/codes';
+import { codesExportHref } from '@/shared/api/admin/codes';
 import { Download, Plus, Ticket } from '@/ui/icons/lucide';
 import { PageHeader } from '@/ui/page-header';
 import { useAdminI18n } from '../i18n';
@@ -36,7 +36,7 @@ export function CodesPage() {
         title="Code"
         description="Tìm, sửa và đổi trạng thái code của mọi game."
         actions={<>
-          {owner && <Button label="Xuất CSV" variant="ghost" href={CODES_EXPORT_HREF} tooltip="Xuất toàn bộ code, không theo bộ lọc" icon={<Icon icon={Download} />} />}
+          {owner && <Button label="Xuất CSV" variant="ghost" href={codesExportHref({ q, gameId, status: status === 'all' ? [] : [status], sort, needsReview: review })} tooltip="Xuất mọi code khớp bộ lọc đang chọn" icon={<Icon icon={Download} />} />}
           <Button label="Thêm code" variant="primary" icon={<Icon icon={Plus} />} onClick={() => setCreating(true)} />
         </>}
       />

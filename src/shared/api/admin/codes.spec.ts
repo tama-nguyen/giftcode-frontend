@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Schemas } from '../types';
-import { codesQuery, toCodeDetail, toCodeRow } from './codes';
+import { codesExportHref, codesQuery, toCodeDetail, toCodeRow } from './codes';
 
 const code: Schemas['AdminCodeDetailResponse'] = {
   id: '812', gameId: '1', gameSlug: 'genshin-impact', gameName: null, code: 'SPRING2027', status: 'pending', regionScope: 'global', platformScope: 'all', serverScope: 'all',
@@ -32,5 +32,13 @@ describe('codesQuery', () => {
     expect(codesQuery({ sort: 'newest' }).sort).toBe('-discoveredAt');
     expect(codesQuery({ sort: 'expiring' }).sort).toBe('expiresAt');
     expect(codesQuery({ sort: 'review', needsReview: true, page: 2 })).toMatchObject({ sort: 'review', needsReview: true, page: 2 });
+  });
+});
+
+describe('codesExportHref', () => {
+  it('carries the list filters without paging', () => {
+    expect(codesExportHref({})).toBe('/admin-api/codes/export?sort=-discoveredAt');
+    const href = codesExportHref({ gameId: '7', status: ['active', 'expired'], q: 'gen', page: 3 });
+    expect(href).toBe('/admin-api/codes/export?sort=-discoveredAt&q=gen&gameId=7&status=active&status=expired');
   });
 });
