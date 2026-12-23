@@ -33,3 +33,27 @@ export function useAction() {
   }, [toast]);
   return { run, busy };
 }
+
+/**
+ * Loads with a typed reader (from src/shared/api/admin/*) on mount and whenever `key` changes; `null` skips.
+ * Same guard as useAdmin: a slow older answer never overwrites a newer one.
+ */
+export function useAdminQuery<T>(key: unknown[] | null, load: () => Promise<T>) {
+  const id = key === null ? null : JSON.stringify(key);
+  const loader = useRef(load);
+  loader.current = load;
+  const [state, setState] = useState<{ id: string | null; data: T | null; error: string; failure: unknown }>({ id: null, data: null, error: '', failure: null });
+  const latest = useRef(0);
+  const reload = useCallback(async () => {
+    const ticket = ++latest.current;
+    if (id === null) return;
+    try {
+      const data = await loader.current();
+      if (ticket === latest.current) setState({ id, data, error: '', failure: null });
+    } catch (e) {
+      if (ticket === latest.current) setState((p) => ({ id, data: p.id === id ? p.data : null, error: errorText(e), failure: e }));
+    }
+  }, [id]);
+  useEffect(() => { void reload(); }, [reload]);
+  return { data: state.data, error: state.id === id ? state.error : '', failure: state.failure, loading: id !== null && state.id !== id, reload };
+}
