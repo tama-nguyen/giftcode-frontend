@@ -145,7 +145,7 @@ Metadata theo từng trang, hreflang vi/en, sitemap, JSON-LD (VideoGame, ItemLis
 - **Không lộ dữ liệu API thô:** dữ liệu API được đổi sang kiểu của giao diện (view type) trong `src/entities/*` hoặc `features/*/model`. Component không bao giờ thấy hình dạng API thô.
 - **Trạng thái trên URL:** phân trang, lọc và sắp xếp đi qua một adapter duy nhất, nên đổi tên tham số chỉ phải sửa một file.
 - **Kiểu dữ liệu:** sinh từ `../backend/openapi.json` bằng `openapi-typescript` (`npm run api:types`). `npm run api:check` báo lỗi khi kiểu bị lệch.
-- **Chuyển backend:** hiện tại vẫn chạy với API NestJS (cổng 4010). Khi FastAPI có `openapi.json` theo [ADR 0010](../../backend/docs/decisions/0010-api-contract-for-new-ui.md), chỉ cần sửa `src/shared/api`.
+- **Backend:** FastAPI, hợp đồng theo [ADR 0010](../../backend/docs/decisions/0010-api-contract-for-new-ui.md). Trên máy phát triển là cổng 4020 (`API_URL`).
 
 ## 6. Chất lượng
 

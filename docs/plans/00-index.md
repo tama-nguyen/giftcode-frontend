@@ -5,6 +5,8 @@ Mỗi file dưới đây là một tính năng, viết đủ từ thao tác ngư
 
 ## Bối cảnh ngắn
 
+> Hiện trạng trước khi làm (2026-12-23). Frontend nay đã chạy hoàn toàn trên FastAPI.
+
 - Frontend (`frontend/`, Next.js 16 + Astryx) vẫn gọi API theo kiểu của bản NestJS đã xoá: tiền tố `/admin-api/*`, `/v1/public/*`, tên `giftcodes`, `taxonomy`, phân trang `limit/offset`, dữ liệu snake_case và số đếm là chuỗi, trạng thái viết hoa `PENDING`.
 - Backend (`backend/`, FastAPI) dùng `/api/v1/admin/*`, `/api/v1/public/*`, phân trang `page/pageSize` (tối đa 100) trả `{items, page, pageSize, total}`, camelCase, số nguyên, trạng thái viết thường, lỗi dạng `{"error": {"code", "message", "fields"}}`.
 - Backend là nguồn đúng (ADR 0010). Mọi sửa đổi nằm ở frontend, trừ vài bổ sung nhỏ ở `../../../backend/docs/plans/08-small-api-additions.md`.
@@ -12,26 +14,28 @@ Mỗi file dưới đây là một tính năng, viết đủ từ thao tác ngư
 
 ## Thứ tự làm
 
+Trạng thái đối chiếu với code ngày 2026-12-25. Xong bước nào thì sửa bảng trong cùng commit.
+
 | # | File | Phụ thuộc | Trạng thái |
 | --- | --- | --- | --- |
 | 10 | [10-local-stack-and-e2e.md](10-local-stack-and-e2e.md) | BE [01](../../../backend/docs/plans/01-local-stack-and-env.md) | một phần: e2e đạt trên stack dev |
-| 01 | [01-api-foundation.md](01-api-foundation.md) | 10 | chưa làm |
-| 02 | [02-public-reads.md](02-public-reads.md) | 01 | chưa làm |
-| 03 | [03-public-writes.md](03-public-writes.md) | 01, BE [08](../../../backend/docs/plans/08-small-api-additions.md) mục IP | chưa làm |
-| 04 | [04-admin-auth-shell-dashboard.md](04-admin-auth-shell-dashboard.md) | 01 | đã code và kiểm trên trình duyệt (chưa commit, chưa chạy e2e) |
-| 05 | [05-admin-codes-review-import-export.md](05-admin-codes-review-import-export.md) | 04 | code xong, đã thử trên trình duyệt; chưa chạy e2e |
-| 06 | [06-admin-games-links-taxonomy-media.md](06-admin-games-links-taxonomy-media.md) | 04 | đã nối API, đã thử tay trên trình duyệt; chưa chạy e2e |
-| 07 | [07-admin-sources-runs-workers.md](07-admin-sources-runs-workers.md) | 04, BE [02](../../../backend/docs/plans/02-worker-enable-hoyo.md) | đã code (chưa commit); chưa chạy e2e và worker |
-| 08 | [08-admin-ads.md](08-admin-ads.md) | 04 | đã nối API, đã thử tay trên trình duyệt; chưa chạy e2e |
-| 09 | [09-admin-new-screens.md](09-admin-new-screens.md) | 04, 07, BE [04](../../../backend/docs/plans/04-signals-and-alerts.md) | chưa làm |
-| 12 | [12-admin-code-channels-board.md](12-admin-code-channels-board.md) | 04, 05, BE [09](../../../backend/docs/plans/09-code-channels-board.md) | chưa làm |
+| 01 | [01-api-foundation.md](01-api-foundation.md) | 10 | đã làm |
+| 02 | [02-public-reads.md](02-public-reads.md) | 01 | đã làm, đã commit, e2e đạt |
+| 03 | [03-public-writes.md](03-public-writes.md) | 01, BE [08](../../../backend/docs/plans/08-small-api-additions.md) mục IP | đã làm, đã commit, e2e đạt |
+| 04 | [04-admin-auth-shell-dashboard.md](04-admin-auth-shell-dashboard.md) | 01 | đã làm, đã commit, e2e đạt |
+| 05 | [05-admin-codes-review-import-export.md](05-admin-codes-review-import-export.md) | 04 | đã làm, đã commit, e2e đạt |
+| 06 | [06-admin-games-links-taxonomy-media.md](06-admin-games-links-taxonomy-media.md) | 04 | đã làm, đã commit, e2e đạt |
+| 07 | [07-admin-sources-runs-workers.md](07-admin-sources-runs-workers.md) | 04, BE [02](../../../backend/docs/plans/02-worker-enable-hoyo.md) | đã làm, đã commit |
+| 08 | [08-admin-ads.md](08-admin-ads.md) | 04 | đã làm, đã commit, e2e đạt. Kéo thả ở file 17 |
+| 09 | [09-admin-new-screens.md](09-admin-new-screens.md) | 04, 07, BE [04](../../../backend/docs/plans/04-signals-and-alerts.md) | chưa làm: chưa có màn Cảnh báo và Người dùng. Kênh code đã có ở file 12 |
+| 12 | [12-admin-code-channels-board.md](12-admin-code-channels-board.md) | 04, 05, BE [09](../../../backend/docs/plans/09-code-channels-board.md) | đã làm: `/admin/channels` |
 | 13 | [13-security-hardening.md](13-security-hardening.md) | | đã làm (2026-12-23) |
-| 14 | [14-seo-adsense-compliance.md](14-seo-adsense-compliance.md) | BE [11](../../../backend/docs/plans/11-seo-content-compliance.md) cho mục 2, 3 | chưa làm |
+| 14 | [14-seo-adsense-compliance.md](14-seo-adsense-compliance.md) | BE [11](../../../backend/docs/plans/11-seo-content-compliance.md) cho mục 2, 3 | gần xong: còn mục 3 (dòng xác minh). Mục 2 đã bỏ theo quyết định của chủ dự án |
 | 15 | [15-blog.md](15-blog.md) | BE [12](../../../backend/docs/plans/12-blog.md) | chưa làm |
 | 16 | [16-sponsor-card-after-copy.md](16-sponsor-card-after-copy.md) | | đã làm (2026-12-23) |
 | 17 | [17-admin-drag-banners.md](17-admin-drag-banners.md) | BE [13](../../../backend/docs/plans/13-banner-moves-and-site-navigation.md) mục A | đã làm (2026-12-23) |
 | 18 | [18-admin-navigation-footer-pages.md](18-admin-navigation-footer-pages.md) | BE [13](../../../backend/docs/plans/13-banner-moves-and-site-navigation.md) mục B, C | đã làm (2026-12-23) |
-| 11 | [11-cleanup.md](11-cleanup.md) | 02 tới 09, 12 | chưa làm |
+| 11 | [11-cleanup.md](11-cleanup.md) | 02 tới 09, 12 | một phần: còn `adminUpload`, `contracts/admin.ts`, vài comment nhắc NestJS và danh sách `ASTRYX_FIRST_PENDING` |
 
 File 10 đứng đầu vì mọi bước sau cần môi trường chạy thật (FastAPI + Postgres + Next ở cổng riêng) để kiểm.
 Các file 05, 06, 07, 08 độc lập nhau sau khi 04 xong, có thể làm song song nếu không đụng chung file.
