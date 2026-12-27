@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { assetBucket, checkRequest, clientIp, guardEnabled, SlidingWindow } from '@/lib/bot-guard';
-import { isLocale, pickLocale } from '@/lib/i18n';
+import { isLocale } from '@/lib/i18n';
+import { chooseLocale, LOCALE_COOKIE } from '@/lib/locale-choice';
 
 // one per server instance
 const hits = new SlidingWindow();
@@ -17,7 +18,7 @@ function refuse(req: NextRequest) {
 
 /**
  * Refuses scrapers and floods (lib/bot-guard) on everything the server computes, then redirects "/" and locale-less paths to a supported locale.
- * Only vi and en exist, anything else falls back to en.
+ * The language follows lib/locale-choice: the visitor's own choice, then their country, then the browser.
  */
 export function proxy(req: NextRequest) {
   const refused = refuse(req);
@@ -26,12 +27,18 @@ export function proxy(req: NextRequest) {
   if (assetBucket(pathname)) return NextResponse.next();
   const first = pathname.split('/')[1] ?? '';
   if (isLocale(first)) return NextResponse.next();
-  const locale = pickLocale(req.headers.get('accept-language'));
+  const locale = chooseLocale({
+    saved: req.cookies.get(LOCALE_COOKIE)?.value,
+    country: req.headers.get('cf-ipcountry'),
+    acceptLanguage: req.headers.get('accept-language'),
+  });
   const target = req.nextUrl.clone();
   target.pathname = `/${locale}${pathname === '/' ? '' : pathname}`;
   target.search = search;
   const res = NextResponse.redirect(target, 307);
-  res.headers.set('Vary', 'Accept-Language');
+  // differs per visitor (cookie, country, browser): no shared cache may keep it
+  res.headers.set('Cache-Control', 'private, no-store');
+  res.headers.set('Vary', 'Accept-Language, Cookie, CF-IPCountry');
   return res;
 }
 

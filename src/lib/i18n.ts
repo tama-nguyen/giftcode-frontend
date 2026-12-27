@@ -102,12 +102,3 @@ export const t = (l: Locale): Messages => messages[l];
 
 /** Fills {name} placeholders in a message. */
 export const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (all, key: string) => String(values[key] ?? all));
-
-/** Picks the visitor's language from Accept-Language: Vietnamese if listed first among supported, else the default (English). */
-export function pickLocale(header: string | null): Locale {
-  for (const part of (header ?? '').split(',')) {
-    const tag = part.split(';')[0]!.trim().toLowerCase().split('-')[0]!;
-    if (isLocale(tag)) return tag;
-  }
-  return DEFAULT_LOCALE;
-}

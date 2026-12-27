@@ -134,6 +134,12 @@ Trang chủ / Google ─▶ Danh sách game (tìm, lọc) ─▶ Trang game ─�
 ### 4.5 SEO
 Metadata theo từng trang, hreflang vi/en, sitemap, JSON-LD (VideoGame, ItemList, BreadcrumbList). Trang công khai là Server Component có ISR. Chỉ phần cần tương tác (copy, bộ lọc, đồng ý cookie, ô quảng cáo) là client component.
 
+### 4.5b Ngôn ngữ mặc định (chủ dự án yêu cầu 2026-12-27)
+Chỉ áp dụng khi địa chỉ chưa có ngôn ngữ (`/` hoặc link cũ); `/vi/...` và `/en/...` không bao giờ bị chuyển, để Google đọc được cả hai bản. Thứ tự (`lib/locale-choice.ts`, gọi từ `proxy.ts`):
+1. Ngôn ngữ khách đã chọn bằng nút đổi ngôn ngữ (cookie `lang`, giữ một năm).
+2. Khách ở Việt Nam thì tiếng Việt, dù trình duyệt đặt tiếng Anh. Quốc gia lấy từ header `CF-IPCountry` của Cloudflare, nên chỉ có khi site chạy sau Cloudflare.
+3. Ngôn ngữ trình duyệt (`Accept-Language`), không có tiếng Việt hay tiếng Anh thì dùng tiếng Anh.
+
 ### 4.6 Ảnh
 - Chỉ dùng URL do API cung cấp, qua `next/image` có khai báo kích thước. Ảnh dưới màn hình đầu tải lười.
 - Không có ảnh thì dùng nền màu thương hiệu nhạt kèm chữ viết tắt.

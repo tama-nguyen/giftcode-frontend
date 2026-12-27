@@ -9,6 +9,8 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { reopenConsent } from '@/lib/consent';
+import { rememberLocale } from '@/lib/locale-choice';
+import type { Locale } from '@/shared/api/contracts/locale';
 import type { HubGroupKey } from '@/lib/hubs';
 import { toggleTheme } from '@/shared/theme/toggle-theme';
 import type { MenuLink, SidebarRun } from './navigation';
@@ -38,7 +40,7 @@ const GROUP_ICON: Record<HubGroupKey, ReactNode> = {
  * Search and "Submit a code" are in the header.
  * Desktop only; phones keep the header menu.
  */
-export function PublicSideNav({ locale, otherLocale, runs, groups, small, labels, socials, asksConsent }: { locale: string; otherLocale: string; runs: SidebarRun[]; groups: NavGroup[]; small: MenuLink[]; labels: SideNavLabels; socials: { href: string; label: string }[]; asksConsent: boolean }) {
+export function PublicSideNav({ locale, otherLocale, runs, groups, small, labels, socials, asksConsent }: { locale: string; otherLocale: Locale; runs: SidebarRun[]; groups: NavGroup[]; small: MenuLink[]; labels: SideNavLabels; socials: { href: string; label: string }[]; asksConsent: boolean }) {
   const path = usePathname();
   const at = (href: string) => path === href;
   const under = (href: string) => path === href || path.startsWith(`${href}/`);
@@ -72,7 +74,8 @@ export function PublicSideNav({ locale, otherLocale, runs, groups, small, labels
         </SideNavSection>
       )))}
       <SideNavSection title={labels.appearance} isHeaderHidden>
-        <SideNavItem label={`${labels.language} · ${otherLocale.toUpperCase()}`} icon={<Globe2 className="size-5" aria-hidden />} href={`/${otherLocale}${rest ? `/${rest}` : ''}`} size="lg" />
+        <SideNavItem label={`${labels.language} · ${otherLocale.toUpperCase()}`} icon={<Globe2 className="size-5" aria-hidden />} href={`/${otherLocale}${rest ? `/${rest}` : ''}`}
+          onClick={() => rememberLocale(otherLocale)} size="lg" />
         <SideNavItem label={labels.appearance} icon={<Moon className="size-5" aria-hidden />} onClick={() => toggleTheme()} size="lg" />
       </SideNavSection>
     </SideNav>

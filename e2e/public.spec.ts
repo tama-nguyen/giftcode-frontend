@@ -70,6 +70,23 @@ test('root redirects by Accept-Language', async ({ browser }) => {
   await ctx.close();
 });
 
+test('root picks Vietnamese in Vietnam, English abroad, and keeps the visitor’s own choice', async ({ request, page }) => {
+  const english = { 'accept-language': 'en-US,en;q=0.9' };
+  const where = async (headers: Record<string, string>) =>
+    (await request.get('/', { headers, maxRedirects: 0 })).headers()['location'];
+  expect(await where({ ...english, 'cf-ipcountry': 'VN' })).toMatch(/\/vi$/);
+  expect(await where({ ...english, 'cf-ipcountry': 'US' })).toMatch(/\/en$/);
+  expect(await where({ ...english, 'cf-ipcountry': 'VN', cookie: 'lang=en' })).toMatch(/\/en$/);
+  // a page that already names its language is never moved
+  expect((await request.get('/en', { headers: { ...english, 'cf-ipcountry': 'VN' }, maxRedirects: 0 })).status()).toBe(200);
+
+  await choose(page, 'denied');
+  await page.goto('/vi');
+  await page.getByRole('link', { name: /^(EN|Ngôn ngữ · EN)$/ }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/en$/);
+  expect((await page.context().cookies()).find((c) => c.name === 'lang')?.value).toBe('en');
+});
+
 test('search by game and reward, expired filter, sort (vi)', async ({ page }) => {
   await choose(page, 'denied');
   // the game list behind the search is cached: poll until the new game is in it
