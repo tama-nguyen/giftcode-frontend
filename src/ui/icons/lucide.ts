@@ -46,6 +46,7 @@ export {
   Inbox,
   Languages,
   LayoutDashboard,
+  LayoutGrid,
   LayoutTemplate,
   Link2,
   Lock,

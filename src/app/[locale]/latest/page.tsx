@@ -102,7 +102,7 @@ export default async function Latest({ params, searchParams }: Props) {
           <Card variant="muted" padding={2}>
             <VStack as="section" aria-labelledby="by-game" gap={1}>
               <span className="block px-2 pt-2"><Text as="h2" id="by-game" size="lg" weight="bold">{m.byGame}</Text></span>
-              <GamesFilter games={withCodes} current={query.game} allLabel={m.allGames} href={filterHref} />
+              <GamesFilter games={withCodes} current={query.game} allLabel={m.allGames} gamesLabel={`${withCodes.length} ${m.gamesCount}`} href={filterHref} />
             </VStack>
           </Card>
         )}
