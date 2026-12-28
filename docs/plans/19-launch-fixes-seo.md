@@ -82,7 +82,7 @@ Phần SEO đã ổn, giữ nguyên:
 - 34 game VN: dịch 898 dòng sang tiếng Anh. Chủ dự án duyệt file CSV `game, vi, en`, rồi script nhập vào.
 - API public trả `itemName` theo `locale`: ưu tiên `items.names[locale]`, sau đó `item_name` gốc. Admin sửa được tên hai ngôn ngữ ở màn vật phẩm (`item_locked` đã có).
 
-**2.3 Quy tắc locale nào được index** (B3), tính ở backend trong `getSitemap`:
+**2.3 Quy tắc locale nào được index** (B3), tính ở backend trong `getSitemap`. *Đã chuyển lên 5.1, làm trước khi nộp sitemap (rà SEO 2026-12-28).*
 - Một locale của game được index khi có mô tả bằng locale đó **và** ít nhất 90% dòng thưởng của code còn dùng có tên bằng locale đó.
 - Không đạt thì trang locale đó có `robots: noindex, follow`; sitemap và hreflang bỏ locale đó; `x-default` trỏ về locale đạt.
 - Trang vẫn mở được cho người dùng.
@@ -148,33 +148,109 @@ Theo `frontend-architecture`: bắt đầu từ `astryx build`/`template`, Tailw
 
 ## 5. Giai đoạn 5: hoàn thiện SEO trước khi nộp
 
-- **Số ít và số nhiều:** `Intl.PluralRules` cho chuỗi có `{n}` ("1 code", "18 codes").
-- **Biến thể trang game:**
-  - `?status=expired`, `?q=`, `?cat=`, `?page>1`: canonical về URL gốc, thêm `noindex, follow` cho `q` và `cat`.
-  - `/search`: `noindex, follow`, bỏ khỏi sitemap.
-  - Kiểm tra lại khi sửa.
-- **Sitemap:**
-  - Mọi URL có `lastmod` thật: trang game lấy `content_updated_at`, hub lấy game mới nhất trong hub.
-  - Trang tĩnh lấy `INFO_UPDATED`, không lấy giờ build.
-  - Mỗi trang game có `xhtml:link` alternates. Hub cũng có alternates.
-  - Dự kiến khoảng 396 trang game, khoảng 80 hub và 18 trang tĩnh (con số thật phụ thuộc 2.3).
-- **JSON-LD:**
-  - `WebSite.name = CodeHunt` và `Organization` (tên, logo, email liên hệ) ở trang chủ.
-  - Trang game thêm `ItemList` các code còn dùng; giữ `VideoGame`.
-  - Kiểm bằng Rich Results Test.
-- **Bot guard:** Googlebot, Bingbot, AdsBot-Google, Google-InspectionTool và Mediapartners-Google không bao giờ bị 403. Có test UA; xác minh bằng URL Inspection trong Search Console.
-- **Tốc độ:** Lighthouse mobile cho `/vi`, một trang game, `/vi/games`. LCP dưới 2,5 giây, CLS dưới 0,1; ảnh bìa có `sizes` đúng.
-- **Ảnh og:** `/og/game/...` trả 200 cho game VN, có font tiếng Việt.
+Viết lại sau đợt rà SEO trên site thật ngày 2026-12-28 (agent chỉ đọc, khoảng 130 request lấy mẫu). Mỗi mục có bằng chứng, file cần sửa và cách kiểm tra. **Mục 5.1 và 5.2 chặn việc nộp sitemap.**
+
+### 5.0 Đã sửa trong đợt rà (đã deploy)
+- `/search` trả 500 (`DYNAMIC_SERVER_USAGE`), vì trang đọc `searchParams` mà thiếu `dynamic`. Đã thêm `export const dynamic = 'force-dynamic'`; `deploy.sh` kiểm `/en/search?q=a` trả 200.
+- Bước làm nóng sitemap lúc deploy bị bot guard trả 429, vì request từ host đến qua gateway docker 172.x. Đã miễn giới hạn cho dải IP nội bộ.
+- Trang Quảng cáo của admin rung khi cuộn bản xem trước. Phần dính (sticky) giờ đi theo ngay trong sự kiện cuộn.
+
+### 5.1 Trang EN của game Việt không được index (chặn nộp; đưa mục 2.3 lên trước)
+- **Bằng chứng:**
+  - 12 trong 23 trang EN game VN lấy mẫu có chữ Việt mà không có `noindex`. Ví dụ `3q-thanh-chu-tieu-dao` ("Rương vàng"), `tien-nghich-mobile` ("Cống Hiến Tông Môn ×500").
+  - Sitemap có đủ `en` và `vi` cho cả 179 game.
+- **Sửa ở backend**, `games/db/repositories/public_game.py` (`sitemap`) và service tính `availableLocales`:
+  - Một locale được index khi có mô tả bằng locale đó **và** ít nhất 90% dòng thưởng của code còn dùng có tên bằng locale đó.
+  - Trước khi có bảng `game_items` (2.2), một dòng thưởng được coi là tiếng Việt khi có ký tự dấu tiếng Việt.
+  - Không đạt thì bỏ locale đó khỏi `availableLocales` và `locales` của sitemap.
+- **Sửa ở frontend:**
+  - `alternates()` trong `lib/seo.ts`: khi không có `en`, `x-default` trỏ về `vi`, không bỏ trống.
+  - Trang đã tự `noindex` theo `availableLocales`; kiểm lại.
+  - Hub `/en/games/vn` vẫn mở nhưng `noindex` khi đa số game trong hub không có `en`.
+- **Kiểm tra:**
+  - Test cho service sitemap: game có 2 dòng thưởng, một dòng tiếng Việt, thì bị bỏ `en`; game quốc tế giữ `en`.
+  - Test `gameMeta`.
+  - Sau deploy: `/en/games/3q-thanh-chu-tieu-dao/codes` có `noindex`, và không có trong sitemap.
+
+### 5.2 Sitemap không bị giới hạn chung với ảnh (chặn nộp)
+- **Bằng chứng:** `sitemap.xml` nằm chung bucket `file` (30 request/phút/IP) với `/og/*` và feed. Googlebot-Image tải ảnh og có thể làm chính sitemap bị 429.
+- **Sửa:**
+  - Trong `lib/bot-guard.ts`, cho sitemap và robots một bucket riêng `crawl` (khoảng 60/phút).
+  - Giữ chúng ngoài nhánh chuyển hướng locale của `proxy.ts`. Hiện `assetBucket` trả `null` thì proxy coi là trang và chuyển hướng, nên không được trả `null`.
+- **Kiểm tra:** test `assetBucket('/sitemap.xml') === 'crawl'`, và test proxy rằng `/sitemap.xml` không bị chuyển hướng.
+
+### 5.3 Crawler đã xác minh không bị 429 (cao)
+- **Bằng chứng:** Googlebot và Bingbot chỉ được miễn 403, không được miễn giới hạn tần suất (`page: 120`/phút/IP).
+- **Sửa:**
+  - Bot tự xưng Googlebot, Bingbot hay AdsBot được xác minh bằng reverse DNS rồi forward DNS: `*.googlebot.com`, `*.google.com`, `*.search.msn.com`.
+  - Kết quả xác minh cache 24 giờ theo IP, trong bộ nhớ.
+  - Bot đã xác minh dùng giới hạn cao (khoảng 600/phút). UA giả vẫn bị giới hạn như người thường; không tin UA một mình.
+  - Phần xác minh DNS đặt trong một module server-only riêng, `lib/crawler-verify.ts`, và có thể tắt bằng biến môi trường.
+- **Kiểm tra:** unit test với resolver giả: IP Google thật được miễn, UA giả không được.
+
+### 5.4 Sitemap đầy đủ (trung bình)
+- **Bằng chứng:**
+  - 82 URL dùng chung một `lastmod` (`2026-12-25T15:59:41.648Z`).
+  - 88 URL không có `xhtml:link`.
+  - 10 trang tĩnh không có `lastmod`.
+- **Sửa** trong `src/app/sitemap.ts` (và endpoint sitemap của backend nếu cần thêm trường):
+  - Hub lấy `max(content_updated_at)` của các game trong hub.
+  - `/games`, `/latest`, `/trending` lấy game mới cập nhật nhất.
+  - Trang tĩnh lấy `INFO_UPDATED`.
+  - Mọi URL có `alternates.languages`, theo đúng locale được index (5.1).
+- **Kiểm tra:** test sitemap rằng không có hai hub trùng `lastmod` khi dữ liệu khác nhau; mọi `<url>` có `lastmod`.
+
+### 5.5 Tiêu đề, mô tả và câu chữ (trung bình)
+- **Tiêu đề trang chủ** thiếu thương hiệu ("Fresh gift codes for the games you play"). Sửa trong `[locale]/page.tsx`: `title: { absolute: '<câu> | CodeHunt' }`, lấy tên từ `site.siteName`.
+- **Số ít và số nhiều:** "1 Wuthering Waves codes". Dùng `Intl.PluralRules` trong `lib/i18n.ts` (`fill` nhận dạng `one`/`other`) cho mọi chuỗi có `{n}` ở bản EN: `gameDesc`, `liveCodesStat`, `gamesCount`… Có test cho n = 0, 1, 2.
+- **Meta description quá ngắn hoặc sai:**
+  - Ví dụ: "Chọn game để xem code." (22 ký tự); "Các game đang nổi bật trên trang." (33 ký tự); "Code còn hạn của các game Game Việt."; title "Giftcode game Game Việt"; "party games with gift codes" viết thường đầu câu.
+  - Viết lại description cho hub, `/games` và `/trending`: 120–160 ký tự, có số game hoặc số code và tên 2–3 game đầu.
+  - Hub `vn` có câu riêng. Viết hoa chữ đầu của title.
+- **Kiểm tra:** test độ dài description (70–160 ký tự) cho mỗi loại trang, ở cả vi và en.
+
+### 5.6 JSON-LD (trung bình)
+- Trang chủ thêm `Organization` (`name` CodeHunt, `url`, `logo`, `email` liên hệ), cạnh `WebSite` đang có.
+- Trang game giữ `VideoGame`, `BreadcrumbList`, `ItemList` (đã đúng).
+- Chạy Rich Results Test cho trang chủ và một trang game sau khi deploy.
+
+### 5.7 Tốc độ và ảnh (thấp đến trung bình)
+- **Bằng chứng:**
+  - Ảnh bìa WuWa 1280px nặng 310 KB, không có `srcset`/`sizes`.
+  - Ảnh bìa trang game có preload nhưng thiếu `fetchpriority="high"`.
+  - `/vi/latest` có 202 thẻ `<img>`, không cái nào `loading="lazy"`; HTML khoảng 1 MB (94 KB nén).
+- **Sửa:**
+  - `features/game/game-hero.tsx` thêm `fetchPriority="high"`.
+  - Icon ngoài màn hình đầu dùng `loading="lazy"`.
+  - Ảnh từ CDN biết cỡ (mzstatic `/{w}x{h}bb.jpg`, Steam) thì dựng `srcset` 480/960/1280.
+- **Kiểm tra:** Lighthouse mobile cho `/vi`, một trang game và `/vi/latest`: LCP dưới 2,5 giây, CLS dưới 0,1.
+
+### 5.8 Lỗi nhỏ còn lại (thấp)
+- `/favicon.ico` trả 404: thêm file `app/favicon.ico`.
+- `/EN/latest` chuyển hướng sai sang `/en/EN/latest`. Trong `proxy.ts`, đổi segment locale viết hoa về chữ thường rồi chuyển hướng 308.
+- Một lần 502 ở `/vi/games/king-legacy/codes` (12:48:14 GMT, LiteSpeed). Đó là lúc deploy; theo dõi log OpenLiteSpeed và Caddy, chỉ sửa nếu lặp lại ngoài giờ deploy.
+- Trang game, hub và `/latest` có `cache-control: no-store`. Giữ nguyên lúc này; theo dõi TTFB. Sau này tách phần lọc để trang gốc dùng ISR.
+
+### 5.9 Footer trên điện thoại (xong 2026-12-28)
+- Dưới `lg` các cột link xếp 2 cột cạnh nhau, khối thương hiệu chiếm cả hàng. Trước đây mọi cột chồng thành một và footer kéo rất dài.
+- Kiểm ở 375px: không cuộn ngang.
+
+### 5.10 Đã kiểm, đạt (không cần làm)
+- robots.txt không chặn Googlebot, Bingbot, AdsBot, Mediapartners hay InspectionTool; dòng `Sitemap:` đúng.
+- Canonical tự trỏ; hreflang vi/en/x-default đối ứng; một `h1`; `og:*`, twitter card; `og:site_name` CodeHunt.
+- Biến thể `status`, `q`, `page`, `sort=expiring` có `noindex, follow`.
+- http và www chuyển 301; dấu `/` cuối và `/games/{slug}` chuyển 308; `/` chuyển 307 theo ngôn ngữ (đúng, vì đích thay đổi theo người xem).
+- Ảnh og 200 cho cả game VN; feed RSS 200; game không có code còn hạn thì `noindex` và không có trong sitemap.
 
 ## 6. Thứ tự làm, commit, và lúc nộp sitemap
 
 1. **Giai đoạn 1**, gồm 1.4 và 1.5. Mỗi mục một commit theo đường dẫn, deploy, rồi chạy health check mới.
-2. **Giai đoạn 5** (phần sitemap, canonical, plural, JSON-LD), deploy.
-3. **Nộp sitemap:** Search Console → Sitemaps → `https://codehunt.online/sitemap.xml`. Làm tương tự ở Bing Webmaster Tools (nhập từ Search Console). Sau 2–3 ngày xem báo cáo "Trang".
-4. **Giai đoạn 2:** chủ dự án duyệt CSV dịch. Game nào đạt 90% thì tự vào lại sitemap, Google đọc lại theo `lastmod`.
+2. **Giai đoạn 5:** 5.1 và 5.2 trước (chặn nộp), rồi 5.3–5.8. Mỗi mục một commit, deploy sau mỗi nhóm.
+3. **Nộp sitemap** khi 5.1 và 5.2 đã lên site và kiểm tra đạt: Search Console → Sitemaps → `https://codehunt.online/sitemap.xml`. Làm tương tự ở Bing Webmaster Tools (nhập từ Search Console). Sau 2–3 ngày xem báo cáo "Trang".
+4. **Giai đoạn 2** (2.1 và 2.2): chủ dự án duyệt CSV dịch. Game nào đạt 90% thì tự vào lại sitemap, Google đọc lại theo `lastmod`.
 5. **Giai đoạn 3**, rồi **giai đoạn 4.**
 
-Lý do: nộp sitemap sau giai đoạn 1 và 5 là đủ an toàn, vì trang chưa dịch đã `noindex`. Giai đoạn 2–4 làm nội dung tốt hơn nhưng không chặn việc index.
+Lý do: trước đây plan giả định trang chưa dịch đã `noindex`, nhưng đợt rà ngày 2026-12-28 cho thấy chưa. Vì vậy quy tắc 2.3 chuyển thành 5.1 và phải xong trước khi nộp. Giai đoạn 2–4 làm nội dung tốt hơn nhưng không chặn việc index.
 
 **Định nghĩa xong cho cả kế hoạch**
 - Mọi mục trong bảng ở phần 0 đều có test hoặc health check giữ cho khỏi tái phát.
