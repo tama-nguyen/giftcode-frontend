@@ -28,6 +28,14 @@ describe('rate limit', () => {
   const run = (count: number, path: string, extra: Record<string, string> = {}, window = new SlidingWindow()) =>
     Array.from({ length: count }, () => checkRequest(headers(extra), at(path), '1.1.1.1', window, 1000));
 
+  it('never limits the server itself, which warms every page after a deploy', () => {
+    for (const ip of ['127.0.0.1', '::1']) {
+      const window = new SlidingWindow();
+      const results = Array.from({ length: LIMITS.page + 5 }, () => checkRequest(headers(), at('/vi/games'), ip, window, 0));
+      expect(results.every((r) => r === null)).toBe(true);
+    }
+  });
+
   it('allows the page limit per minute, then answers 429 with the wait', () => {
     const window = new SlidingWindow();
     expect(run(LIMITS.page, '/vi/games', {}, window).every((r) => r === null)).toBe(true);

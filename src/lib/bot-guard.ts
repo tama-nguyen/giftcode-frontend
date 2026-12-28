@@ -111,9 +111,15 @@ function bucketsFor(headers: Headers, url: URL): Bucket[] {
   return isData ? ['data', 'searchData'] : ['page', 'search'];
 }
 
+/**
+ * The server itself: the deploy warms every sitemap page from here (backend deploy.sh) and would hit the page
+ * limit. Visitors cannot claim it: the proxies in front put the real address last in X-Forwarded-For.
+ */
+const isLoopback = (ip: string) => ip === '::1' || ip.startsWith('127.') || ip === '::ffff:127.0.0.1';
+
 export function checkRequest(headers: Headers, url: URL, ip: string | null, window: SlidingWindow, now: number): Refusal | null {
   if (isBlockedAgent(headers.get('user-agent') ?? '')) return { status: 403 };
-  if (!ip) return null;
+  if (!ip || isLoopback(ip)) return null;
   const network = networkOf(ip);
   for (const bucket of bucketsFor(headers, url)) {
     const retryAfter = window.take(`${bucket}:${network}`, LIMITS[bucket], now);
