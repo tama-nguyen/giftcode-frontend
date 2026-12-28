@@ -4,11 +4,11 @@ import { AdSlot } from '@/features/site/ad-slot';
 import { PageHeader } from '@/features/site/section';
 import { isGamesVariant, parseGamesQuery } from '@/features/games/model/catalog';
 import { GamesCatalog } from '@/features/games/games-catalog';
-import { getAds, getAllGames, resolveSlug } from '@/shared/api/public/catalog';
+import { getAds, getAllGames, getSitemap, resolveSlug } from '@/shared/api/public/catalog';
 import { getSite } from '@/shared/api/public/site';
-import { ANIME, hubsFrom, inHub, inlineName, type Hub } from '@/lib/hubs';
+import { ANIME, hubIndex, hubsFrom, inHub, inlineName, type Hub } from '@/lib/hubs';
 import { fill, isLocale, t, type Locale, type Messages } from '@/lib/i18n';
-import { breadcrumbLd, jsonLd, pageMeta, url } from '@/lib/seo';
+import { alternates, breadcrumbLd, jsonLd, pageMeta, url } from '@/lib/seo';
 
 // the view depends on ?status/q/sort/page, so it renders per request; the API reads under it stay cached by tag
 export const dynamic = 'force-dynamic';
@@ -25,12 +25,16 @@ const copyFor = (hub: Hub, m: Messages) => (hub.slug === ANIME ? { title: m.hubA
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
-  const { hub } = await load(slug, locale);
+  const { games, hub } = await load(slug, locale);
   if (!hub) return { robots: { index: false, follow: false } };
   const c = copyFor(hub, t(locale));
   const site = await getSite(locale);
-  const meta = pageMeta(locale, `/games/${slug}`, c.title, c.sub, { siteName: site.siteName, image: site.ogImageUrl });
-  return isGamesVariant(parseGamesQuery(await searchParams)) ? { ...meta, robots: { index: false, follow: true } } : meta;
+  const path = `/games/${slug}`;
+  // a hub is indexed in the languages most of its games are (plan 19, 5.1): /en/games/vn lists Vietnamese pages
+  const { locales } = hubIndex(hub, games, (await getSitemap())?.games ?? []);
+  const meta = { ...pageMeta(locale, path, c.title, c.sub, { siteName: site.siteName, image: site.ogImageUrl }), alternates: alternates(locale, path, locales) };
+  const hidden = !locales.includes(locale) || isGamesVariant(parseGamesQuery(await searchParams));
+  return hidden ? { ...meta, robots: { index: false, follow: true } } : meta;
 }
 
 /** Landing page for one category or ecosystem (/games/anime, /games/roblox). Exists only with enough games; see lib/hubs. */

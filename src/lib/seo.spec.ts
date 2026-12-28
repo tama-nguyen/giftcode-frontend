@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PublicGameDetail } from '@/shared/api/contracts/public';
 import { t } from './i18n';
-import { gameLd, gameModified, gamePageTitle, jsonLd, latestLd } from './seo';
+import { alternates, gameLd, gameModified, gamePageTitle, jsonLd, latestLd } from './seo';
 
 const code = (over: object) => ({ id: '1', code: 'ABC', status: 'ACTIVE', rewards: [], regionScope: 'global', platformScope: 'all', serverScope: 'all', minRequirements: null, publishedAt: null, expiresAt: null, lastVerifiedAt: null, sources: [], feedback: { worked: 0, failed: 0 }, ...over });
 const game = {
@@ -39,4 +39,13 @@ describe('structured data', () => {
   });
 
   it('never lets data close the script tag', () => expect(jsonLd({ a: '</script>' })).not.toContain('</script'));
+});
+
+describe('alternates', () => {
+  it('points x-default at English when the page has it, else at the language it is written in', () => {
+    expect(alternates('en', '/games/x/codes', ['vi', 'en'])?.languages).toMatchObject({ 'x-default': expect.stringMatching(/\/en\/games\/x\/codes$/) });
+    const vietnameseOnly = alternates('en', '/games/x/codes', ['vi'])?.languages as Record<string, string>;
+    expect(Object.keys(vietnameseOnly)).toEqual(['vi', 'x-default']);
+    expect(vietnameseOnly['x-default']).toMatch(/\/vi\/games\/x\/codes$/);
+  });
 });

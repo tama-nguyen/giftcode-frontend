@@ -15,7 +15,9 @@ export const feedUrl = (locale: Locale) => url(locale, '/latest/feed.xml');
 export function alternates(locale: Locale, path: string, available: readonly Locale[] = LOCALES): Metadata['alternates'] {
   const languages: Record<string, string> = {};
   for (const l of available) languages[l] = url(l, path);
-  if (available.includes(DEFAULT_LOCALE)) languages['x-default'] = url(DEFAULT_LOCALE, path);
+  // x-default: the default language when the page has it, else the one it is written in (a Vietnamese game)
+  const fallback = available.includes(DEFAULT_LOCALE) ? DEFAULT_LOCALE : available[0];
+  if (fallback) languages['x-default'] = url(fallback, path);
   return { canonical: url(locale, path), languages };
 }
 

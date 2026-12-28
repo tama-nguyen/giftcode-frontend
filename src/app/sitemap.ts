@@ -1,27 +1,37 @@
 import type { MetadataRoute } from 'next';
 import { getAllGames, getSitemap } from '@/shared/api/public/catalog';
 import { env } from '@/lib/env';
-import { hubsFrom } from '@/lib/hubs';
-import { DEFAULT_LOCALE, LOCALES } from '@/lib/i18n';
+import { INFO_UPDATED } from '@/content/info-pages';
+import { hubIndex, hubsFrom } from '@/lib/hubs';
+import { DEFAULT_LOCALE, LOCALES, type Locale } from '@/lib/i18n';
 
 // Rendered per request, never at build: a build-time sitemap had no games in it. The API reads below are
 // cached for an hour by the fetch cache, so a request costs no API call.
 export const dynamic = 'force-dynamic';
 
-/** A failed API read is a 500, which crawlers retry, never a sitemap without its games. Only games that are published, have a real translation and public codes are returned by the API; each locale entry lists its alternates. */
+const PAGES = ['/about', '/contact', '/disclaimer', '/privacy', '/terms'];
+
+/**
+ * A failed API read is a 500, which crawlers retry, never a sitemap without its games. Only games that are
+ * published, have a real translation and live codes come from the API, each with the languages its page is
+ * indexed in (plan 19, 5.1). Every entry lists its language alternates and a real last change (5.4).
+ */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [data, games] = await Promise.all([getSitemap(), getAllGames(DEFAULT_LOCALE)]);
   const base = env.siteUrl;
-  const hubs = hubsFrom(games, DEFAULT_LOCALE).map((h) => `/games/${h.slug}`);
-  const out: MetadataRoute.Sitemap = LOCALES.flatMap((l) => ['', '/games', '/latest', '/trending', ...hubs].map((p) => ({ url: `${base}/${l}${p}`, lastModified: data?.lastModified ?? undefined })));
-  for (const l of LOCALES) for (const p of ['/about', '/contact', '/disclaimer', '/privacy', '/terms']) out.push({ url: `${base}/${l}${p}` });
-  for (const g of data?.games ?? []) {
-    for (const l of g.locales) {
-      out.push({
-        url: `${base}/${l}/games/${g.slug}/codes`, lastModified: g.lastModified,
-        alternates: { languages: Object.fromEntries(g.locales.map((x) => [x, `${base}/${x}/games/${g.slug}/codes`])) },
-      });
-    }
-  }
-  return out;
+  const entries = (path: string, locales: readonly Locale[], lastModified?: string): MetadataRoute.Sitemap => {
+    const languages = Object.fromEntries(locales.map((l) => [l, `${base}/${l}${path}`]));
+    return locales.map((l) => ({ url: `${base}/${l}${path}`, lastModified, alternates: { languages } }));
+  };
+  const indexed = data?.games ?? [];
+  const newest = data?.lastModified ?? undefined;
+  return [
+    ...['', '/games', '/latest', '/trending'].flatMap((p) => entries(p, LOCALES, newest)),
+    ...hubsFrom(games, DEFAULT_LOCALE).flatMap((h) => {
+      const { locales, lastModified } = hubIndex(h, games, indexed);
+      return entries(`/games/${h.slug}`, locales, lastModified);
+    }),
+    ...PAGES.flatMap((p) => entries(p, LOCALES, INFO_UPDATED)),
+    ...indexed.flatMap((g) => entries(`/games/${g.slug}/codes`, g.locales, g.lastModified)),
+  ];
 }

@@ -155,10 +155,11 @@ Viết lại sau đợt rà SEO trên site thật ngày 2026-12-28 (agent chỉ 
 - Bước làm nóng sitemap lúc deploy bị bot guard trả 429, vì request từ host đến qua gateway docker 172.x. Đã miễn giới hạn cho dải IP nội bộ.
 - Trang Quảng cáo của admin rung khi cuộn bản xem trước. Phần dính (sticky) giờ đi theo ngay trong sự kiện cuộn.
 
-### 5.1 Trang EN của game Việt không được index (chặn nộp; đưa mục 2.3 lên trước)
+### 5.1 Trang EN của game Việt không được index (xong 2026-12-28)
 - **Bằng chứng:**
   - 12 trong 23 trang EN game VN lấy mẫu có chữ Việt mà không có `noindex`. Ví dụ `3q-thanh-chu-tieu-dao` ("Rương vàng"), `tien-nghich-mobile` ("Cống Hiến Tông Môn ×500").
   - Sitemap có đủ `en` và `vi` cho cả 179 game.
+- **Đã làm:** `indexable_locales` trong `games/domain/policies.py`, dùng cho sitemap (`public_game.py`) và `availableLocales` (`get_public_game.py`). Hub dùng `hubIndex` trong `lib/hubs.ts`: hub được index ở ngôn ngữ mà ít nhất nửa số game của nó được index.
 - **Sửa ở backend**, `games/db/repositories/public_game.py` (`sitemap`) và service tính `availableLocales`:
   - Một locale được index khi có mô tả bằng locale đó **và** ít nhất 90% dòng thưởng của code còn dùng có tên bằng locale đó.
   - Trước khi có bảng `game_items` (2.2), một dòng thưởng được coi là tiếng Việt khi có ký tự dấu tiếng Việt.
@@ -172,12 +173,13 @@ Viết lại sau đợt rà SEO trên site thật ngày 2026-12-28 (agent chỉ 
   - Test `gameMeta`.
   - Sau deploy: `/en/games/3q-thanh-chu-tieu-dao/codes` có `noindex`, và không có trong sitemap.
 
-### 5.2 Sitemap không bị giới hạn chung với ảnh (chặn nộp)
+### 5.2 Sitemap không bị giới hạn chung với ảnh (xong 2026-12-28)
 - **Bằng chứng:** `sitemap.xml` nằm chung bucket `file` (30 request/phút/IP) với `/og/*` và feed. Googlebot-Image tải ảnh og có thể làm chính sitemap bị 429.
 - **Sửa:**
   - Trong `lib/bot-guard.ts`, cho sitemap và robots một bucket riêng `crawl` (khoảng 60/phút).
   - Giữ chúng ngoài nhánh chuyển hướng locale của `proxy.ts`. Hiện `assetBucket` trả `null` thì proxy coi là trang và chuyển hướng, nên không được trả `null`.
-- **Kiểm tra:** test `assetBucket('/sitemap.xml') === 'crawl'`, và test proxy rằng `/sitemap.xml` không bị chuyển hướng.
+- **Kiểm tra:** test `assetBucket('/sitemap.xml') === 'crawl'`, và test proxy rằng `/sitemap.xml` không bị chuyển hướng (`src/proxy.spec.ts`).
+- `robots.txt` không đi qua proxy (matcher bỏ qua), nên không bị giới hạn.
 
 ### 5.3 Crawler đã xác minh không bị 429 (cao)
 - **Bằng chứng:** Googlebot và Bingbot chỉ được miễn 403, không được miễn giới hạn tần suất (`page: 120`/phút/IP).
@@ -188,7 +190,7 @@ Viết lại sau đợt rà SEO trên site thật ngày 2026-12-28 (agent chỉ 
   - Phần xác minh DNS đặt trong một module server-only riêng, `lib/crawler-verify.ts`, và có thể tắt bằng biến môi trường.
 - **Kiểm tra:** unit test với resolver giả: IP Google thật được miễn, UA giả không được.
 
-### 5.4 Sitemap đầy đủ (trung bình)
+### 5.4 Sitemap đầy đủ (phần sitemap xong 2026-12-28, làm cùng 5.1)
 - **Bằng chứng:**
   - 82 URL dùng chung một `lastmod` (`2026-12-25T15:59:41.648Z`).
   - 88 URL không có `xhtml:link`.

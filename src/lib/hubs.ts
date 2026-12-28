@@ -1,4 +1,4 @@
-import type { Locale } from '@/shared/api/contracts/locale';
+import { LOCALES, type Locale } from '@/shared/api/contracts/locale';
 import type { PublicGameCard } from '@/shared/api/contracts/public';
 import { byEcosystemOrder, ecosystemName } from './taxonomy';
 
@@ -47,4 +47,21 @@ export function hubGroups(hubs: Hub[], limit = 6): HubGroup[] {
     .map((key) => ({ key, all: hubs.filter((h) => of(h) === key) }))
     .filter((g) => g.all.length > 0)
     .map(({ key, all }) => ({ key, hubs: all.slice(0, limit), more: all.length > limit }));
+}
+
+/** A game as the sitemap knows it: when its content last changed and the languages its page is indexed in. */
+export interface IndexedGame { slug: string; lastModified: string; locales: readonly Locale[] }
+
+/**
+ * What a hub may tell search engines (plan 19, 5.1 and 5.4): the languages at least half of its indexed games
+ * are indexed in (the English "Vietnamese games" hub lists pages that are mostly in Vietnamese), and when its
+ * newest game changed. Games without live codes are not in the sitemap and do not count.
+ */
+export function hubIndex(hub: Pick<Hub, 'kind' | 'slug'>, games: PublicGameCard[], indexed: readonly IndexedGame[]): { locales: Locale[]; lastModified?: string } {
+  const bySlug = new Map(indexed.map((g) => [g.slug, g]));
+  const members = games.filter((g) => inHub(g, hub)).flatMap((g) => bySlug.get(g.slug) ?? []);
+  if (!members.length) return { locales: [...LOCALES] };
+  const locales = LOCALES.filter((l) => members.filter((g) => g.locales.includes(l)).length * 2 >= members.length);
+  const lastModified = members.reduce((max, g) => (g.lastModified > max ? g.lastModified : max), '');
+  return { locales, lastModified };
 }
