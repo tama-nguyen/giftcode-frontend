@@ -112,14 +112,16 @@ function bucketsFor(headers: Headers, url: URL): Bucket[] {
 }
 
 /**
- * The server itself: the deploy warms every sitemap page from here (backend deploy.sh) and would hit the page
- * limit. Visitors cannot claim it: the proxies in front put the real address last in X-Forwarded-For.
+ * The server itself: the deploy warms every sitemap page from the host (backend deploy.sh) and would hit the
+ * page limit. Through the docker port it arrives from the bridge gateway (172.16/12), not 127.0.0.1. Visitors
+ * cannot claim these: OpenLiteSpeed appends their real address and Caddy reads X-Forwarded-For from the right.
  */
-const isLoopback = (ip: string) => ip === '::1' || ip.startsWith('127.') || ip === '::ffff:127.0.0.1';
+const isInternal = (ip: string) =>
+  ip === '::1' || ip === '::ffff:127.0.0.1' || /^(127|10)\./.test(ip) || /^172\.(1[6-9]|2\d|3[01])\./.test(ip) || ip.startsWith('192.168.');
 
 export function checkRequest(headers: Headers, url: URL, ip: string | null, window: SlidingWindow, now: number): Refusal | null {
   if (isBlockedAgent(headers.get('user-agent') ?? '')) return { status: 403 };
-  if (!ip || isLoopback(ip)) return null;
+  if (!ip || isInternal(ip)) return null;
   const network = networkOf(ip);
   for (const bucket of bucketsFor(headers, url)) {
     const retryAfter = window.take(`${bucket}:${network}`, LIMITS[bucket], now);

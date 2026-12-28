@@ -28,8 +28,14 @@ describe('rate limit', () => {
   const run = (count: number, path: string, extra: Record<string, string> = {}, window = new SlidingWindow()) =>
     Array.from({ length: count }, () => checkRequest(headers(extra), at(path), '1.1.1.1', window, 1000));
 
+  it('still limits public addresses that look close to private ones', () => {
+    const window = new SlidingWindow();
+    const results = Array.from({ length: LIMITS.page + 1 }, () => checkRequest(headers(), at('/vi/games'), '172.32.0.1', window, 0));
+    expect(results.at(-1)).toMatchObject({ status: 429 });
+  });
+
   it('never limits the server itself, which warms every page after a deploy', () => {
-    for (const ip of ['127.0.0.1', '::1']) {
+    for (const ip of ['127.0.0.1', '::1', '172.23.0.1', '10.0.0.5']) {
       const window = new SlidingWindow();
       const results = Array.from({ length: LIMITS.page + 5 }, () => checkRequest(headers(), at('/vi/games'), ip, window, 0));
       expect(results.every((r) => r === null)).toBe(true);
