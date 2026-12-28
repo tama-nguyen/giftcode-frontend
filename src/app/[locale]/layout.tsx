@@ -70,11 +70,12 @@ export default async function LocaleLayout({ children, params }: { children: Rea
             <span className="lg:hidden"><SiteFooter locale={locale} m={m} columns={footerColumns(nav, hubs.slice(0, 5).map(hubLink), locale, m)} site={site} needsConsent={asksConsent} /></span>
           </VStack>
         </div>
+        {/* first-party and cookieless, so it runs whether or not the site asks for consent */}
+        <PageViewBeacon locale={locale} />
         {asksConsent && (
           <>
             <ConsentBanner privacyHref={`/${locale}/privacy`} labels={{ title: m.consentTitle, body: m.consentBody, accept: m.consentAccept, reject: m.consentReject, more: m.consentMore }} />
             <GoogleTags tracking={site.tracking} adsenseClient={env.adsenseClient} />
-            <PageViewBeacon locale={locale} />
           </>
         )}
         </div>
