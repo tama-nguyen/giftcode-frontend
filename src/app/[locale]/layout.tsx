@@ -20,7 +20,9 @@ import { ANIME, hubGroups, hubsFrom } from '@/lib/hubs';
 import { isLocale, LOCALES, t } from '@/lib/i18n';
 import { sitePageMeta } from '@/lib/seo';
 
-export const generateStaticParams = () => LOCALES.map((locale) => ({ locale }));
+// Nothing is prerendered at build: the build has no API, and a page built empty was served after every deploy
+// until its first revalidation (docs/plans/19). Each locale renders on its first request, then ISR keeps it.
+export const generateStaticParams = () => [];
 export const viewport: Viewport = { themeColor: '#151824' };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -35,7 +37,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const m = t(locale);
-  const [games, site] = await Promise.all([getAllGames(locale).catch(() => []), getSite(locale)]);
+  const [games, site] = await Promise.all([getAllGames(locale), getSite(locale)]);
   const hubs = hubsFrom(games, locale);
   const groupLabels = { genre: m.genres, theme: m.navThemes, ecosystem: m.navEcosystems };
   const nav = site.navigation;

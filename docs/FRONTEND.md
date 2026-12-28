@@ -132,7 +132,7 @@ Trang chủ / Google ─▶ Danh sách game (tìm, lọc) ─▶ Trang game ─�
 - Có banner đồng ý cookie (Consent Mode v2) và `/ads.txt`.
 
 ### 4.5 SEO
-Metadata theo từng trang, hreflang vi/en, sitemap, JSON-LD (VideoGame, ItemList, BreadcrumbList). Trang công khai là Server Component có ISR. Chỉ phần cần tương tác (copy, bộ lọc, đồng ý cookie, ô quảng cáo) là client component.
+Metadata theo từng trang, hreflang vi/en, sitemap, JSON-LD (VideoGame, ItemList, BreadcrumbList). Trang công khai là Server Component có ISR, **không dựng sẵn lúc build** (`generateStaticParams` trả `[]`; `sitemap.xml` và `og.png` là `force-dynamic`, dữ liệu vẫn qua fetch cache): build không có API, và trang dựng rỗng từng bị phục vụ sau mỗi lần deploy (plan 19). Lỗi API khi chạy được ném ra, không đổi thành trang mặc định, để ISR giữ bản tốt trước đó. `deploy.sh` làm ấm mọi URL trong sitemap sau khi lên. Chỉ phần cần tương tác (copy, bộ lọc, đồng ý cookie, ô quảng cáo) là client component.
 
 ### 4.5b Ngôn ngữ mặc định (chủ dự án yêu cầu 2026-12-27)
 Chỉ áp dụng khi địa chỉ chưa có ngôn ngữ (`/` hoặc link cũ); `/vi/...` và `/en/...` không bao giờ bị chuyển, để Google đọc được cả hai bản. Thứ tự (`lib/locale-choice.ts`, gọi từ `proxy.ts`):

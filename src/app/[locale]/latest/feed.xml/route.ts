@@ -1,11 +1,12 @@
 import { getLatest } from '@/shared/api/public/catalog';
 import { getSite } from '@/shared/api/public/site';
 import { rewardLines } from '@/features/site/code-row';
-import { fill, isLocale, LOCALES, t } from '@/lib/i18n';
+import { fill, isLocale, t } from '@/lib/i18n';
 import { url } from '@/lib/seo';
 
 export const revalidate = 300;
-export const generateStaticParams = () => LOCALES.map((locale) => ({ locale }));
+// rendered on first request, never at build (no API there); see the locale layout
+export const generateStaticParams = () => [];
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 

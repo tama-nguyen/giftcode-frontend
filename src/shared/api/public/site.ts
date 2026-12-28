@@ -74,12 +74,10 @@ export function toSite(r: Schemas['PublicSiteResponse'] | null): SiteContent {
   };
 }
 
-/** Read once per request; the layout, the metadata and the page all share it. Saving in admin revalidates the tag. */
-export const getSite = cache(async (locale: Locale): Promise<SiteContent> => {
-  try {
-    return toSite(await get<Schemas['PublicSiteResponse']>('/site', { locale }, ['site'], 300));
-  } catch (err) {
-    console.error('site content unavailable, using defaults', err);
-    return toSite(null);
-  }
-});
+/**
+ * Read once per request; the layout, the metadata and the page all share it. Saving in admin revalidates the tag.
+ * Only "nothing saved yet" (404) falls back to the built-in site. Any other failure throws, so ISR keeps the last
+ * good page instead of caching one with the default name and an empty menu (docs/plans/19, A4).
+ */
+export const getSite = cache(async (locale: Locale): Promise<SiteContent> =>
+  toSite(await get<Schemas['PublicSiteResponse']>('/site', { locale }, ['site'], 300)));

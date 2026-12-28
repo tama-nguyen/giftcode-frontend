@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { env } from '@/lib/env';
 import type { Schemas } from '@/shared/api/types';
-import { SECTION_KEYS, toSite } from './site';
+import { getSite, SECTION_KEYS, toSite } from './site';
 
 const response: Schemas['PublicSiteResponse'] = {
   siteName: 'My Codes', logoUrl: '/media/2026-12/logo.png', ogImageUrl: null, contactEmail: null, operatorName: null, tagline: 'Hi', footerNote: '  ',
@@ -32,5 +32,13 @@ describe('toSite', () => {
     expect(site.spotlights[0]).toMatchObject({ id: '1', activeCodeCount: 0 });
     expect(site.navigation.sidebar).toEqual([{ key: 'home', url: null, label: 'Start' }]);
     expect(site.tracking).toMatchObject({ adsId: 'AW-123456', adsLabel: 'abcdef', gaId: env.gaId });
+  });
+});
+
+describe('getSite', () => {
+  it('throws on a server error rather than caching the built-in defaults', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('down', { status: 503 })));
+    await expect(getSite('vi')).rejects.toThrow(/503/);
+    vi.unstubAllGlobals();
   });
 });

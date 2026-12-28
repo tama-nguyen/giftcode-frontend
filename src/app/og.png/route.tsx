@@ -1,8 +1,8 @@
 import { ImageResponse } from 'next/og';
 import { getSite } from '@/shared/api/public/site';
 
-export const dynamic = 'force-static';
-export const revalidate = 300;
+// per request rather than at build, where the site name was the built-in default; getSite is fetch-cached
+export const dynamic = 'force-dynamic';
 
 /** Social card for pages without a picture of their own. Inline styles because next/og renders its own CSS subset, not Tailwind. */
 export async function GET() {

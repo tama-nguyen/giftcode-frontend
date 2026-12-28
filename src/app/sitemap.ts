@@ -4,11 +4,13 @@ import { env } from '@/lib/env';
 import { hubsFrom } from '@/lib/hubs';
 import { DEFAULT_LOCALE, LOCALES } from '@/lib/i18n';
 
-export const revalidate = 3600;
+// Rendered per request, never at build: a build-time sitemap had no games in it. The API reads below are
+// cached for an hour by the fetch cache, so a request costs no API call.
+export const dynamic = 'force-dynamic';
 
-/** Only games that are published, have a real translation and public codes are returned by the API; each locale entry lists its alternates. */
+/** A failed API read is a 500, which crawlers retry, never a sitemap without its games. Only games that are published, have a real translation and public codes are returned by the API; each locale entry lists its alternates. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [data, games] = await Promise.all([getSitemap().catch(() => null), getAllGames(DEFAULT_LOCALE).catch(() => [])]);
+  const [data, games] = await Promise.all([getSitemap(), getAllGames(DEFAULT_LOCALE)]);
   const base = env.siteUrl;
   const hubs = hubsFrom(games, DEFAULT_LOCALE).map((h) => `/games/${h.slug}`);
   const out: MetadataRoute.Sitemap = LOCALES.flatMap((l) => ['', '/games', '/latest', '/trending', ...hubs].map((p) => ({ url: `${base}/${l}${p}`, lastModified: data?.lastModified ?? undefined })));

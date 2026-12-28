@@ -11,17 +11,12 @@ export async function get<T>(path: string, query: Query, tags: string[], revalid
   const p = new URLSearchParams();
   for (const [k, v] of Object.entries(query)) if (v !== undefined && v !== null && v !== '') p.set(k, String(v));
   p.set('_v', CONTRACT_VERSION);
-  let res: Response;
-  try {
-    res = await fetch(`${env.apiUrl}/api/v1/public${path}?${p}`, {
-      headers: { 'x-internal-token': env.internalToken, accept: 'application/json' },
-      next: { tags, revalidate },
-    });
-  } catch (err) {
-    // `next build` in CI/Docker has no API to talk to: render empty and let short page revalidation fill it in at runtime.
-    if (process.env.NEXT_PHASE === 'phase-production-build') return null;
-    throw err;
-  }
+  // No build-time fallback: public pages are never prerendered (docs/plans/19), so a call here during
+  // `next build` is a bug the build should report.
+  const res = await fetch(`${env.apiUrl}/api/v1/public${path}?${p}`, {
+    headers: { 'x-internal-token': env.internalToken, accept: 'application/json' },
+    next: { tags, revalidate },
+  });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`API ${path} -> ${res.status}`);
   return (await res.json()) as T;
