@@ -25,3 +25,18 @@ jobs:
           PUBLIC_WEB_URL: http://localhost:3000
           INTERNAL_API_TOKEN: ci-build-only-token-0000000000000000
           REVALIDATE_SECRET: ci-build-only-secret-000000000000000
+
+  # After main passes, ask the backend repo to deploy this commit. The server and its key live only in that
+  # private repo's secrets; this public repo holds just a token allowed to send the dispatch.
+  # Secret: DEPLOY_DISPATCH_TOKEN, a fine-grained token for the backend repo with Contents: read and write.
+  deploy:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask the backend repo to deploy
+        env:
+          GH_TOKEN: ${{ secrets.DEPLOY_DISPATCH_TOKEN }}
+        run: |
+          [ -n "$GH_TOKEN" ] || { echo "::error::DEPLOY_DISPATCH_TOKEN secret is required"; exit 1; }
+          gh api repos/tama-nguyen/giftcode-backend/dispatches -f event_type=frontend-pushed -f "client_payload[sha]=$GITHUB_SHA"
