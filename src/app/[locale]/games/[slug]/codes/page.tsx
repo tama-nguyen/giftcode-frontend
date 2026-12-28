@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 import { Card } from '@astryxdesign/core/Card';
 import { Heading } from '@astryxdesign/core/Heading';
 import { HStack } from '@astryxdesign/core/HStack';
-import { Section } from '@astryxdesign/core/Section';
 import { Text } from '@astryxdesign/core/Text';
 import { Token } from '@astryxdesign/core/Token';
 import { VStack } from '@astryxdesign/core/VStack';
@@ -20,6 +19,7 @@ import { categoriesIn, rewardsFirst } from '@/features/game/model/code-view';
 import { countFor, loadView } from '@/features/game/model/load-view';
 import { GameHero } from '@/features/game/game-hero';
 import { RelatedGames } from '@/features/game/related-games';
+import { Gift } from '@/ui/icons/lucide';
 import { ListPager } from '@/features/site/list-pager';
 import { codeQueryString, isVariant, parseCodeQuery } from '@/features/game/model/query';
 import { getAds, getGame, NO_ADS, resolveSlug } from '@/shared/api/public/catalog';
@@ -61,11 +61,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   };
 }
 
-/** A titled block of the main column: an Astryx Section with a level-2 heading, linkable by anchor. */
+/** A titled block of the main column: a level-2 heading over the same Card the code cards use, linkable by anchor. */
 const Block = ({ id, title, anchor, children }: { id: string; title: string; anchor?: string; children: ReactNode }) => (
   <VStack as="section" aria-labelledby={id} id={anchor} gap={3} className="scroll-mt-20">
     <Heading level={2} id={id}>{title}</Heading>
-    <Section padding={4}>{children}</Section>
+    <Card padding={4}>{children}</Card>
   </VStack>
 );
 
@@ -96,6 +96,8 @@ export default async function GameCodes({ params, searchParams }: Props) {
   const partner = afterCopyPartner(ads, m);
   const base = `/${locale}/games/${slug}/codes`;
   const filtered = !!query.q || !!query.cat;
+  // with one or two codes the summary only repeats their chips just above (plan 19, 4.2)
+  const showTop = g.stats.topRewards.length > 0 && live >= 3;
   const statusOnly = codeQueryString({ ...query, q: '', cat: null, sort: 'newest', page: 1 });
 
   return (
@@ -135,15 +137,15 @@ export default async function GameCodes({ params, searchParams }: Props) {
 
         <VStack gap={8} className="min-w-0 lg:col-start-1">
           {!isVariant(query) && <ExpiredCodes codes={g.codes.expired} total={Math.max(expiredCount ?? 0, Math.min(g.codes.expired.length, EXPIRED_SHOWN))} gameSlug={slug} allHref={`${base}?status=expired`} locale={locale} m={m} now={now} />}
-          {(g.description || g.stats.topRewards.length > 0) && (
+          {(g.description || showTop) && (
             <Block id="about" title={`${m.aboutGame} ${g.name}`}>
               <VStack gap={4}>
                 {g.description && <Text as="p" display="block" color="secondary" className="max-w-prose whitespace-pre-line">{g.description}</Text>}
-                {g.stats.topRewards.length > 0 && (
+                {showTop && (
                   <VStack gap={2}>
                     <Text weight="semibold">{m.topRewards}</Text>
                     <HStack gap={2} wrap="wrap">
-                      {g.stats.topRewards.map((r) => <Token key={r.itemName} label={r.total ? `${r.itemName} ×${r.total.toLocaleString(locale)}` : r.itemName} />)}
+                      {g.stats.topRewards.map((r) => <Token key={r.itemName} size="sm" icon={<Gift className="size-3.5" aria-hidden />} label={r.total ? `${r.itemName} ×${r.total.toLocaleString(locale)}` : r.itemName} />)}
                     </HStack>
                   </VStack>
                 )}

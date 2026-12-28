@@ -59,14 +59,19 @@ export function rowFromPublic(c: Pick<PublicCode, 'id' | 'code' | 'expiresAt' | 
 
 export type CodeLabels = CopyLabels & FeedbackLabels;
 
-/** The codes in one card, one per line: a single column on a phone, two from a tablet. `games`: on pages mixing games, each line names its game. */
+/**
+ * Each code in its own card: a single column on a phone, two from a tablet. One card around all of them left
+ * a blank half beside a lone code. `games`: on pages mixing games, each card names its game.
+ */
 export function CodeRows({ rows, labels, locale, redeemUrl, games }: { rows: CodeRowView[]; labels: CodeLabels; locale: Locale; redeemUrl?: string | null; games?: Map<string, IconSource> }) {
   return (
-    <Card padding={4}>
-      <Grid columns={{ minWidth: 280, max: 2 }} columnGap={6} rowGap={4}>
-        {rows.map((r) => <CodeLine key={`${r.gameSlug}-${r.code}`} row={r} labels={labels} locale={locale} redeemUrl={redeemUrl} game={games?.get(r.gameSlug)} />)}
-      </Grid>
-    </Card>
+    <Grid columns={{ minWidth: 320, max: 2 }} columnGap={3} rowGap={3}>
+      {rows.map((r) => (
+        <Card key={`${r.gameSlug}-${r.code}`} padding={4}>
+          <CodeLine row={r} labels={labels} locale={locale} redeemUrl={redeemUrl} game={games?.get(r.gameSlug)} />
+        </Card>
+      ))}
+    </Grid>
   );
 }
 
