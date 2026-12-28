@@ -45,7 +45,8 @@ export function SpotlightCarousel({ slides, labels }: { slides: SlideView[]; lab
             </div>
           ))}
         </div>
-        {count > 1 && <div className="max-lg:hidden"><SpotlightList slides={slides} active={active} progress={progress} onSelect={go} /></div>}
+        {/* the column is as tall as the banner and scrolls: ten slides would otherwise stretch the row */}
+        {count > 1 && <div className="relative max-lg:hidden"><div className="scrollbar-none absolute inset-0 overflow-y-auto"><SpotlightList slides={slides} active={active} progress={progress} onSelect={go} /></div></div>}
       </div>
       {count > 1 && (
         <div className="flex justify-center">

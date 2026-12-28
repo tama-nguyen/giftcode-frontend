@@ -9,7 +9,7 @@ import { FeaturedGames } from '@/features/site/featured-games';
 import { visibleSections } from '@/features/site/home-sections';
 import { HubTiles } from '@/features/site/hub-tiles';
 import { Section } from '@/features/site/section';
-import { Spotlight } from '@/features/site/spotlight/spotlight';
+import { MAX_SLIDES, Spotlight, withGameSlides } from '@/features/site/spotlight/spotlight';
 import { getAds, getAllGames, getHome } from '@/shared/api/public/catalog';
 import { getSite, type HomeSection, type SectionKey } from '@/shared/api/public/site';
 import { env } from '@/lib/env';
@@ -45,12 +45,15 @@ export default async function Home({ params }: Props) {
   // games with codes first: an anime fan should land on something to copy
   const anime = games.filter((g) => inHub(g, { kind: 'category', slug: ANIME })).sort((a, b) => Number(b.activeCodeCount > 0) - Number(a.activeCodeCount > 0));
   const sections = visibleSections(site.sections);
+  const spotlightLimit = sections.find((s) => s.key === 'spotlight')?.limit ?? 0;
+  // the API lists trending games by name; the hero wants the ones with the most codes to copy first
+  const slides = withGameSlides(site.spotlights, [...[...trending].sort((a, b) => b.activeCodeCount - a.activeCodeCount), ...popular].map(toGameCardView), locale, m);
   // two rotating blocks on one page compete: under a spotlight, the trending games are a plain grid
-  const hasSpotlight = site.spotlights.length > 0 && sections.some((s) => s.key === 'spotlight');
+  const hasSpotlight = slides.length > 0 && spotlightLimit > 0;
   const grid = (list: typeof games, limit: number) => <GameGrid games={list.slice(0, limit).map(toGameCardView)} locale={locale} m={m} />;
 
   const blocks: Record<SectionKey, (s: HomeSection) => ReactNode> = {
-    spotlight: ({ limit }) => <Spotlight slides={site.spotlights} limit={limit} locale={locale} m={m} />,
+    spotlight: () => <Spotlight slides={slides} limit={MAX_SLIDES} locale={locale} m={m} />,
     trending: ({ limit }) => trending.length > 0 && (
       <Section id="trending" eyebrow={m.trendingEyebrow} title={m.trendingNow} more={{ href: `/${locale}/trending`, label: m.viewAll }}>
         {hasSpotlight ? grid(trending, limit) : <FeaturedGames games={trending.slice(0, limit).map(toGameCardView)} locale={locale} labels={{ liveCodes: m.statLive }} />}
