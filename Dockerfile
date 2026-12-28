@@ -32,6 +32,8 @@ RUN useradd --uid 10001 --create-home app
 WORKDIR /app
 COPY --from=build --chown=app /app/.next/standalone ./
 COPY --from=build --chown=app /app/.next/static ./.next/static
+# public/ holds files served at the site root as they are (search console verification)
+COPY --from=build --chown=app /app/public ./public
 USER app
 EXPOSE 3000
 CMD ["node", "server.js"]
