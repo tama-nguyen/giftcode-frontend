@@ -13,3 +13,8 @@ export const sendSubmission = (body: { gameSlug: string; code: string; rewardTex
 export function sendEvent(event: unknown) {
   try { navigator.sendBeacon?.('/v1/events', new Blob([JSON.stringify(event)], { type: 'application/json' })); } catch { /* analytics must never break the page */ }
 }
+
+/** A page of the public site was shown: counted with its country on the server (admin dashboard, Visits). */
+export function sendPageView(view: { path: string; locale: string }) {
+  try { navigator.sendBeacon?.('/v1/events/page-view', new Blob([JSON.stringify(view)], { type: 'application/json' })); } catch { /* never breaks the page */ }
+}

@@ -68,12 +68,13 @@ const config: NextConfig = {
   async rewrites() {
     return [
       { source: '/admin-api/:path*', destination: `${api}/api/v1/admin/:path*` },
-      // only the three public write endpoints are exposed; /v1/public/* stays server-to-server
+      // only the public write endpoints are exposed; /v1/public/* stays server-to-server
       { source: '/v1/feedback', destination: `${api}/api/v1/public/feedback` },
       { source: '/v1/submissions', destination: `${api}/api/v1/public/submissions` },
       // locally stored cover images (only used when R2 is not configured)
       { source: '/media/:month/:file', destination: `${api}/media/:month/:file` },
       { source: '/v1/events', destination: `${api}/api/v1/public/events` },
+      { source: '/v1/events/page-view', destination: `${api}/api/v1/public/events/page-view` },
     ];
   },
 };

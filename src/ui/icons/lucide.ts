@@ -47,6 +47,7 @@ export {
   Languages,
   LayoutDashboard,
   LayoutGrid,
+  Globe,
   LayoutTemplate,
   Link2,
   Lock,

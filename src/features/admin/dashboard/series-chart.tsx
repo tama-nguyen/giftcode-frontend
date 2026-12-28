@@ -4,15 +4,19 @@ import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Too
 import { Card } from '@astryxdesign/core/Card';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import type { SeriesDay } from '@/shared/api/admin/dashboard';
 import { num } from '../labels';
-import type { SeriesLine } from './codes-chart';
 
 const short = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
 const tick = { fill: 'var(--fg-subtle)', fontSize: 12 };
 
 /** Area chart drawn with tokens only; a visually hidden table carries the same numbers for screen readers. */
-export function SeriesChart({ rows, lines, title, dateLabel, kind = 'area' }: { rows: SeriesDay[]; lines: SeriesLine[]; title: string; dateLabel: string; kind?: 'area' | 'bar' }) {
+/** One line of a daily series: which number of the row it draws. */
+export type SeriesLineOf<R> = { key: Exclude<keyof R, 'date'> & string; name: string; color: string };
+
+/** Any daily series: rows carry their UTC day (YYYY-MM-DD) and one number per line. */
+export type SeriesChartProps<R> = { rows: R[]; lines: SeriesLineOf<R>[]; title: string; dateLabel: string; kind?: 'area' | 'bar' };
+
+export function SeriesChart<R extends { date: string }>({ rows, lines, title, dateLabel, kind = 'area' }: SeriesChartProps<R>) {
   const [main, ...rest] = lines;
   const tip = ({ active, payload, label }: Pick<TooltipContentProps, 'active' | 'payload' | 'label'>) => (active && payload?.length ? (
     <Card padding={3} elevation="med">
@@ -51,7 +55,7 @@ export function SeriesChart({ rows, lines, title, dateLabel, kind = 'area' }: { 
       <table className="sr-only">
         <caption>{title}</caption>
         <thead><tr><th scope="col">{dateLabel}</th>{lines.map((l) => <th key={l.key} scope="col">{l.name}</th>)}</tr></thead>
-        <tbody>{rows.map((r) => <tr key={r.date}><th scope="row">{r.date}</th>{lines.map((l) => <td key={l.key}>{r[l.key]}</td>)}</tr>)}</tbody>
+        <tbody>{rows.map((r) => <tr key={r.date}><th scope="row">{r.date}</th>{lines.map((l) => <td key={l.key}>{String(r[l.key])}</td>)}</tr>)}</tbody>
       </table>
     </>
   );

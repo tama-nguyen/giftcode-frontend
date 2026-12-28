@@ -12,13 +12,13 @@ import { ChartLine } from '@/ui/icons/lucide';
 import { Panel } from '@/ui/panel';
 import { useAdminQuery } from '../hooks';
 import { useAdminI18n } from '../i18n';
+import type { SeriesChartProps, SeriesLineOf } from './series-chart';
 import { num } from '../labels';
 
 // recharts is large and only the dashboard needs it
-const SeriesChart = dynamic(() => import('./series-chart').then((x) => x.SeriesChart), { ssr: false, loading: () => <Skeleton height={240} /> });
+const SeriesChart = dynamic<SeriesChartProps<SeriesDay>>(() => import('./series-chart').then((x) => x.SeriesChart), { ssr: false, loading: () => <Skeleton height={240} /> });
 
-export type SeriesKey = Exclude<keyof SeriesDay, 'date'>;
-export type SeriesLine = { key: SeriesKey; name: string; color: string };
+export type SeriesLine = SeriesLineOf<SeriesDay>;
 
 /** A short coloured line, the legend mark of one series. */
 const Swatch = ({ color }: { color: string }) => <svg width="16" height="4" aria-hidden><rect width="16" height="4" rx="2" fill={color} /></svg>;

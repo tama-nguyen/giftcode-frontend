@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { ConsentBanner } from '@/features/site/consent-banner';
 import { GoogleTags } from '@/features/site/google-tags';
+import { PageViewBeacon } from '@/features/site/page-view-beacon';
 import { SiteFooter } from '@/features/site/site-footer';
 import { PublicSideNav } from '@/features/site/public-side-nav';
 import { SiteHeader } from '@/features/site/site-header';
@@ -73,6 +74,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <>
             <ConsentBanner privacyHref={`/${locale}/privacy`} labels={{ title: m.consentTitle, body: m.consentBody, accept: m.consentAccept, reject: m.consentReject, more: m.consentMore }} />
             <GoogleTags tracking={site.tracking} adsenseClient={env.adsenseClient} />
+            <PageViewBeacon locale={locale} />
           </>
         )}
         </div>

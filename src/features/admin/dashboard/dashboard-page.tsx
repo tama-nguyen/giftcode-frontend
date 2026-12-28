@@ -19,13 +19,14 @@ import { RecentActivity } from './recent-activity';
 import { ReviewQueue } from './review-queue';
 import { SourceHealth } from './source-health';
 import { TopLists } from './top-lists';
+import { VisitsPanel } from './visits-panel';
 
 const DOT = { healthy: 'success', warning: 'warning', degraded: 'error' } as const;
 
 /**
  * The overview, as the Astryx dashboard template: headline tiles, then three groups (what needs
  * doing, codes and sync, usage), each a heading over its blocks. Every figure comes from
- * /dashboard, /dashboard/series or /analytics.
+ * /dashboard, /dashboard/series, /analytics or /analytics/visits.
  */
 export function DashboardPage() {
   const { m, locale } = useAdminI18n();
@@ -67,6 +68,7 @@ export function DashboardPage() {
           </div>
         </PageSection>
         <PageSection id="usage" title={d.secUsage} description={d.secUsageSub}>
+          <VisitsPanel />
           <UsageChart days={usageDays} onDaysChange={setUsageDays} />
           <div className="grid items-stretch gap-4 xl:grid-cols-12">
             <TopLists days={Number(usageDays)} />
