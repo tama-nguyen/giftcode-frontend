@@ -46,6 +46,21 @@ describe('removal requests', () => {
   });
 });
 
+describe('contact page', () => {
+  it('opens with the published email in both languages', () => {
+    for (const locale of ['vi', 'en'] as const) {
+      const first = infoPage('contact', locale, { siteName: 'S', contactEmail: 'oicai107@gmail.com', tracking: none }).sections[0];
+      expect(first?.body.join(' ')).toContain('oicai107@gmail.com');
+    }
+  });
+
+  it('never ships a placeholder address', () => {
+    for (const locale of ['vi', 'en'] as const) for (const slug of ['about', 'contact', 'disclaimer', 'privacy', 'terms'] as const) {
+      expect(JSON.stringify(infoPage(slug, locale, { siteName: 'S', contactEmail: null, tracking: none }))).not.toMatch(/example\.(com|org)|@/);
+    }
+  });
+});
+
 describe('the owner\'s own text', () => {
   const site = { siteName: 'S', tracking: { gaId: 'G-1', adsId: '', gtmId: '' } };
 

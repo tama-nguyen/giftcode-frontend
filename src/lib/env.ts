@@ -7,7 +7,7 @@ export const env = {
   internalToken: process.env.INTERNAL_API_TOKEN ?? '',
   revalidateSecret: process.env.REVALIDATE_SECRET ?? '',
   siteUrl: (process.env.PUBLIC_WEB_URL ?? 'http://localhost:3000').replace(/\/$/, ''),
-  siteName: process.env.NEXT_PUBLIC_SITE_NAME || 'GiftCode Hub',
+  siteName: process.env.NEXT_PUBLIC_SITE_NAME || 'CodeHunt',
   gaId: process.env.NEXT_PUBLIC_GA_ID ?? '',
   adsenseClient: process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? '',
   turnstileSiteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '',
