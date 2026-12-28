@@ -20,6 +20,10 @@ import { fill, isLocale, t } from '@/lib/i18n';
 import { sitePageMeta } from '@/lib/seo';
 import { SearchX } from '@/ui/icons/lucide';
 
+// every search is its own request (it reads ?q); without this the on-demand ISR of the locale layout
+// makes reading searchParams a server error (500 on /search after plan 19)
+export const dynamic = 'force-dynamic';
+
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
