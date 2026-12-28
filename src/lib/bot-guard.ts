@@ -38,9 +38,10 @@ export function isBlockedAgent(userAgent: string): boolean {
 
 /**
  * Requests per minute for one address. "data" is the router's own fetches, which hovering over links multiplies.
- * "file" is what the server builds or lists in bulk (share images, feed, sitemap).
+ * "file" is what the server builds in bulk (share images, feed). "crawl" is the sitemap alone: a crawler fetching
+ * share images by the dozen must never get the sitemap refused with them (plan 19, 5.2).
  */
-export const LIMITS = { page: 120, data: 600, search: 20, searchData: 60, file: 30, write: 60, admin: 300 };
+export const LIMITS = { page: 120, data: 600, search: 20, searchData: 60, file: 30, crawl: 60, write: 60, admin: 300 };
 type Bucket = keyof typeof LIMITS;
 
 const WINDOW_MS = 60_000;
@@ -91,10 +92,11 @@ export function networkOf(ip: string): string {
 
 export type Refusal = { status: 403 } | { status: 429; retryAfter: number };
 
-const FILES = /^\/(og\/|og\.png$|sitemap\.xml$|[^/]+\/latest\/feed\.xml$)/;
+const FILES = /^\/(og\/|og\.png$|[^/]+\/latest\/feed\.xml$)/;
 
 /** A path that is not a page: it has its own limit and never gets the locale redirect. */
-export function assetBucket(pathname: string): 'file' | 'write' | 'admin' | null {
+export function assetBucket(pathname: string): 'file' | 'crawl' | 'write' | 'admin' | null {
+  if (pathname === '/sitemap.xml') return 'crawl';
   if (FILES.test(pathname)) return 'file';
   if (pathname.startsWith('/v1/')) return 'write';
   return pathname.startsWith('/admin-api/') ? 'admin' : null;

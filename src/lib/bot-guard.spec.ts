@@ -34,6 +34,13 @@ describe('rate limit', () => {
     expect(results.at(-1)).toMatchObject({ status: 429 });
   });
 
+  it('keeps the sitemap answering while share images run out of their own limit', () => {
+    const window = new SlidingWindow();
+    for (let i = 0; i < LIMITS.file + 5; i++) checkRequest(headers(), at('/og/game/vi/x'), '1.1.1.1', window, 0);
+    expect(checkRequest(headers(), at('/og/game/vi/y'), '1.1.1.1', window, 0)).toMatchObject({ status: 429 });
+    expect(checkRequest(headers(), at('/sitemap.xml'), '1.1.1.1', window, 0)).toBeNull();
+  });
+
   it('never limits the server itself, which warms every page after a deploy', () => {
     for (const ip of ['127.0.0.1', '::1', '172.23.0.1', '10.0.0.5']) {
       const window = new SlidingWindow();
@@ -62,7 +69,7 @@ describe('rate limit', () => {
   });
 
   it.each([
-    ['/og/game/vi/x', 'file'], ['/sitemap.xml', 'file'], ['/vi/latest/feed.xml', 'file'], ['/v1/feedback', 'write'], ['/admin-api/codes', 'admin'],
+    ['/og/game/vi/x', 'file'], ['/sitemap.xml', 'crawl'], ['/vi/latest/feed.xml', 'file'], ['/v1/feedback', 'write'], ['/admin-api/codes', 'admin'],
   ] as const)('limits %s on its own', (path, bucket) => {
     expect(assetBucket(path)).toBe(bucket);
     const results = run(LIMITS[bucket] + 1, path);
