@@ -17,8 +17,9 @@ export function SiteFooter({ locale, m, columns, site, needsConsent }: { locale:
   const privacy = `/${locale}/privacy`;
   return (
     <footer className="border-t border-border bg-surface">
-      <div className={cn('shell grid gap-10 py-12 sm:grid-cols-2', GRID[columns.length])}>
-        <div>
+      {/* two link columns side by side from the phone up: one column stretched the footer far down (owner 2026-12-28) */}
+      <div className={cn('shell grid grid-cols-2 gap-x-6 gap-y-8 py-10 sm:gap-10 sm:py-12', GRID[columns.length])}>
+        <div className="col-span-2 lg:col-span-1">
           <p className="flex items-center gap-2.5 font-bold tracking-tight"><BrandMark logoUrl={site.logoUrl} />{site.siteName}</p>
           {site.tagline && <p className="mt-3 max-w-xs text-body">{site.tagline}</p>}
           <p className="mt-3 max-w-xs whitespace-pre-line text-body leading-relaxed text-fg-muted">{site.footerNote ?? m.footer}</p>
