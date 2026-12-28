@@ -47,7 +47,6 @@ export function PageFrame({ path, width, corner, ...rest }: Props) {
   const { data, error } = useAdminQuery(['ad-preview', path], () => readPage(path));
   const box = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(0);
-  const [scrolled, setScrolled] = useState(0);
 
   useLayoutEffect(() => {
     const el = box.current;
@@ -61,10 +60,10 @@ export function PageFrame({ path, width, corner, ...rest }: Props) {
   const shown = data?.path === path ? data : null;
   return (
     <div className="relative">
-      <div ref={box} {...{ [PREVIEW_WINDOW]: '' }} onScroll={(e) => setScrolled(e.currentTarget.scrollTop)} className="h-[75dvh] overflow-x-hidden overflow-y-auto">
+      <div ref={box} {...{ [PREVIEW_WINDOW]: '' }} className="h-[75dvh] overflow-x-hidden overflow-y-auto">
         {error && <EmptyState title="Chưa tải được trang này" description="Thử lại sau, hoặc chọn trang khác." />}
         {!shown && !error && <Skeleton height={600} />}
-        {shown && fit > 0 && <StillFrame key={path} still={shown} width={width} scale={Math.min(1, fit / width)} scrolled={scrolled} {...rest} />}
+        {shown && fit > 0 && <StillFrame key={path} still={shown} width={width} scale={Math.min(1, fit / width)} {...rest} />}
         {/* the last slot can be scrolled clear of the corner card */}
         {corner && <div className="h-40" />}
       </div>
@@ -73,7 +72,10 @@ export function PageFrame({ path, width, corner, ...rest }: Props) {
   );
 }
 
-function StillFrame({ still, width, scale, scrolled, content, children, onSpots }: Pick<Props, 'width' | 'content' | 'children' | 'onSpots'> & { still: Still; scale: number; scrolled: number }) {
+/** How far the preview window is scrolled: the window is the frame's scrolling ancestor. */
+const scrolledOf = (el: Element | null) => el?.closest(`[${PREVIEW_WINDOW}]`)?.scrollTop ?? 0;
+
+function StillFrame({ still, width, scale, content, children, onSpots }: Pick<Props, 'width' | 'content' | 'children' | 'onSpots'> & { still: Still; scale: number }) {
   const { setNodeRef } = useDroppable({ id: PREVIEW_PAGE });
   const frame = useRef<HTMLIFrameElement>(null);
   const followers = useRef<Follower[]>([]);
@@ -93,6 +95,15 @@ function StillFrame({ still, width, scale, scrolled, content, children, onSpots 
     return () => cancelAnimationFrame(timer);
   }, []);
 
+  const place = useCallback(() => {
+    const next = marks.flatMap(({ key, el }) => {
+      const r = el.getBoundingClientRect();
+      return r.width ? [{ key, left: r.left * scale, top: r.top * scale, width: r.width * scale, height: r.height * scale }] : [];
+    });
+    setSpots(next);
+    return next;
+  }, [marks, scale]);
+
   const measure = useCallback(() => {
     const doc = frame.current?.contentDocument;
     if (!doc?.body || !doc.defaultView) return;
@@ -100,14 +111,19 @@ function StillFrame({ still, width, scale, scrolled, content, children, onSpots 
     followers.current.forEach(({ el }) => { el.style.position = ''; el.style.top = ''; });
     setHeight(doc.body.offsetHeight);
     followers.current = followersOf(doc);
-    follow(followers.current, scrolled / scale);
-    const next = marks.flatMap(({ key, el }) => {
-      const r = el.getBoundingClientRect();
-      return r.width ? [{ key, left: r.left * scale, top: r.top * scale, width: r.width * scale, height: r.height * scale }] : [];
-    });
-    setSpots(next);
-    onSpots(still.path, next.map((s) => s.key));
-  }, [marks, scale, scrolled, still.path, onSpots]);
+    follow(followers.current, scrolledOf(frame.current) / scale);
+    onSpots(still.path, place().map((s) => s.key));
+  }, [scale, still.path, onSpots, place]);
+
+  // On scroll only what sticks moves, in the scroll event itself. Through React state the header and the side
+  // column followed a frame or two after the page and shook (owner 2026-12-28).
+  useEffect(() => {
+    const view = frame.current?.closest(`[${PREVIEW_WINDOW}]`);
+    if (!view) return;
+    const onScroll = () => { follow(followers.current, view.scrollTop / scale); place(); };
+    view.addEventListener('scroll', onScroll, { passive: true });
+    return () => view.removeEventListener('scroll', onScroll);
+  }, [scale, place]);
 
   useEffect(() => {
     const body = marks[0]?.el.ownerDocument.body;
