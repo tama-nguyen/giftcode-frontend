@@ -35,7 +35,7 @@ export function AdminSideNav({ siteName, isCollapsed, onCollapsedChange, drawer 
       <SideNav
         className="h-full"
         collapsible={drawer ? false : { isCollapsed, onCollapsedChange, hasButton: true, buttonLabel: isCollapsed ? m.shell.expand : m.shell.collapse }}
-        header={<SideNavHeading icon={<LogoMark className="size-8" />} heading={siteName} subheading={m.brand} headingHref="/admin" />}
+        header={<SideNavHeading icon={<LogoMark className="size-8" />} heading={siteName} subheading={m.brand} headingHref="/" />}
         footer={
           <SideNavSection title={m.shell.account} isHeaderHidden>
             <SideNavItem label={m.shell.logout} icon={LogOut} onClick={signOut} />

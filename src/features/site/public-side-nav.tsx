@@ -7,16 +7,17 @@ import { SideNav, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { usePathname } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import { reopenConsent } from '@/lib/consent';
 import { rememberLocale } from '@/lib/locale-choice';
 import type { Locale } from '@/shared/api/contracts/locale';
 import type { HubGroupKey } from '@/lib/hubs';
+import { hasAdminHint } from '@/shared/admin-hint';
 import { toggleTheme } from '@/shared/theme/toggle-theme';
 import type { MenuLink, SidebarRun } from './navigation';
-import { Boxes, Flame, Gamepad2, Globe2, House, Link2, Moon, Shapes, Sparkles, Ticket } from '@/ui/icons/lucide';
+import { Boxes, Flame, Gamepad2, Globe2, House, LayoutDashboard, Link2, Moon, Shapes, Sparkles, Ticket } from '@/ui/icons/lucide';
 
-export type SideNavLabels = { menu: string; browse: string; viewAll: string; language: string; appearance: string; siteName: string; cookieSettings: string };
+export type SideNavLabels = { menu: string; browse: string; viewAll: string; language: string; appearance: string; dashboard: string; siteName: string; cookieSettings: string };
 
 /** One foldable list of landing pages in the rail; `more` adds a link to the full game list. */
 export interface NavGroup { key: HubGroupKey; label: string; items: { href: string; name: string }[]; more: boolean }
@@ -27,6 +28,10 @@ const PAGE_ICON: Record<string, ReactNode> = {
   latest: <Ticket className="size-5" aria-hidden />,
   trending: <Flame className="size-5" aria-hidden />,
 };
+// read after hydration only: the server never knows, so the first paint matches it and the button then appears
+const noChange = () => () => {};
+const useIsAdmin = () => useSyncExternalStore(noChange, hasAdminHint, () => false);
+
 const OWN_LINK = <Link2 className="size-5" aria-hidden />;
 const GROUP_ICON: Record<HubGroupKey, ReactNode> = {
   genre: <Shapes className="size-5" aria-hidden />,
@@ -47,6 +52,7 @@ export function PublicSideNav({ locale, otherLocale, runs, groups, small, labels
   const rest = path.split('/').slice(2).join('/');
   const base = `/${locale}`;
   const firstGroups = runs.find((r) => r.kind === 'group');
+  const isAdmin = useIsAdmin();
   return (
     <SideNav
       footer={(
@@ -74,6 +80,8 @@ export function PublicSideNav({ locale, otherLocale, runs, groups, small, labels
         </SideNavSection>
       )))}
       <SideNavSection title={labels.appearance} isHeaderHidden>
+        {/* only for a browser signed in to the admin (shared/admin-hint); the admin pages still check the session */}
+        {isAdmin && <SideNavItem label={labels.dashboard} icon={<LayoutDashboard className="size-5" aria-hidden />} href="/admin" size="lg" />}
         <SideNavItem label={`${labels.language} · ${otherLocale.toUpperCase()}`} icon={<Globe2 className="size-5" aria-hidden />} href={`/${otherLocale}${rest ? `/${rest}` : ''}`}
           onClick={() => rememberLocale(otherLocale)} size="lg" />
         <SideNavItem label={labels.appearance} icon={<Moon className="size-5" aria-hidden />} onClick={() => toggleTheme()} size="lg" />

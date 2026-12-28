@@ -61,7 +61,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <aside className="max-lg:hidden">
             <span className="sticky top-16 block h-[calc(100dvh-4rem)]">
               <PublicSideNav asksConsent={asksConsent} locale={locale} otherLocale={LOCALES.find((l) => l !== locale)!} runs={sidebarRuns(menu)} groups={navGroups} small={smallPrint(nav, locale, m)}
-                labels={{ menu: m.menu, browse: m.browse, viewAll: m.viewAll, language: m.language, appearance: m.appearance, siteName: site.siteName, cookieSettings: m.cookieSettings }} socials={socialLinks(site.socials, m)} />
+                labels={{ menu: m.menu, browse: m.browse, viewAll: m.viewAll, language: m.language, appearance: m.appearance, dashboard: m.dashboard, siteName: site.siteName, cookieSettings: m.cookieSettings }} socials={socialLinks(site.socials, m)} />
             </span>
           </aside>
           <VStack gap={0} className="min-w-0">
