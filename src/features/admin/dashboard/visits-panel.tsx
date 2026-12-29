@@ -66,6 +66,7 @@ export function VisitsPanel() {
               <Text weight="semibold" hasTabularNumbers>{loading || !data ? '…' : num(data[l.key])}</Text>
             </HStack>
           ))}
+          {data && data.botViews > 0 && <HStack as="li"><Text type="supporting" color="secondary">{d.botsLeftOut(num(data.botViews))}</Text></HStack>}
         </HStack>
         <VStack height={240}>
           {loading ? <Skeleton height={240} /> : empty ? <EmptyState icon={<ChartLine />} title={d.noVisits} isCompact /> : <SeriesChart rows={data?.perDay ?? []} lines={[...lines]} title={d.visitsTitle} dateLabel={d.found} />}

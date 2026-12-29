@@ -4397,6 +4397,11 @@ export interface components {
         };
         /** VisitsResponse */
         VisitsResponse: {
+            /**
+             * Botviews
+             * @description views left out of every figure: hosting networks, outdated browsers
+             */
+            botViews: number;
             /** Countries */
             countries: components["schemas"]["CountryVisitsResponse"][];
             /** Days */

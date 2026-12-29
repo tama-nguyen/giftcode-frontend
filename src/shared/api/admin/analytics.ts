@@ -26,12 +26,15 @@ export interface Visits {
   perDay: { date: string; views: number; visitors: number }[];
   /** ISO 3166-1 alpha-2, most visitors first. */
   countries: { country: string; visitors: number; views: number }[];
+  /** Views left out of every figure above: servers passing for browsers, outdated browsers. */
+  botViews: number;
 }
 
 export const toVisits = (d: Schemas['VisitsResponse']): Visits => ({
   days: d.days, views: d.views, visitors: d.visitors,
   perDay: d.perDay.map((x) => ({ date: x.day, views: x.views, visitors: x.visitors })),
   countries: d.countries.map((c) => ({ country: c.country, visitors: c.visitors, views: c.views })),
+  botViews: d.botViews,
 });
 
 export async function getVisits(days: number): Promise<Visits> {
