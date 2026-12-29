@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { env } from '@/lib/env';
-import { interFonts, inlineImage } from '@/lib/og';
-import { getHome } from '@/shared/api/public/catalog';
+import { interFonts } from '@/lib/og';
+import { getGameIcon, getHome } from '@/shared/api/public/catalog';
 import { getSite } from '@/shared/api/public/site';
 
 // per request rather than at build, where the site name was the built-in default; the response is cached for an hour instead
@@ -20,7 +20,7 @@ const TILE = 132;
 export async function GET() {
   const [{ siteName }, home, fonts] = await Promise.all([getSite('en'), getHome('en'), interFonts()]);
   const games = (home?.trending ?? []).concat(home?.popular ?? []).filter((g, i, all) => all.findIndex((x) => x.slug === g.slug) === i);
-  const icons = (await Promise.all(games.slice(0, 16).map((g) => inlineImage(g.iconUrl ?? g.coverUrl, 1500)))).filter((x): x is string => !!x).slice(0, 12);
+  const icons = (await Promise.all(games.filter((g) => g.iconUrl).slice(0, 16).map((g) => getGameIcon(g.slug)))).filter((x): x is string => !!x).slice(0, 12);
   const host = new URL(env.siteUrl).host;
 
   return new ImageResponse(

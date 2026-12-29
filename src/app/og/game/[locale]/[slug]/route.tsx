@@ -1,9 +1,9 @@
 import { ImageResponse } from 'next/og';
 import { accentFor } from '@/lib/accent';
-import { getGame } from '@/shared/api/public/catalog';
+import { getGame, getGameIcon } from '@/shared/api/public/catalog';
 import { getSite } from '@/shared/api/public/site';
 import { isLocale } from '@/lib/i18n';
-import { interFonts, inlineImage } from '@/lib/og';
+import { interFonts } from '@/lib/og';
 
 export const revalidate = 3600;
 
@@ -17,7 +17,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ locale:
   const [g, { siteName }] = await Promise.all([getGame(slug, locale), getSite(locale)]);
   if (!g) return new Response('Not found', { status: 404 });
   const accent = accentFor(g.slug, g.accentColor);
-  const [icon, fonts] = await Promise.all([inlineImage(g.iconUrl ?? g.coverUrl), interFonts()]);
+  const [icon, fonts] = await Promise.all([g.iconUrl ? getGameIcon(g.slug) : null, interFonts()]);
   const live = g.codes.live.length;
   const count = locale === 'vi' ? `${live} giftcode` : `${live} live code${live === 1 ? '' : 's'}`;
   return new ImageResponse(

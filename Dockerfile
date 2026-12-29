@@ -25,6 +25,8 @@ RUN NEXT_OUTPUT=standalone NEXT_TELEMETRY_DISABLED=1 \
     INTERNAL_API_TOKEN=build-only-token-000000000000000000 \
     REVALIDATE_SECRET=build-only-secret-00000000000000000 \
     npm run build
+# fonts for the social cards; the running container has no internet (src/lib/og.ts)
+RUN node scripts/og-fonts.mjs
 
 FROM node:22-bookworm-slim AS runtime
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 NEXT_TELEMETRY_DISABLED=1
@@ -34,6 +36,7 @@ COPY --from=build --chown=app /app/.next/standalone ./
 COPY --from=build --chown=app /app/.next/static ./.next/static
 # public/ holds files served at the site root as they are (search console verification)
 COPY --from=build --chown=app /app/public ./public
+COPY --from=build --chown=app /app/og-fonts ./og-fonts
 USER app
 EXPOSE 3000
 CMD ["node", "server.js"]

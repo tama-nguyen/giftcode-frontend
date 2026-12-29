@@ -1,7 +1,7 @@
 import type { Locale } from '@/shared/api/contracts/locale';
 import type { PublicCode, PublicGameCard, PublicGameDetail, PublicReward, PublicStatus } from '@/shared/api/contracts/public';
 import type { Schemas } from '@/shared/api/types';
-import { get } from './http';
+import { get, getImage } from './http';
 
 /**
  * Public read API (`/api/v1/public`), server side only. Every page reads the backend through this
@@ -82,6 +82,9 @@ export async function getGame(slug: string, l: Locale): Promise<PublicGameDetail
     related: g.related.map(card), availableLocales: g.availableLocales as Locale[], adsEnabled: g.adsEnabled,
   };
 }
+/** The game's icon as a data URL for its social card, or null. */
+export const getGameIcon = (slug: string) => getImage(`/games/${encodeURIComponent(slug)}/icon`);
+
 export async function resolveSlug(slug: string): Promise<{ kind: 'found' } | { kind: 'redirect'; slug: string } | { kind: 'missing' } | null> {
   const r = await get<Schemas['SlugResolutionResponse']>(`/games/${encodeURIComponent(slug)}/resolve`, {}, ['games'], 300);
   if (!r) return null;
