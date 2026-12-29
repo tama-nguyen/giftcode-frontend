@@ -1,4 +1,5 @@
 import type { Locale } from '@/shared/api/contracts/locale';
+import { fill } from './i18n';
 
 /** Dates are formatted in UTC so the server HTML and the browser always agree. */
 export const formatDate = (iso: string, locale: Locale) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(iso));
@@ -14,7 +15,7 @@ export const formatRewards = (rewards: { itemName: string; quantity: number | nu
 /** "2 giờ trước" from a message set; past times only (a future time reads as "just now"). */
 export function timeAgo(iso: string, m: { justNow: string; minutesAgo: string; hoursAgo: string; daysAgo: string }, now = Date.now()): string {
   const s = Math.max(0, (now - new Date(iso).getTime()) / 1000);
-  const put = (t: string, n: number) => t.replace('{n}', String(n));
+  const put = (t: string, n: number) => fill(t, { n });
   if (s < 60) return m.justNow;
   if (s < 3600) return put(m.minutesAgo, Math.floor(s / 60));
   if (s < 86400) return put(m.hoursAgo, Math.floor(s / 3600));
@@ -54,6 +55,6 @@ export function expiryText(iso: string | null, locale: Locale, m: ExpiryWords, n
   if (!iso) return { text: m.noExpiryKnown, tone: 'none' };
   const hours = (new Date(iso).getTime() - now) / 3_600_000;
   if (hours <= 0) return { text: m.expiredOn.replace('{date}', formatDate(iso, locale)), tone: 'over' };
-  const when = hours < 48 ? m.expiresLeftHours.replace('{n}', String(Math.max(1, Math.floor(hours)))) : m.expiresLeftDays.replace('{n}', String(Math.floor(hours / 24)));
+  const when = hours < 48 ? fill(m.expiresLeftHours, { n: Math.max(1, Math.floor(hours)) }) : fill(m.expiresLeftDays, { n: Math.floor(hours / 24) });
   return { text: m.expiresIn.replace('{when}', when), tone: hours <= 24 ? 'urgent' : hours <= 72 ? 'soon' : 'ok' };
 }

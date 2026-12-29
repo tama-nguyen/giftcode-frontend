@@ -20,7 +20,14 @@ async function load(slug: string, locale: Locale) {
   return { games, hub: hubsFrom(games, locale).find((h) => h.slug === slug) };
 }
 
-const copyFor = (hub: Hub, m: Messages) => (hub.slug === ANIME ? { title: m.hubAnimeTitle, sub: m.hubAnimeSub } : { title: fill(m.hubTitle, { name: inlineName(hub) }), sub: fill(m.hubSub, { name: inlineName(hub) }) });
+/** Hubs whose name already says "game" (Game Việt, Mobile games) or reads better in its own words get their own copy. */
+const OWN_COPY: Record<string, (m: Messages) => { title: string; sub: string }> = {
+  [ANIME]: (m) => ({ title: m.hubAnimeTitle, sub: m.hubAnimeSub }),
+  vn: (m) => ({ title: m.hubVnTitle, sub: m.hubVnSub }),
+  mobile: (m) => ({ title: m.hubMobileTitle, sub: m.hubMobileSub }),
+};
+const copyFor = (hub: Hub, m: Messages) =>
+  OWN_COPY[hub.slug]?.(m) ?? { title: fill(m.hubTitle, { name: inlineName(hub) }), sub: fill(m.hubSub, { name: inlineName(hub) }) };
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { locale, slug } = await params;

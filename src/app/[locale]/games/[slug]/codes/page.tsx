@@ -21,7 +21,7 @@ import { GameHero } from '@/features/game/game-hero';
 import { RelatedGames } from '@/features/game/related-games';
 import { Gift } from '@/ui/icons/lucide';
 import { ListPager } from '@/features/site/list-pager';
-import { codeQueryString, isVariant, parseCodeQuery } from '@/features/game/model/query';
+import { CODE_PAGE, codeQueryString, isVariant, parseCodeQuery } from '@/features/game/model/query';
 import { getAds, getGame, NO_ADS, resolveSlug } from '@/shared/api/public/catalog';
 import { getSite } from '@/shared/api/public/site';
 import { env, needsConsent } from '@/lib/env';
@@ -45,17 +45,21 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const live = g.codes.live.length;
   // month and year come from the newest real date on the page, never from the build time
   const modified = gameModified(g);
-  const title = gamePageTitle(g, locale, m);
+  const query = parseCodeQuery(await searchParams);
+  // a plain later page (?page=2, nothing else) lists codes of its own: it keeps its own canonical and can be
+  // indexed; filtered, searched and sorted views point at the plain page and stay out of the index
+  const later = query.page > 1 && !isVariant({ ...query, page: 1 }) && (query.page - 1) * CODE_PAGE < live;
+  const path = `/games/${slug}/codes${later ? `?page=${query.page}` : ''}`;
+  const title = gamePageTitle(g, locale, m) + (later ? ` · ${fill(m.pageN, { n: query.page })}` : '');
   const description = g.seoDescription ?? (live ? fill(m.gameDesc, { n: live, name: g.name, date: formatDate(modified, locale) }) : fill(m.gameDescEmpty, { name: g.name }));
   // our own card for every game: name, icon, accent and live-code count (app/og/game)
   const image = { url: `${env.siteUrl}/og/game/${locale}/${slug}`, width: 1200, height: 630, alt: title };
-  // filtered, searched and paged views point their canonical at the plain page and stay out of the index
-  const variant = isVariant(parseCodeQuery(await searchParams));
+  const hidden = (isVariant(query) && !later) || live === 0 || !g.availableLocales.includes(locale);
   return {
     title, description,
-    alternates: alternates(locale, `/games/${slug}/codes`, g.availableLocales),
+    alternates: alternates(locale, path, g.availableLocales),
     // a page with no live codes or no real translation is kept out of the index to avoid thin content
-    robots: variant || live === 0 || !g.availableLocales.includes(locale) ? { index: false, follow: true } : undefined,
+    robots: hidden ? { index: false, follow: true } : undefined,
     openGraph: { title, description, url: url(locale, `/games/${slug}/codes`), siteName, locale: locale === 'vi' ? 'vi_VN' : 'en_US', type: 'website', images: [image] },
     twitter: { card: 'summary_large_image', title, description, images: [image.url] },
   };
