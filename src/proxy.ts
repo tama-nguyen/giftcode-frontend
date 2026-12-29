@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { assetBucket, checkRequest, clientIp, guardEnabled, SlidingWindow } from '@/lib/bot-guard';
+import { verifyCrawler } from '@/lib/crawler-ranges';
 import { isLocale } from '@/lib/i18n';
 import { chooseLocale, LOCALE_COOKIE } from '@/lib/locale-choice';
 
@@ -9,7 +10,7 @@ const hits = new SlidingWindow();
 function refuse(req: NextRequest) {
   if (!guardEnabled(process.env)) return null;
   const ip = clientIp(req.headers, process.env.TRUST_PROXY === 'true');
-  const refusal = checkRequest(req.headers, new URL(req.url), ip, hits, Date.now());
+  const refusal = checkRequest(req.headers, new URL(req.url), ip, hits, Date.now(), verifyCrawler);
   if (!refusal) return null;
   const headers = new Headers({ 'Cache-Control': 'no-store' });
   if (refusal.status === 429) headers.set('Retry-After', String(refusal.retryAfter));

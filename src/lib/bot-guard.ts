@@ -30,6 +30,20 @@ const WELCOME = ['Googlebot', 'Bingbot', 'DuckDuckBot', 'Applebot', 'facebookext
 
 const BLOCKED = [...HTTP_CLIENTS, ...SCRAPER_AGENTS].map((name) => name.toLowerCase());
 
+/** Crawlers whose owners publish their addresses, so a claim to be one can be checked (lib/crawler-ranges). */
+export type VerifiedCrawler = 'google' | 'bing';
+const CLAIMS: [string, VerifiedCrawler][] = [['googlebot', 'google'], ['bingbot', 'bing']];
+
+/** The crawler a user agent says it is, when that is one whose addresses can be checked. */
+export function claimedCrawler(userAgent: string): VerifiedCrawler | null {
+  const ua = userAgent.toLowerCase();
+  return CLAIMS.find(([name]) => ua.includes(name))?.[1] ?? null;
+}
+
+/** Whether an address belongs to the crawler: 'unknown' when its published list is not at hand. */
+export type CrawlerVerdict = 'genuine' | 'fake' | 'unknown';
+export type CrawlerCheck = (crawler: VerifiedCrawler, ip: string) => CrawlerVerdict;
+
 export function isBlockedAgent(userAgent: string): boolean {
   const ua = userAgent.trim().toLowerCase();
   if (WELCOME.some((name) => ua.includes(name.toLowerCase()))) return false;
@@ -41,7 +55,7 @@ export function isBlockedAgent(userAgent: string): boolean {
  * "file" is what the server builds in bulk (share images, feed). "crawl" is the sitemap alone: a crawler fetching
  * share images by the dozen must never get the sitemap refused with them (plan 19, 5.2).
  */
-export const LIMITS = { page: 120, data: 600, search: 20, searchData: 60, file: 30, crawl: 60, write: 60, admin: 300 };
+export const LIMITS = { page: 120, data: 600, search: 20, searchData: 60, file: 30, crawl: 60, write: 60, admin: 300, crawler: 600 };
 type Bucket = keyof typeof LIMITS;
 
 const WINDOW_MS = 60_000;
@@ -121,11 +135,19 @@ function bucketsFor(headers: Headers, url: URL): Bucket[] {
 const isInternal = (ip: string) =>
   ip === '::1' || ip === '::ffff:127.0.0.1' || /^(127|10)\./.test(ip) || /^172\.(1[6-9]|2\d|3[01])\./.test(ip) || ip.startsWith('192.168.');
 
-export function checkRequest(headers: Headers, url: URL, ip: string | null, window: SlidingWindow, now: number): Refusal | null {
-  if (isBlockedAgent(headers.get('user-agent') ?? '')) return { status: 403 };
+export function checkRequest(
+  headers: Headers, url: URL, ip: string | null, window: SlidingWindow, now: number, verify: CrawlerCheck = () => 'unknown',
+): Refusal | null {
+  const ua = headers.get('user-agent') ?? '';
+  if (isBlockedAgent(ua)) return { status: 403 };
   if (!ip || isInternal(ip)) return null;
+  // "Googlebot" in a user agent is free to write: a claim from an address Google does not use is refused, and only a
+  // checked one gets the crawler's own, higher limit (plan 19, 5.3); an unchecked claim counts like any visitor
+  const crawler = claimedCrawler(ua);
+  const verdict = crawler ? verify(crawler, ip) : 'unknown';
+  if (verdict === 'fake') return { status: 403 };
   const network = networkOf(ip);
-  for (const bucket of bucketsFor(headers, url)) {
+  for (const bucket of verdict === 'genuine' ? (['crawler'] as const) : bucketsFor(headers, url)) {
     const retryAfter = window.take(`${bucket}:${network}`, LIMITS[bucket], now);
     if (retryAfter) return { status: 429, retryAfter };
   }

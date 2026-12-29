@@ -181,14 +181,13 @@ Viết lại sau đợt rà SEO trên site thật ngày 2026-12-28 (agent chỉ 
 - **Kiểm tra:** test `assetBucket('/sitemap.xml') === 'crawl'`, và test proxy rằng `/sitemap.xml` không bị chuyển hướng (`src/proxy.spec.ts`).
 - `robots.txt` không đi qua proxy (matcher bỏ qua), nên không bị giới hạn.
 
-### 5.3 Crawler đã xác minh không bị 429 (cao)
-- **Bằng chứng:** Googlebot và Bingbot chỉ được miễn 403, không được miễn giới hạn tần suất (`page: 120`/phút/IP).
-- **Sửa:**
-  - Bot tự xưng Googlebot, Bingbot hay AdsBot được xác minh bằng reverse DNS rồi forward DNS: `*.googlebot.com`, `*.google.com`, `*.search.msn.com`.
-  - Kết quả xác minh cache 24 giờ theo IP, trong bộ nhớ.
-  - Bot đã xác minh dùng giới hạn cao (khoảng 600/phút). UA giả vẫn bị giới hạn như người thường; không tin UA một mình.
-  - Phần xác minh DNS đặt trong một module server-only riêng, `lib/crawler-verify.ts`, và có thể tắt bằng biến môi trường.
-- **Kiểm tra:** unit test với resolver giả: IP Google thật được miễn, UA giả không được.
+### 5.3 Crawler đã xác minh không bị 429 (xong 2026-12-29)
+- **Bằng chứng:** Googlebot và Bingbot chỉ được miễn 403, không được miễn giới hạn tần suất (`page: 120`/phút/IP). Ai ghi "Googlebot" vào user agent cũng được miễn 403.
+- **Đã làm** (khác kế hoạch ban đầu: container web không ra internet nên không tra DNS được):
+  - Lúc build image, `scripts/crawler-ranges.mjs` tải danh sách IP Google công bố (googlebot, special-crawlers, user-triggered-fetchers-google) và bingbot.json vào `crawler-ranges.json`.
+  - `lib/crawler-ranges.ts` so IP của request tự xưng Googlebot/Bingbot với danh sách (`lib/ip-ranges.ts`, IPv4 và IPv6).
+  - Thật: giới hạn riêng `crawler` 600/phút. Giả: 403. Không có danh sách (build tải lỗi): không chặn, tính như khách thường.
+- **Kiểm tra:** `src/lib/ip-ranges.spec.ts`, mục "crawler claims" trong `src/lib/bot-guard.spec.ts`.
 
 ### 5.4 Sitemap đầy đủ (phần sitemap xong 2026-12-28, làm cùng 5.1)
 - **Bằng chứng:**

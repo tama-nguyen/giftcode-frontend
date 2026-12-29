@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assetBucket, checkRequest, clientIp, guardEnabled, isBlockedAgent, LIMITS, networkOf, SlidingWindow } from './bot-guard';
+import { assetBucket, checkRequest, claimedCrawler, type CrawlerCheck, clientIp, guardEnabled, isBlockedAgent, LIMITS, networkOf, SlidingWindow } from './bot-guard';
 
 const CHROME = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36';
 const at = (path: string) => new URL(path, 'http://localhost');
@@ -118,5 +118,37 @@ describe('settings', () => {
     expect(clientIp(forwarded, true)).toBe('1.2.3.4');
     expect(clientIp(forwarded, false)).toBeNull();
     expect(clientIp(new Headers(), true)).toBeNull();
+  });
+});
+
+describe('crawler claims', () => {
+  const ua = (name: string) => new Headers({ 'user-agent': `Mozilla/5.0 (compatible; ${name}/2.1; +http://www.google.com/bot.html)` });
+  const google: CrawlerCheck = (crawler, ip) => (crawler === 'google' && ip.startsWith('66.249.') ? 'genuine' : 'fake');
+
+  it('names the crawlers whose addresses are published', () => {
+    expect(claimedCrawler('Mozilla/5.0 (compatible; Googlebot/2.1)')).toBe('google');
+    expect(claimedCrawler('Mozilla/5.0 (compatible; bingbot/2.0)')).toBe('bing');
+    expect(claimedCrawler('facebookexternalhit/1.1')).toBeNull();
+  });
+
+  it('refuses a Googlebot claim from an address Google does not use', () => {
+    const window = new SlidingWindow();
+    const url = new URL('https://example.com/vi');
+    expect(checkRequest(ua('Googlebot'), url, '66.249.66.1', window, 0, google)).toBeNull();
+    expect(checkRequest(ua('Googlebot'), url, '45.12.1.9', window, 0, google)).toEqual({ status: 403 });
+    // no address behind a trusted proxy, or the server itself: nothing to check against
+    expect(checkRequest(ua('Googlebot'), url, null, window, 0, google)).toBeNull();
+    expect(checkRequest(ua('Googlebot'), url, '127.0.0.1', window, 0, google)).toBeNull();
+  });
+
+  it('gives a checked crawler its own limit and an unchecked claim the visitor limit', () => {
+    const url = new URL('https://example.com/vi/games');
+    const run = (ip: string, verify?: typeof google) => {
+      const window = new SlidingWindow();
+      return Array.from({ length: LIMITS.page + 1 }, () => checkRequest(ua('Googlebot'), url, ip, window, 0, verify)).at(-1);
+    };
+    expect(run('66.249.66.1', google)).toBeNull();
+    // no list at hand: not refused, but not trusted either
+    expect(run('45.12.1.9')).toMatchObject({ status: 429 });
   });
 });
