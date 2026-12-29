@@ -28,7 +28,8 @@ export function shownIn(items: Placement[], slot: Slot, locale: Locale): Placeme
 }
 
 /** The page is one tall picture here, so nothing in it may stretch to the height of the window. */
-const FLAT = '.min-h-dvh{min-height:0!important}[class*="100dvh"]{height:836px!important}';
+// the page scrolls inside the frame, driven by the admin's scrollbar beside it: its own bar stays hidden
+const FLAT = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}';
 
 /** A public page as a still picture: no script (so no visit is counted and no ad is requested), every ad slot open and empty. */
 export function stillPage(html: string): string {
