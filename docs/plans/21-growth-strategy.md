@@ -112,6 +112,7 @@ Không đo được thì mọi quyết định sau đều là đoán.
 | Tuần | Nhấp `/games/` | Trang được lập chỉ mục | Code mới | Ghi chú |
 |---|---|---|---|---|
 | 2026-12-27 → 30 | 0 | 2 (trang chủ) | 25 | mốc gốc |
+| 2027-01-02 | — | — | 1479 còn hạn + 4693 hết hạn (nhập) | Thêm 66 game quốc tế từ danh sách 100 game của chủ dự án (S/A = trending), đưa lại Genshin và Star Rail, bật hoyo-codes. Sitemap 412 → 557 URL. Đo lượt hiển thị các trang này trên Search Console từ 2027-01-16 |
 
 ## 8. Cần chủ dự án quyết
 
