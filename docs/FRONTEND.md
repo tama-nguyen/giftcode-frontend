@@ -118,7 +118,7 @@ Trang chủ / Google ─▶ Danh sách game (tìm, lọc) ─▶ Trang game ─�
    - Mọi tab 20 code mỗi trang, có số trang ở cả điện thoại lẫn máy tính. Số trang là link thật.
    - Số ở tiêu đề nhóm phần thưởng đếm mọi trang, không chỉ trang đang xem.
 5. **SEO cho trang lọc:** `rel=canonical` trỏ về trang chưa lọc. Trang có `q` hoặc `page` > 1 đặt `noindex,follow`.
-6. **Cuối trang:** code đã hết hạn (đóng sẵn), thông tin game, giới thiệu. **Không có** cách nhập code, hướng dẫn, câu hỏi thường gặp hay xử lý lỗi (chủ dự án quyết định 2026-12-23: người tìm code đã biết cách nhập).
+6. **Cuối trang:** ngay dưới danh sách là một dòng tóm tắt tính từ dữ liệu code (đặt trên đầu trang thì code đầu tiên bị đẩy khỏi khổ 375×667), rồi code đã hết hạn (đóng sẵn), lịch sử cập nhật (ẩn khi không có mốc nào trong 120 ngày), giới thiệu (mô tả, tên gọi khác, code theo phần thưởng khi còn từ 3 code). **Không có** cách nhập code, hướng dẫn, câu hỏi thường gặp hay xử lý lỗi (chủ dự án quyết định 2026-12-23: người tìm code đã biết cách nhập).
 7. **Trạng thái rỗng:**
    - Không có code còn dùng được: "Chưa có code mới, xem code đã hết hạn".
    - Tìm không ra: nút xoá bộ lọc.

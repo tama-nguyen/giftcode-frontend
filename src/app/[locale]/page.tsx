@@ -12,10 +12,9 @@ import { Section } from '@/features/site/section';
 import { MAX_SLIDES, Spotlight, withGameSlides } from '@/features/site/spotlight/spotlight';
 import { getAds, getAllGames, getHome } from '@/shared/api/public/catalog';
 import { getSite, type HomeSection, type SectionKey } from '@/shared/api/public/site';
-import { env } from '@/lib/env';
 import { ANIME, hubsFrom, inHub } from '@/lib/hubs';
-import { isLocale, t } from '@/lib/i18n';
-import { jsonLd, latestLd, sitePageMeta } from '@/lib/seo';
+import { fill, isLocale, t } from '@/lib/i18n';
+import { homeDescription, jsonLd, latestLd, siteLd, sitePageMeta } from '@/lib/seo';
 
 // pages built without an API come out empty, so they refresh quickly; tag revalidation makes real updates instant
 export const revalidate = 300;
@@ -26,7 +25,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const m = t(locale);
-  return sitePageMeta(await getSite(locale), 'home', locale, '', m.heroTitle, m.heroSub, { feed: true });
+  const [site, games, home] = await Promise.all([getSite(locale), getAllGames(locale), getHome(locale)]);
+  const description = homeDescription(m, games, home?.trending ?? [], home?.popular ?? []) ?? m.heroSub;
+  const meta = sitePageMeta(site, 'home', locale, '', fill(m.homeSeoTitle, { site: site.siteName }), description, { feed: true });
+  // absolute: the brand is already in the title, whether it is ours or the owner's
+  return { ...meta, title: { absolute: String(meta.title) } };
 }
 
 export default async function Home({ params }: Props) {
@@ -96,7 +99,7 @@ export default async function Home({ params }: Props) {
 
       {sections.map((s) => <Fragment key={s.key}>{blocks[s.key](s)}</Fragment>)}
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ '@context': 'https://schema.org', '@type': 'WebSite', name: site.siteName, url: `${env.siteUrl}/${locale}`, inLanguage: locale, potentialAction: { '@type': 'SearchAction', target: `${env.siteUrl}/${locale}/search?q={search_term_string}`, 'query-input': 'required name=search_term_string' } }) }} />
+      {siteLd(site, locale).map((d) => <script key={d['@type']} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(d) }} />)}
       {latest.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(latestLd(latest.slice(0, 9), locale, m.latest)) }} />}
     </>
   );

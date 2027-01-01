@@ -5,7 +5,7 @@ export type { Locale };
 
 const en = {
   spotlightRegion: 'Featured', spotlightCta: 'View codes', spotlightSlideOf: '{n} of {m}', socialOther: 'Website',
-  justNow: 'just now', minutesAgo: '{n} min ago', hoursAgo: '{n} h ago', daysAgo: '{n} {n|day|days} ago', workedScore: '{pct}% worked · {n} {n|vote|votes}', platform: 'Platform', server: 'Server', feedTitle: 'Latest gift codes · {site}', gameTitle: '{name} Codes ({date})', gameDesc: '{n} {name} {n|code|codes}, updated {date}. See the rewards and copy in one tap.', gameDescEmpty: 'Gift codes for {name}. New codes show up here as soon as they are confirmed.', latestSeoTitle: 'Latest gift codes for every game ({date})', latestSeoDesc: 'Newest working gift codes across all games, newest first, each with its reward and expiry date.',
+  justNow: 'just now', minutesAgo: '{n} min ago', hoursAgo: '{n} h ago', daysAgo: '{n} {n|day|days} ago', workedScore: '{pct}% worked · {n} {n|vote|votes}', platform: 'Platform', server: 'Server', feedTitle: 'Latest gift codes · {site}', gameTitle: '{name} Codes ({date})', gameTitleCount: '{name} Codes ({date}) – {n} working {n|code|codes}', gameDescRewards: '{n} working {name} {n|code|codes}, updated {date}: {rewards}. Copy in one tap.', homeSeoTitle: 'Game codes & free redeem codes, updated daily | {site}', homeSeoDesc: 'New codes every day for {games} {games|game|games} like {names}. Copy in one tap, with rewards and expiry dates shown.', gameDesc: '{n} {name} {n|code|codes}, updated {date}. See the rewards and copy in one tap.', gameDescEmpty: 'Gift codes for {name}. New codes show up here as soon as they are confirmed.', latestSeoTitle: 'Latest gift codes for every game ({date})', latestSeoDesc: 'Newest working gift codes across all games, newest first, each with its reward and expiry date.',
   // navigation and shared words
   home: 'Home', games: 'Games', latest: 'Latest codes', trending: 'Trending', submit: 'Submit a code', search: 'Search games', skip: 'Skip to content', mainNav: 'Main', menu: 'Menu', close: 'Close', theme: 'Switch light and dark', lang: 'Language', breadcrumb: 'Breadcrumb',
   code: 'Code', codes: 'codes', game: 'Game', allGames: 'All games', viewAll: 'View all', empty: 'Nothing here yet.', next: 'Next', pagination: 'Pages',
@@ -26,7 +26,11 @@ const en = {
   worked: 'It worked', feedbackLabel: 'Did this code work?', thanks: 'Thanks for the report!',
   reportExpired: 'Report expired', reportHint: 'Code not working? Tap the flag next to it to report it as expired.', groupWithReward: 'Reward known', groupCodeOnly: 'Reward not known yet',
   status_UNKNOWN: 'May be expired',
-  today: 'today', tomorrow: 'tomorrow', inDays: 'in {n} {n|day|days}', topRewards: 'What you can get',
+  today: 'today', tomorrow: 'tomorrow', inDays: 'in {n} {n|day|days}',
+  // computed text of a game page
+  summaryLive: '{n} working {name} {n|code|codes}', summaryNew: '{n} new {n|code|codes} on {date}', summaryRewards: 'Main rewards: {rewards}',
+  historyTitle: 'Update history', historyUpdated: 'Page last updated on {date}.', historyAdded: 'added {n} {n|code|codes}: {codes}', historyMore: '{codes} and {n} more', historyExpired: '{n} {n|code|codes} expired', cadence: 'New codes arrive about every {n} {n|day|days} on average.',
+  rewardGroup: '{reward} codes ({n})', rewardGroupShow: 'Show these codes', altNames: 'Also known as: {names}',
   // game page
   sponsorOpen: 'Take a look', browse: 'Browse', updated: 'Updated', navThemes: 'Themes', navEcosystems: 'Platforms', statLive: 'codes live', aboutGame: 'About', platforms: 'Platforms', genres: 'Genres', getGame: 'Get the game', related: 'Related games', expiredBlock: 'Expired codes ({n})', caseSensitive: 'Enter codes exactly as shown.',
   // games list
@@ -59,7 +63,7 @@ export type Messages = { [K in keyof typeof en]: string };
 
 const vi: Messages = {
   spotlightRegion: 'Nổi bật', spotlightCta: 'Xem code', spotlightSlideOf: '{n} trên {m}', socialOther: 'Trang web',
-  justNow: 'vừa xong', minutesAgo: '{n} phút trước', hoursAgo: '{n} giờ trước', daysAgo: '{n} ngày trước', workedScore: '{pct}% dùng được · {n} lượt', platform: 'Nền tảng', server: 'Máy chủ', feedTitle: 'Giftcode mới nhất · {site}', gameTitle: 'Code {name} mới nhất {date}', gameDesc: '{n} giftcode {name}, cập nhật {date}. Xem phần thưởng và chép code một chạm.', gameDescEmpty: 'Giftcode {name}. Code mới hiện ở đây ngay khi được xác nhận.', latestSeoTitle: 'Giftcode mới nhất mọi game {date}', latestSeoDesc: 'Tổng hợp giftcode mới nhất còn dùng được của mọi game, mới nhất ở trên, ghi rõ phần thưởng và ngày hết hạn.',
+  justNow: 'vừa xong', minutesAgo: '{n} phút trước', hoursAgo: '{n} giờ trước', daysAgo: '{n} ngày trước', workedScore: '{pct}% dùng được · {n} lượt', platform: 'Nền tảng', server: 'Máy chủ', feedTitle: 'Giftcode mới nhất · {site}', gameTitle: 'Code {name} mới nhất {date}', gameTitleCount: 'Code {name} mới nhất {date}', gameDescRewards: '{n} giftcode {name} còn hạn, cập nhật {date}: {rewards}. Chép code một chạm.', homeSeoTitle: 'Code mới, giftcode game mới nhất hôm nay | {site}', homeSeoDesc: 'Code mới mỗi ngày cho {games} game như {names}. Chép một chạm, ghi rõ phần thưởng và hạn dùng.', gameDesc: '{n} giftcode {name}, cập nhật {date}. Xem phần thưởng và chép code một chạm.', gameDescEmpty: 'Giftcode {name}. Code mới hiện ở đây ngay khi được xác nhận.', latestSeoTitle: 'Giftcode mới nhất mọi game {date}', latestSeoDesc: 'Tổng hợp giftcode mới nhất còn dùng được của mọi game, mới nhất ở trên, ghi rõ phần thưởng và ngày hết hạn.',
   home: 'Trang chủ', games: 'Game', latest: 'Code mới nhất', trending: 'Đang hot', submit: 'Gửi code', search: 'Tìm game', skip: 'Tới nội dung chính', mainNav: 'Điều hướng chính', menu: 'Menu', close: 'Đóng', theme: 'Đổi giao diện sáng tối', lang: 'Ngôn ngữ', breadcrumb: 'Đường dẫn',
   code: 'Code', codes: 'code', game: 'Game', allGames: 'Tất cả game', viewAll: 'Xem tất cả', empty: 'Chưa có nội dung.', next: 'Sau', pagination: 'Phân trang',
   heroTitle: 'Giftcode mới cho game bạn đang chơi', heroSub: 'Chép code, nhập vào game, nhận thưởng. Mỗi code ghi rõ trạng thái và lần kiểm tra gần nhất.',
@@ -76,7 +80,10 @@ const vi: Messages = {
   worked: 'Dùng được', feedbackLabel: 'Code này có dùng được không?', thanks: 'Cảm ơn bạn đã báo cáo!',
   reportExpired: 'Báo hết hạn', reportHint: 'Code không dùng được? Bấm lá cờ bên cạnh để báo hết hạn.', groupWithReward: 'Đã biết phần thưởng', groupCodeOnly: 'Chưa rõ phần thưởng',
   status_UNKNOWN: 'Có thể đã hết hạn',
-  today: 'hôm nay', tomorrow: 'ngày mai', inDays: 'còn {n} ngày', topRewards: 'Bạn nhận được gì',
+  today: 'hôm nay', tomorrow: 'ngày mai', inDays: 'còn {n} ngày',
+  summaryLive: '{n} code {name} còn hạn', summaryNew: '{n} code mới ngày {date}', summaryRewards: 'Thưởng chính: {rewards}',
+  historyTitle: 'Lịch sử cập nhật', historyUpdated: 'Trang cập nhật lần cuối ngày {date}.', historyAdded: 'thêm {n} code: {codes}', historyMore: '{codes} và {n} code khác', historyExpired: '{n} code hết hạn', cadence: 'Trung bình có code mới mỗi {n} ngày.',
+  rewardGroup: 'Code {reward} ({n})', rewardGroupShow: 'Xem các code này', altNames: 'Còn gọi là: {names}',
   sponsorOpen: 'Xem thử', browse: 'Khám phá', updated: 'Cập nhật', navThemes: 'Chủ đề', navEcosystems: 'Hệ game', statLive: 'code đang có', aboutGame: 'Giới thiệu', platforms: 'Nền tảng', genres: 'Thể loại', getGame: 'Tải game', related: 'Game liên quan', expiredBlock: 'Code đã hết hạn ({n})', caseSensitive: 'Nhập code đúng như hiển thị.',
   gamesTitle: 'Tất cả game có giftcode', gamesSub: 'Chọn game để xem code.', filterCategory: 'Thể loại', all: 'Tất cả', noGames: 'Không có game phù hợp. Thử tên khác hoặc bỏ bộ lọc.', clearFilters: 'Bỏ bộ lọc', gamesShown: '{n} game', noCodesYet: 'Chưa có code',
   hubTitle: 'Giftcode game {name}', hubSub: 'Code còn hạn của các game {name}.', hubAnimeTitle: 'Giftcode game anime', hubAnimeSub: 'Giftcode cho game anime và gacha trên điện thoại và PC.', hubVnTitle: 'Giftcode game Việt Nam', hubVnSub: 'Tìm giftcode theo tên game, xem phần thưởng và sao chép mã cho các game phát hành tại Việt Nam.', hubMobileTitle: 'Giftcode game di động', hubMobileSub: 'Code còn hạn của các game trên điện thoại và máy tính bảng.',

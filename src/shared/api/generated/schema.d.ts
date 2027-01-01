@@ -2024,6 +2024,20 @@ export interface components {
             /** Slug */
             slug: string;
         };
+        /** ChangelogDayResponse */
+        ChangelogDayResponse: {
+            /** Added */
+            added: string[];
+            /** Addedcount */
+            addedCount: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Expiredcount */
+            expiredCount: number;
+        };
         /** ChannelBoardItemResponse */
         ChannelBoardItemResponse: {
             /** Channels */
@@ -2051,6 +2065,15 @@ export interface components {
             region: string;
             /** Url */
             url: string;
+        };
+        /** CodeActivityResponse */
+        CodeActivityResponse: {
+            /** Cadencedays */
+            cadenceDays: number | null;
+            /** Changelog */
+            changelog: components["schemas"]["ChangelogDayResponse"][];
+            /** Lastaddedat */
+            lastAddedAt: string | null;
         };
         /** CodeFacets */
         CodeFacets: {
@@ -2653,6 +2676,7 @@ export interface components {
             accentColor: string | null;
             /** Activecodecount */
             activeCodeCount: number;
+            activity: components["schemas"]["CodeActivityResponse"];
             /** Adsenabled */
             adsEnabled: boolean;
             /** Altnames */

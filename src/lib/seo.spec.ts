@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PublicGameDetail } from '@/shared/api/contracts/public';
 import { t } from './i18n';
-import { alternates, gameLd, gameModified, gamePageTitle, jsonLd, latestLd } from './seo';
+import { alternates, gameDescription, gameLd, gameModified, gamePageTitle, homeDescription, jsonLd, latestLd, siteLd, splitBrand } from './seo';
 
 const code = (over: object) => ({ id: '1', code: 'ABC', status: 'ACTIVE', rewards: [], regionScope: 'global', platformScope: 'all', serverScope: 'all', minRequirements: null, publishedAt: null, expiresAt: null, lastVerifiedAt: null, sources: [], feedback: { worked: 0, failed: 0 }, ...over });
 const game = {
@@ -21,7 +21,22 @@ describe('structured data', () => {
 
   it('keeps an owner title without {month} as typed, and builds one when there is none', () => {
     expect(gamePageTitle({ ...game, seoTitle: 'My title' }, 'en', t('en'))).toBe('My title');
-    expect(gamePageTitle(game, 'en', t('en'))).toBe('Genshin Impact Codes (December 2026)');
+    expect(gamePageTitle(game, 'en', t('en'))).toBe('Genshin Impact Codes (December 2026) – 1 working code');
+    expect(gamePageTitle(game, 'vi', t('vi'))).toBe('Code Genshin Impact mới nhất tháng 12/2026');
+  });
+
+  it('drops the count from an English title when there is no live code or the name is long', () => {
+    expect(gamePageTitle({ ...game, codes: { live: [], expired: [] } }, 'en', t('en'))).toBe('Genshin Impact Codes (December 2026)');
+    const name = 'A very long game name that fills';
+    expect(gamePageTitle({ ...game, name }, 'en', t('en'))).toBe(`${name} Codes (December 2026)`);
+  });
+
+  it('names up to three rewards in the description, unless the owner wrote one', () => {
+    const topRewards = ['a', 'b', 'c', 'd'].map((itemName) => ({ itemName, total: null, codes: 1 }));
+    const rich = { ...game, stats: { ...game.stats, topRewards } };
+    expect(gameDescription(rich, 'en', t('en'))).toBe('1 working Genshin Impact code, updated Dec 20, 2026: a, b, c. Copy in one tap.');
+    expect(gameDescription(game, 'vi', t('vi'))).toContain('Xem phần thưởng');
+    expect(gameDescription({ ...rich, seoDescription: 'Mine' }, 'vi', t('vi'))).toBe('Mine');
   });
 
   it('describes a game page with breadcrumb, page, game and code list; no FAQ, as the page shows none', () => {
@@ -47,5 +62,23 @@ describe('alternates', () => {
     const vietnameseOnly = alternates('en', '/games/x/codes', ['vi'])?.languages as Record<string, string>;
     expect(Object.keys(vietnameseOnly)).toEqual(['vi', 'x-default']);
     expect(vietnameseOnly['x-default']).toMatch(/\/vi\/games\/x\/codes$/);
+  });
+});
+
+describe('home page', () => {
+  const g = (slug: string, activeCodeCount: number) => ({ slug, name: slug.toUpperCase(), activeCodeCount });
+
+  it('describes the home page with the games that have codes, trending first', () => {
+    const games = [g('a', 1), g('b', 5), g('c', 2), g('d', 0)];
+    expect(homeDescription(t('en'), games, [g('a', 1), g('b', 5)], [g('b', 5), g('d', 0), g('c', 2)]))
+      .toBe('New codes every day for 3 games like B, A, C. Copy in one tap, with rewards and expiry dates shown.');
+    expect(homeDescription(t('vi'), [], [], [])).toBeNull();
+  });
+
+  it('gives search engines the site name, its spaced form and the organisation', () => {
+    const [site, org] = siteLd({ siteName: 'CodeHunt', logoUrl: null }, 'vi');
+    expect(site).toMatchObject({ '@type': 'WebSite', name: 'CodeHunt', alternateName: 'Code Hunt', inLanguage: 'vi', potentialAction: { target: expect.stringMatching(/\/vi\/search\?q=\{search_term_string\}$/) } });
+    expect(org).toMatchObject({ '@type': 'Organization', logo: expect.stringMatching(/\/icon\.svg$/) });
+    expect(splitBrand('Codehunt')).toBeUndefined();
   });
 });

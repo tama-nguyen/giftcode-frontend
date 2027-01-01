@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import type { ReactNode } from 'react';
 import { Card } from '@astryxdesign/core/Card';
-import { Heading } from '@astryxdesign/core/Heading';
-import { HStack } from '@astryxdesign/core/HStack';
 import { Text } from '@astryxdesign/core/Text';
-import { Token } from '@astryxdesign/core/Token';
 import { VStack } from '@astryxdesign/core/VStack';
+import { AboutGame } from '@/features/game/about-game';
+import { UpdateLog } from '@/features/game/update-log';
 import { AdSlot } from '@/features/site/ad-slot';
 import { afterCopyPartner } from '@/features/site/partner-view';
 import { SponsorCard } from '@/features/site/sponsor-card';
@@ -18,16 +16,15 @@ import { CodeToolbar } from '@/features/game/code-toolbar';
 import { categoriesIn, rewardsFirst } from '@/features/game/model/code-view';
 import { countFor, loadView } from '@/features/game/model/load-view';
 import { GameHero } from '@/features/game/game-hero';
+import { GameSummary } from '@/features/game/game-summary';
 import { RelatedGames } from '@/features/game/related-games';
-import { Gift } from '@/ui/icons/lucide';
 import { ListPager } from '@/features/site/list-pager';
 import { CODE_PAGE, codeQueryString, isVariant, parseCodeQuery } from '@/features/game/model/query';
 import { getAds, getGame, NO_ADS, resolveSlug } from '@/shared/api/public/catalog';
 import { getSite } from '@/shared/api/public/site';
 import { env, needsConsent } from '@/lib/env';
-import { formatDate } from '@/lib/format';
 import { fill, isLocale, t } from '@/lib/i18n';
-import { alternates, gameLd, gameModified, gamePageTitle, jsonLd, url } from '@/lib/seo';
+import { alternates, gameDescription, gameLd, gameModified, gamePageTitle, jsonLd, url } from '@/lib/seo';
 
 // the view depends on ?status/q/sort/page, so it renders per request; the API reads under it stay cached by tag
 export const dynamic = 'force-dynamic';
@@ -43,15 +40,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const m = t(locale);
   const { siteName } = await getSite(locale);
   const live = g.codes.live.length;
-  // month and year come from the newest real date on the page, never from the build time
-  const modified = gameModified(g);
   const query = parseCodeQuery(await searchParams);
   // a plain later page (?page=2, nothing else) lists codes of its own: it keeps its own canonical and can be
   // indexed; filtered, searched and sorted views point at the plain page and stay out of the index
   const later = query.page > 1 && !isVariant({ ...query, page: 1 }) && (query.page - 1) * CODE_PAGE < live;
   const path = `/games/${slug}/codes${later ? `?page=${query.page}` : ''}`;
   const title = gamePageTitle(g, locale, m) + (later ? ` · ${fill(m.pageN, { n: query.page })}` : '');
-  const description = g.seoDescription ?? (live ? fill(m.gameDesc, { n: live, name: g.name, date: formatDate(modified, locale) }) : fill(m.gameDescEmpty, { name: g.name }));
+  const description = gameDescription(g, locale, m);
   // our own card for every game: name, icon, accent and live-code count (app/og/game)
   const image = { url: `${env.siteUrl}/og/game/${locale}/${slug}`, width: 1200, height: 630, alt: title };
   const hidden = (isVariant(query) && !later) || live === 0 || !g.availableLocales.includes(locale);
@@ -64,14 +59,6 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     twitter: { card: 'summary_large_image', title, description, images: [image.url] },
   };
 }
-
-/** A titled block of the main column: a level-2 heading over the same Card the code cards use, linkable by anchor. */
-const Block = ({ id, title, anchor, children }: { id: string; title: string; anchor?: string; children: ReactNode }) => (
-  <VStack as="section" aria-labelledby={id} id={anchor} gap={3} className="scroll-mt-20">
-    <Heading level={2} id={id}>{title}</Heading>
-    <Card padding={4}>{children}</Card>
-  </VStack>
-);
 
 export default async function GameCodes({ params, searchParams }: Props) {
   const { locale, slug } = await params;
@@ -100,8 +87,6 @@ export default async function GameCodes({ params, searchParams }: Props) {
   const partner = afterCopyPartner(ads, m);
   const base = `/${locale}/games/${slug}/codes`;
   const filtered = !!query.q || !!query.cat;
-  // with one or two codes the summary only repeats their chips just above (plan 19, 4.2)
-  const showTop = g.stats.topRewards.length > 0 && live >= 3;
   const statusOnly = codeQueryString({ ...query, q: '', cat: null, sort: 'newest', page: 1 });
 
   return (
@@ -120,6 +105,8 @@ export default async function GameCodes({ params, searchParams }: Props) {
                 ? <NoLiveCodes expiredHref={`${base}?status=expired`} submitHref={`/${locale}/submit?game=${slug}`} m={m} />
                 : <NoMatch resetHref={`${base}${statusOnly}`} m={m} />}
             <ListPager page={query.page} total={view.total} pageSize={view.pageSize} query={codeQueryString(query).slice(1)} anchor="codes" m={m} />
+            {/* under the list, not in the header: above it, it pushed the first code off a 375×667 phone */}
+            <GameSummary g={g} locale={locale} m={m} />
           </VStack>
 
           {query.status === 'live' && view.items.length > 0 && <AdSlot ads={ads} slotKey="game-mid" m={m} variant="stacked" />}
@@ -141,21 +128,8 @@ export default async function GameCodes({ params, searchParams }: Props) {
 
         <VStack gap={8} className="min-w-0 lg:col-start-1">
           {!isVariant(query) && <ExpiredCodes codes={g.codes.expired} total={Math.max(expiredCount ?? 0, Math.min(g.codes.expired.length, EXPIRED_SHOWN))} gameSlug={slug} allHref={`${base}?status=expired`} locale={locale} m={m} now={now} />}
-          {(g.description || showTop) && (
-            <Block id="about" title={`${m.aboutGame} ${g.name}`}>
-              <VStack gap={4}>
-                {g.description && <Text as="p" display="block" color="secondary" className="max-w-prose whitespace-pre-line">{g.description}</Text>}
-                {showTop && (
-                  <VStack gap={2}>
-                    <Text weight="semibold">{m.topRewards}</Text>
-                    <HStack gap={2} wrap="wrap">
-                      {g.stats.topRewards.map((r) => <Token key={r.itemName} size="sm" icon={<Gift className="size-3.5" aria-hidden />} label={r.total ? `${r.itemName} ×${r.total.toLocaleString(locale)}` : r.itemName} />)}
-                    </HStack>
-                  </VStack>
-                )}
-              </VStack>
-            </Block>
-          )}
+          <UpdateLog activity={g.activity} modified={gameModified(g)} locale={locale} m={m} />
+          <AboutGame g={g} locale={locale} m={m} />
           {g.description && <AdSlot ads={ads} slotKey="game-top" m={m} variant="stacked" />}
 
         </VStack>

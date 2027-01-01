@@ -80,6 +80,7 @@ export async function getGame(slug: string, l: Locale): Promise<PublicGameDetail
     stats: { ...g.stats, newestPublishedAt: g.stats.newestPublishedAt ?? null, lastVerifiedAt: g.stats.lastVerifiedAt ?? null, topRewards: g.stats.topRewards.map((r) => ({ itemName: r.itemName, total: r.total ?? null, codes: r.codes })) },
     codes: { live: (live?.items ?? []).map(code), expired: (expired?.items ?? []).map(code) },
     related: g.related.map(card), availableLocales: g.availableLocales as Locale[], adsEnabled: g.adsEnabled,
+    activity: { changelog: g.activity.changelog, cadenceDays: g.activity.cadenceDays ?? null, lastAddedAt: g.activity.lastAddedAt ?? null },
   };
 }
 /** The game's icon as a data URL for its social card, or null. */

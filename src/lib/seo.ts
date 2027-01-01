@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import type { PublicGameDetail } from '@/shared/api/contracts/public';
 import { DEFAULT_LOCALE, fill, LOCALES, t, type Locale, type Messages } from './i18n';
 import { env } from './env';
-import { monthYear } from './format';
+import { formatDate, monthYear } from './format';
 import type { PageKey, SiteContent } from '@/shared/api/public/site';
 import { ecosystemName, platformName } from './taxonomy';
 
@@ -56,13 +56,56 @@ export function gameModified(g: Pick<PublicGameDetail, 'contentUpdatedAt' | 'cod
   return dates.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a));
 }
 
+/** A name longer than this leaves no room in a search result for the live count. */
+const LONG_NAME = 28;
+
 /**
  * The title of a game page. The owner's title is kept as typed, except that `{month}` becomes the month of
  * the page's last real change; without an owner title the built-in one is used.
  */
 export function gamePageTitle(g: Pick<PublicGameDetail, 'seoTitle' | 'name' | 'contentUpdatedAt' | 'codes'>, locale: Locale, m: Messages): string {
   const month = monthYear(gameModified(g), locale);
-  return g.seoTitle ? fill(g.seoTitle, { month }) : fill(m.gameTitle, { name: g.name, date: month });
+  if (g.seoTitle) return fill(g.seoTitle, { month });
+  const live = g.codes.live.length;
+  return fill(live > 0 && g.name.length <= LONG_NAME ? m.gameTitleCount : m.gameTitle, { name: g.name, date: month, n: live });
+}
+
+/** The meta description of a game page: the owner's, else the live count, date and up to three rewards. */
+export function gameDescription(g: Pick<PublicGameDetail, 'seoDescription' | 'name' | 'contentUpdatedAt' | 'codes' | 'stats'>, locale: Locale, m: Messages): string {
+  if (g.seoDescription) return g.seoDescription;
+  const live = g.codes.live.length;
+  if (!live) return fill(m.gameDescEmpty, { name: g.name });
+  const rewards = g.stats.topRewards.slice(0, 3).map((r) => r.itemName).join(', ');
+  return fill(rewards ? m.gameDescRewards : m.gameDesc, { n: live, name: g.name, date: formatDate(gameModified(g), locale), rewards });
+}
+
+type Featured = { slug: string; name: string; activeCodeCount: number };
+
+/** The home description names games that have codes now; null when there is nothing true to say. */
+export function homeDescription(m: Messages, games: Featured[], trending: Featured[], popular: Featured[]): string | null {
+  const withCodes = (list: Featured[]) => list.filter((g) => g.activeCodeCount > 0);
+  const total = withCodes(games).length;
+  const ordered = withCodes([...[...trending].sort((a, b) => b.activeCodeCount - a.activeCodeCount), ...popular]);
+  const names = [...new Map(ordered.map((g) => [g.slug, g.name])).values()].slice(0, 3);
+  return total && names.length ? fill(m.homeSeoDesc, { games: total, names: names.join(', ') }) : null;
+}
+
+/** "CodeHunt" is also searched as "Code Hunt"; undefined when the name has no inner capital. */
+export function splitBrand(name: string): string | undefined {
+  const split = name.replace(/([a-z0-9])([A-Z])/g, '$1 $2');
+  return split === name ? undefined : split;
+}
+
+/** WebSite (the name search engines show, and the site search) and Organization of the home page. */
+export function siteLd(site: { siteName: string; logoUrl: string | null }, locale: Locale) {
+  const logo = site.logoUrl ?? '/icon.svg';
+  return [
+    {
+      '@context': 'https://schema.org', '@type': 'WebSite', name: site.siteName, alternateName: splitBrand(site.siteName), url: url(locale), inLanguage: locale,
+      potentialAction: { '@type': 'SearchAction', target: `${url(locale, '/search')}?q={search_term_string}`, 'query-input': 'required name=search_term_string' },
+    },
+    { '@context': 'https://schema.org', '@type': 'Organization', name: site.siteName, url: env.siteUrl, logo: logo.startsWith('/') ? `${env.siteUrl}${logo}` : logo },
+  ];
 }
 
 /** Structured data for a game page. Unknown fields are left out, never filled with guesses. */

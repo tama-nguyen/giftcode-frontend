@@ -55,6 +55,10 @@ export interface GameStoreIds {
   robloxPlaceId: string | null;
   steamAppId: string | null;
 }
+/** One day of a game's update history; `added` names only the newest few of `addedCount`. */
+export interface ChangelogDay { date: string; added: string[]; addedCount: number; expiredCount: number }
+export interface GameActivity { changelog: ChangelogDay[]; cadenceDays: number | null; lastAddedAt: string | null }
+
 export interface PublicGameDetail extends PublicGameCard {
   description: string;
   redeemInstructions: string;
@@ -74,5 +78,6 @@ export interface PublicGameDetail extends PublicGameCard {
   related: PublicGameCard[];
   availableLocales: Locale[];
   adsEnabled: boolean;
+  activity: GameActivity;
 }
 
