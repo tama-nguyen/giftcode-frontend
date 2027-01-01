@@ -5,6 +5,7 @@ import { IconButton } from '@astryxdesign/core/IconButton';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { clientId, track } from '@/lib/client';
+import { gaReportExpired } from '@/lib/ga-events';
 import { sendFeedback } from '@/shared/api/public/actions';
 import type { FeedbackKind } from '@/shared/api/contracts/public';
 import { Check, Flag, ThumbsUp } from '@/ui/icons/lucide';
@@ -17,6 +18,7 @@ export function FeedbackIcons({ giftcodeId, gameSlug, locale, labels }: { giftco
   async function send(kind: FeedbackKind) {
     setSent(true);
     track({ type: 'feedback_submit', giftcodeId, gameSlug, locale });
+    if (kind === 'expired') gaReportExpired(gameSlug);
     await sendFeedback({ giftcodeId, kind, locale, clientId: clientId() });
   }
   if (sent) return <Text type="supporting" role="status"><Check className="inline size-4" aria-hidden /> {labels.thanks}</Text>;

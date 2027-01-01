@@ -1,4 +1,4 @@
-/** Google Ads conversion for a redeem click. `GoogleTags` sets the target only after consent and only when both ids exist. */
+/** Google Ads conversion for a redeem click. The consent init script sets the target only when both ids exist. */
 export function trackRedeemConversion() {
   try {
     if (window.redeemConversion) window.gtag?.('event', 'conversion', { send_to: window.redeemConversion });

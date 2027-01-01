@@ -312,22 +312,16 @@
     text-wrap: balance;
   }
 
-  /* AdSense units take space only once the visitor has allowed ads, so nobody sees an empty box. */
-  [data-ad-unit] {
-    display: none;
-  }
-  html[data-consent="granted"] [data-ad-unit] {
-    display: block;
-  }
-  html[data-consent="granted"] [data-ad-unit="desktop"] {
+  /* The desktop rail unit only exists on a wide screen; a unit Google leaves unfilled takes no space. */
+  [data-ad-unit="desktop"] {
     display: none;
   }
   @media (width >= 64rem) {
-    html[data-consent="granted"] [data-ad-unit="desktop"] {
+    [data-ad-unit="desktop"] {
       display: block;
     }
   }
-  html[data-consent] [data-ad-unit]:has(ins[data-ad-status="unfilled"]) {
+  [data-ad-unit]:has(ins[data-ad-status="unfilled"]) {
     display: none;
   }
 

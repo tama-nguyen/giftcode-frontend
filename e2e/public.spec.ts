@@ -159,24 +159,26 @@ test('unknown game is a real 404; no horizontal scroll on main pages', async ({ 
   }
 });
 
-test('cookie consent: nothing from Google before a choice, reject works, the choice can be changed', async ({ page, request }) => {
+test('cookie consent: defaults before a choice, reject works, the choice can be changed', async ({ page, request }) => {
   await apiLogin(request);
   const { tracking } = (await (await request.get('/admin-api/site')).json()) as { tracking: Record<string, string> };
   const asks = Object.values(tracking).some(Boolean) || !!process.env.NEXT_PUBLIC_ADSENSE_CLIENT || !!process.env.NEXT_PUBLIC_GA_ID;
   await page.goto('/vi');
   await expect(page.getByRole('heading', { name: 'Code mới nhất' })).toBeVisible();
   const banner = page.getByRole('region', { name: 'Cookie cho quảng cáo và thống kê' });
-  await expect(page.locator('script#adsense, script#ga4')).toHaveCount(0);
   // with no tracking or ad id there is nothing to consent to, so no banner; the flow needs one
   if (!asks) await expect(banner).toHaveCount(0);
   test.skip(!asks, 'no tracking or ad id is configured, so the site asks for no consent');
   await expect(banner).toBeVisible();
+  const consentCalls = () => page.evaluate(() => (window.dataLayer ?? []).map((a) => Array.from(a as ArrayLike<unknown>)).filter((a) => a[0] === 'consent').map((a) => `${String(a[1])}:${(a[2] as { ad_storage: string }).ad_storage}`));
+  expect(await consentCalls()).toEqual(['default:denied', 'default:granted']);
   await banner.getByRole('button', { name: 'Từ chối' }).click();
   await expect(banner).toBeHidden();
   await expect(page.locator('html')).toHaveAttribute('data-consent', 'denied');
+  expect((await consentCalls()).at(-1)).toBe('update:denied');
   await page.reload();
   await expect(banner).toBeHidden();
-  await expect(page.locator('script#adsense, script#ga4')).toHaveCount(0);
+  expect(await consentCalls()).toEqual(['default:denied', 'default:granted', 'update:denied']);
   // in the footer on a phone, in the left rail on a desktop
   await page.getByRole('button', { name: 'Cài đặt cookie' }).filter({ visible: true }).click();
   await expect(banner).toBeVisible();
@@ -241,7 +243,7 @@ test('sponsor card: from the third copy, labelled, closable, and never opens any
   }
 });
 
-test('ads: shown after consent on a game with codes, never on a game without codes', async ({ page, request }) => {
+test('ads: shown on a game with codes, never on a game without codes', async ({ page, request }) => {
   test.skip(!process.env.NEXT_PUBLIC_ADSENSE_CLIENT, 'needs NEXT_PUBLIC_ADSENSE_CLIENT (a fake ca-pub id is enough)');
   const restore = await ensureGamePlacement(request);
   try {

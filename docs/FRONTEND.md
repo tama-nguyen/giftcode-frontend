@@ -129,7 +129,7 @@ Trang chủ / Google ─▶ Danh sách game (tìm, lọc) ─▶ Trang game ─�
 - Quảng cáo cách nút Copy ít nhất 32px.
 - Trang không có code thì không có quảng cáo.
 - Owner kéo banner giữa các ô có sẵn ở màn Quảng cáo trên bản xem trước trang thật (`features/admin/ads/live-preview.tsx`; màn hình hẹp dùng sơ đồ `slot-outline.tsx`). Thêm một ô mới phải khai báo ở `ad-slots.ts`, ở trang công khai (`AdSlot` tự gắn `data-ad-spot`) và ở `ads/domain/slots.py` của backend.
-- Có banner đồng ý cookie (Consent Mode v2) và `/ads.txt`.
+- Có banner đồng ý cookie và `/ads.txt`. Thẻ Google tải cho mọi khách theo Consent Mode v2: EEA, Anh, Thuỵ Sĩ mặc định từ chối, nơi khác mặc định cho phép; lựa chọn của khách luôn thắng (`src/lib/consent-mode.ts`).
 
 ### 4.5 SEO
 Metadata theo từng trang, hreflang vi/en, sitemap, JSON-LD (VideoGame, ItemList, BreadcrumbList). Trang công khai là Server Component có ISR, **không dựng sẵn lúc build** (`generateStaticParams` trả `[]`; `sitemap.xml` và `og.png` là `force-dynamic`, dữ liệu vẫn qua fetch cache): build không có API, và trang dựng rỗng từng bị phục vụ sau mỗi lần deploy (plan 19). Lỗi API khi chạy được ném ra, không đổi thành trang mặc định, để ISR giữ bản tốt trước đó. `deploy.sh` làm ấm mọi URL trong sitemap sau khi lên. Chỉ phần cần tương tác (copy, bộ lọc, đồng ý cookie, ô quảng cáo) là client component.

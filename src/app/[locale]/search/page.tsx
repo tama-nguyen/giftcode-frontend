@@ -13,6 +13,7 @@ import { LatestToolbar } from '@/features/latest/latest-toolbar';
 import { LATEST_PAGE_SIZE, latestApiQuery, latestQueryString, parseLatestQuery } from '@/features/latest/model/query';
 import { CodeRows, rowFromPublic, rowLabels } from '@/features/site/code-row';
 import { GameGrid } from '@/features/site/game-card';
+import { SearchEvent } from '@/features/site/search-event';
 import { SearchForm } from '@/features/site/search-form';
 import { getAllGames, getGames, searchCodes } from '@/shared/api/public/catalog';
 import { getSite } from '@/shared/api/public/site';
@@ -79,6 +80,8 @@ export default async function SearchPage({ params, searchParams }: Props) {
             <GameGrid games={withCodes.slice(0, SUGGESTED).map(toGameCardView)} locale={locale} m={m} />
           </VStack>
         )}
+
+        {query.q.length >= 2 && query.page === 1 && <SearchEvent term={query.q} />}
 
         {hasQuery && (
           <div className="grid items-start gap-x-8 gap-y-8 lg:grid-cols-[minmax(0,1fr)_320px]">

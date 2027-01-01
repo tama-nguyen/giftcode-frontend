@@ -2,7 +2,6 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { useConsent } from '@/lib/consent';
 
 /**
  * One AdSense unit. `adsbygoogle.push({})` fills the first empty <ins> in the page, so the <ins> only exists when this
@@ -18,15 +17,14 @@ function Unit({ client, slot, height }: { client: string; slot: string; height: 
   const box = useRef<HTMLDivElement>(null);
   const pushed = useRef(false);
   const [visible, setVisible] = useState(false);
-  const allowed = useConsent() === 'granted';
 
   useEffect(() => {
     const el = box.current;
-    if (!allowed || !el) return;
+    if (!el) return;
     const seen = new ResizeObserver(() => { if (el.offsetWidth > 0) { setVisible(true); seen.disconnect(); } });
     seen.observe(el);
     return () => seen.disconnect();
-  }, [allowed]);
+  }, []);
 
   useEffect(() => {
     if (!visible || pushed.current) return;

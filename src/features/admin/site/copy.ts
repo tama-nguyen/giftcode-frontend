@@ -58,8 +58,8 @@ const vi = {
     show: (name: string) => `Hiện ${name}`, edit: (name: string) => `Sửa ${name}`, remove: (name: string) => `Xóa ${name}`, before: (name: string) => `Đưa cột ${name} lên trước`, after: (name: string) => `Đưa cột ${name} ra sau`,
   },
   tracking: {
-    title: 'Mã đo lượt truy cập', text: 'Các thẻ chỉ được tải sau khi khách đồng ý cookie. Để trống ô nào thì tắt thẻ đó.',
-    consent: 'Thẻ chỉ tải sau khi khách bấm đồng ý cookie.',
+    title: 'Mã đo lượt truy cập', text: 'Thẻ tải cho mọi khách; cookie Google theo Consent Mode (EEA, Anh, Thuỵ Sĩ mặc định tắt). Để trống ô nào thì tắt thẻ đó.',
+    consent: 'Khách từ chối cookie thì thẻ vẫn tải nhưng được báo không dùng cookie.',
     fields: {
       ga4MeasurementId: { label: 'Google Analytics 4', hint: 'Mã đo lường, dạng G-XXXXXXXX. Đếm lượt xem và hành vi trên trang.' },
       googleAdsId: { label: 'Google Ads', hint: 'Mã chuyển đổi, dạng AW-123456789.' },

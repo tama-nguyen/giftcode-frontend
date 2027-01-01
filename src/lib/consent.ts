@@ -2,8 +2,9 @@
 
 import { useSyncExternalStore } from 'react';
 import { CONSENT_KEY, CONSENT_VERSION } from './boot-script';
+import { updateConsent, type ConsentChoice } from './consent-mode';
 
-export type ConsentChoice = 'granted' | 'denied';
+export type { ConsentChoice };
 const CHANGED = 'consent:changed';
 const REOPEN = 'consent:reopen';
 
@@ -21,12 +22,10 @@ function subscribe(cb: () => void) {
 export const useConsent = (): ConsentChoice | null | undefined => useSyncExternalStore<ConsentChoice | null | undefined>(subscribe, read, () => undefined);
 
 export function setConsent(choice: ConsentChoice) {
-  const before = read();
   try { localStorage.setItem(CONSENT_KEY, JSON.stringify({ v: CONSENT_VERSION, choice, at: Date.now() })); } catch { /* private mode: the choice lasts for this page only */ }
   document.documentElement.dataset.consent = choice;
   window.dispatchEvent(new Event(CHANGED));
-  // Scripts that already ran cannot be unloaded, so withdrawing permission reloads the page without them.
-  if (before === 'granted' && choice === 'denied') window.location.reload();
+  updateConsent(choice);
 }
 
 export const reopenConsent = () => window.dispatchEvent(new Event(REOPEN));

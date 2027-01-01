@@ -2,7 +2,7 @@ import type { Locale } from '@/shared/api/contracts/locale';
 import { env } from '@/lib/env';
 
 /**
- * Trust pages. They describe what the code does today (checked 2026-12-28 against the FastAPI backend: event purge
+ * Trust pages. They describe what the code does today (checked 2026-12-28; Google section 2027-01-01 against the FastAPI backend: event purge
  * after 400 days, hashed IPs in feedback, the 30-day "may be expired" rule; and lib/consent.ts).
  * Change the behaviour, change the text, and move `updated`.
  */
@@ -12,7 +12,7 @@ export const isInfoSlug = (key: string): key is InfoSlug => (INFO_SLUGS as reado
 export interface InfoSection { title: string; body: string[]; list?: string[] }
 export interface InfoPage { title: string; intro: string; sections: InfoSection[] }
 
-export const INFO_UPDATED = '2026-12-28T00:00:00Z';
+export const INFO_UPDATED = '2027-01-01T00:00:00Z';
 
 /** What the pages take from the admin "Site" screen: the name, the contact email and the Google tools that are set. */
 export interface InfoSite { siteName: string; contactEmail?: string | null; tracking: { gaId: string; adsId: string; gtmId: string } }
@@ -32,11 +32,11 @@ export function consentSection(locale: Locale, { tracking }: Pick<InfoSite, 'tra
   const list = used.length > 1 ? `${used.slice(0, -1).join(', ')}${words.and}${used.at(-1)}` : used[0];
   if (locale === 'vi') {
     return { title: 'Cookie và dịch vụ của Google', body: list
-      ? [`Khi bạn vào lần đầu, trang hỏi bạn có cho phép không. Nếu bạn chưa chọn hoặc từ chối, trang không tải mã của Google. Nếu bạn cho phép, trang tải ${list}. Google có thể đặt cookie và nhận địa chỉ IP, loại trình duyệt và trang bạn xem.`, 'Bạn đổi lựa chọn bất cứ lúc nào ở mục "Cài đặt cookie" cuối trang. Cách Google dùng dữ liệu: policies.google.com/technologies/partner-sites.']
+      ? [`Trang tải ${list} mỗi khi bạn vào. Google nhận địa chỉ IP, loại trình duyệt và trang bạn xem.`, 'Nếu bạn ở Khu vực Kinh tế Châu Âu, Anh hoặc Thuỵ Sĩ, cookie quảng cáo và thống kê của Google tắt cho đến khi bạn cho phép. Ở nơi khác, các cookie này bật cho đến khi bạn từ chối.', 'Khi cookie đang tắt, mã của Google vẫn được tải và quảng cáo vẫn có thể hiện, nhưng chúng tôi báo cho Google không dùng cookie quảng cáo, thống kê và không cá nhân hoá quảng cáo.', 'Bạn đổi lựa chọn bất cứ lúc nào ở mục "Cài đặt cookie" cuối trang. Cách Google dùng dữ liệu: policies.google.com/technologies/partner-sites.']
       : ['Trang hiện không tải mã quảng cáo hay thống kê của Google.'] };
   }
   return { title: 'Cookies and Google services', body: list
-    ? [`On your first visit we ask for your permission. Until you choose, and if you say no, no Google code is loaded. If you allow it, we load ${list}. Google may set cookies and receive your IP address, browser type and the page you are viewing.`, 'You can change your choice at any time under "Cookie settings" at the bottom of every page. How Google uses the data: policies.google.com/technologies/partner-sites.']
+    ? [`We load ${list} on every visit. Google receives your IP address, browser type and the page you are viewing.`, 'In the European Economic Area, the United Kingdom and Switzerland, Google advertising and analytics cookies stay off until you allow them. Elsewhere they are on until you reject them.', 'While cookies are off, Google code still loads and ads may still show, but we tell Google not to use advertising or analytics cookies and not to personalise ads.', 'You can change your choice at any time under "Cookie settings" at the bottom of every page. How Google uses the data: policies.google.com/technologies/partner-sites.']
     : ['The site does not currently load any advertising or analytics code from Google.'] };
 }
 

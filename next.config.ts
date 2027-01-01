@@ -7,7 +7,7 @@ const api = process.env.API_URL ?? 'http://localhost:4020';
  * Google hosts are never allowed on /admin.
  *
  * Public pages always allow Google's tag hosts, because the GA4, Ads and Tag Manager ids are set in admin at runtime,
- * after this policy is built. The scripts themselves still load only when an id is set and the visitor agreed.
+ * after this policy is built. The scripts themselves load only when an id is set; Consent Mode decides what they may store.
  *
  * GA4, Ads and GTM hosts: https://developers.google.com/tag-platform/security/guides/csp
  * AdSense: Google does not support a host allow-list ("the domains we use change over time") and documents a policy built on

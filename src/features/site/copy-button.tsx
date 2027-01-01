@@ -4,6 +4,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { useToast } from '@astryxdesign/core/Toast';
 import { useEffect, useRef, useState } from 'react';
 import { track } from '@/lib/client';
+import { gaCopyCode } from '@/lib/ga-events';
 import { Check, Copy, ExternalLink } from '@/ui/icons/lucide';
 import { countCopy } from './copy-count';
 import { redeemClick } from './redeem-click';
@@ -46,6 +47,7 @@ export function CopyButton({ text, labels, giftcodeId, gameSlug, locale, all = f
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setDone(false), 2000);
     track({ type: all ? 'code_copy_all' : 'code_copy', giftcodeId, gameSlug, locale });
+    if (!all) gaCopyCode(gameSlug, text);
     showToast({
       body: labels.copiedToast ? labels.copiedToast.replace('{code}', text) : `${labels.copied} ${text}`,
       uniqueID: 'code-copy',

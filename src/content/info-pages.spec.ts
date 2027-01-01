@@ -12,7 +12,7 @@ describe('consentSection', () => {
 
   it('names only the tools that are set', () => {
     const body = text(consentSection('en', { tracking: { gaId: 'G-1', adsId: '', gtmId: '' } }, ''));
-    expect(body).toContain('we load Google Analytics to count visits.');
+    expect(body).toContain('We load Google Analytics to count visits on every visit.');
     expect(body).not.toMatch(/Google Ads|Tag Manager|AdSense/);
   });
 
