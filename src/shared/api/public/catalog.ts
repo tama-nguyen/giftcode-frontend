@@ -73,7 +73,10 @@ export async function getGame(slug: string, l: Locale): Promise<PublicGameDetail
   ]);
   if (!g) return null;
   return {
-    ...card(g), description: g.description, redeemInstructions: g.redeemInstructions, officialRedeemUrl: g.officialRedeemUrl ?? null, faq: g.faq,
+    ...card(g), description: g.description, redeemInstructions: g.redeemInstructions,
+    redeemImages: (g.redeemImages ?? []).map((i) => ({ step: i.step, url: i.url, width: i.width ?? null, height: i.height ?? null, alt: i.alt })),
+    officialChannels: g.officialChannels ?? [],
+    officialRedeemUrl: g.officialRedeemUrl ?? null, faq: g.faq,
     seoTitle: g.seoTitle ?? null, seoDescription: g.seoDescription ?? null, altNames: g.altNames, tagline: g.tagline, guide: g.guide,
     publisher: g.publisher ?? null, releaseDate: g.releaseDate ?? null, officialUrl: g.officialUrl ?? null,
     store: { appStoreId: g.store.appStoreId ?? null, googlePlayId: g.store.googlePlayId ?? null, robloxPlaceId: g.store.robloxPlaceId ?? null, steamAppId: g.store.steamAppId ?? null },

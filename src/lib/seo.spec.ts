@@ -22,13 +22,15 @@ describe('structured data', () => {
   it('keeps an owner title without {month} as typed, and builds one when there is none', () => {
     expect(gamePageTitle({ ...game, seoTitle: 'My title' }, 'en', t('en'))).toBe('My title');
     expect(gamePageTitle(game, 'en', t('en'))).toBe('Genshin Impact Codes (December 2026) – 1 working code');
-    expect(gamePageTitle(game, 'vi', t('vi'))).toBe('Code Genshin Impact mới nhất tháng 12/2026');
+    expect(gamePageTitle(game, 'vi', t('vi'))).toBe('Code Genshin Impact mới nhất tháng 12/2026 – 1 giftcode còn hạn');
   });
 
-  it('drops the count from an English title when there is no live code or the name is long', () => {
+  it('drops the count from a title when there is no live code or the name is long', () => {
     expect(gamePageTitle({ ...game, codes: { live: [], expired: [] } }, 'en', t('en'))).toBe('Genshin Impact Codes (December 2026)');
     const name = 'A very long game name that fills';
     expect(gamePageTitle({ ...game, name }, 'en', t('en'))).toBe(`${name} Codes (December 2026)`);
+    expect(gamePageTitle({ ...game, codes: { live: [], expired: [] } }, 'vi', t('vi'))).toBe('Code Genshin Impact mới nhất tháng 12/2026');
+    expect(gamePageTitle({ ...game, name }, 'vi', t('vi'))).toBe(`Code ${name} mới nhất tháng 12/2026`);
   });
 
   it('names up to three rewards in the description, unless the owner wrote one', () => {

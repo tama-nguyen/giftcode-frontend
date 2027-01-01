@@ -59,9 +59,16 @@ export interface GameStoreIds {
 export interface ChangelogDay { date: string; added: string[]; addedCount: number; expiredCount: number }
 export interface GameActivity { changelog: ChangelogDay[]; cadenceDays: number | null; lastAddedAt: string | null }
 
+/** The picture under one redeem step; `step` counts from 1. */
+export interface RedeemImage { step: number; url: string; width: number | null; height: number | null; alt: string }
+/** Where the game itself posts codes. */
+export interface OfficialChannel { platform: string; url: string; region: string; isPrimary: boolean }
+
 export interface PublicGameDetail extends PublicGameCard {
   description: string;
   redeemInstructions: string;
+  redeemImages: RedeemImage[];
+  officialChannels: OfficialChannel[];
   officialRedeemUrl: string | null;
   faq: { q: string; a: string }[];
   seoTitle: string | null;

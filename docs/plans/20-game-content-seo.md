@@ -156,7 +156,7 @@ Chuẩn tối thiểu cho mỗi game, ở cả hai ngôn ngữ:
 | A3 Code theo phần thưởng | Xong 2027-01-01 | Bộ lọc `?q=` khớp chuỗi con, nên "EXP" cũng ra "X2 EXP". |
 | A6 Tên gọi khác, description | Xong 2027-01-01 | Chưa bổ sung `alt_names` en (dữ liệu, giai đoạn B). |
 | A7 Sitemap, `dateModified` | Xong 2027-01-01 | Sitemap đã lấy ngày theo từng game, không cần sửa. Chưa làm liên kết hub/nhà phát hành. |
-| A5 Đặc điểm code | Chưa làm | Chờ chủ dự án quyết (mục 6). |
+| A5 Cách nhập code, kênh chính thức | Xong 2027-01-01 (chưa commit) | Chủ dự án duyệt: chỉ chữ của riêng game, thu gọn, dưới danh sách code; thêm khối kênh phát code chính thức. Không hiện FAQ, guide, nguồn của từng code. Dòng "phân biệt hoa thường" chưa làm. |
 
 ## 4. Thay đổi code dự kiến
 

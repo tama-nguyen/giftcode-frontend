@@ -2711,6 +2711,8 @@ export interface components {
             name: string;
             /** Newestcodeat */
             newestCodeAt: string | null;
+            /** Officialchannels */
+            officialChannels: components["schemas"]["OfficialChannelResponse"][];
             /** Officialredeemurl */
             officialRedeemUrl: string | null;
             /** Officialurl */
@@ -3098,6 +3100,20 @@ export interface components {
             sidebar: components["schemas"]["NavLinkBody-Output"][];
             /** Updatedat */
             updatedAt: string | null;
+        };
+        /**
+         * OfficialChannelResponse
+         * @description Where the game itself posts codes. Never the third-party pages a code was found on.
+         */
+        OfficialChannelResponse: {
+            /** Isprimary */
+            isPrimary: boolean;
+            /** Platform */
+            platform: string;
+            /** Region */
+            region: string;
+            /** Url */
+            url: string;
         };
         /** OutboxResponse */
         OutboxResponse: {

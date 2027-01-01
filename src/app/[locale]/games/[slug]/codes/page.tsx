@@ -4,6 +4,8 @@ import { Card } from '@astryxdesign/core/Card';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { AboutGame } from '@/features/game/about-game';
+import { OfficialChannels } from '@/features/game/official-channels';
+import { RedeemSteps } from '@/features/game/redeem-steps';
 import { UpdateLog } from '@/features/game/update-log';
 import { AdSlot } from '@/features/site/ad-slot';
 import { afterCopyPartner } from '@/features/site/partner-view';
@@ -129,6 +131,8 @@ export default async function GameCodes({ params, searchParams }: Props) {
         <VStack gap={8} className="min-w-0 lg:col-start-1">
           {!isVariant(query) && <ExpiredCodes codes={g.codes.expired} total={Math.max(expiredCount ?? 0, Math.min(g.codes.expired.length, EXPIRED_SHOWN))} gameSlug={slug} allHref={`${base}?status=expired`} locale={locale} m={m} now={now} />}
           <UpdateLog activity={g.activity} modified={gameModified(g)} locale={locale} m={m} />
+          <RedeemSteps g={g} locale={locale} m={m} />
+          <OfficialChannels channels={g.officialChannels} m={m} />
           <AboutGame g={g} locale={locale} m={m} />
           {g.description && <AdSlot ads={ads} slotKey="game-top" m={m} variant="stacked" />}
 
