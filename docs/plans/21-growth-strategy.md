@@ -27,7 +27,7 @@ Doanh thu quảng cáo ≈ **lượt xem trang × RPM** (doanh thu trên 1.000 l
 | Trang có lượt hiển thị | chỉ `/en` (23) và `/vi` (14); **0 trang game** | Search Console |
 | Trang được lập chỉ mục | `/vi` và `/en` (kiểm tra URL); báo cáo lập chỉ mục còn ghi 0, dữ liệu ngày 28/12 | Search Console |
 | Lượt hiển thị từ nước ngoài | 22/37 (Thái Lan 5, Philippines 4, Mỹ 3, Anh 3…) | Search Console |
-| Truy vấn có tín hiệu | "codemoi" vị trí 6,6; "code hunt" 4,3; game chưa có: Katana Simulator, Hero's Ultimatum | Search Console |
+| Truy vấn có tín hiệu | "codemoi" vị trí 6,6 (tên đối thủ codemoi.net, không phải nhu cầu của mình); "code hunt" 4,3 (tên mình); game chưa có: Katana Simulator, Hero's Ultimatum | Search Console |
 | Lượt xem của người thật, 7 ngày | 13 (VN 8, FI 3, US 2); 4 trong số đó là của chủ site | analytics riêng |
 | Hành động, 7 ngày | 12 `code_copy`, 11 `search`, 4 `feedback_submit` | analytics riêng |
 | GA4, 7 ngày | 1 người dùng, 3 lượt xem | GA4 |
@@ -63,7 +63,7 @@ Không đo được thì mọi quyết định sau đều là đoán.
 | Việc | Bằng chứng | Chỉ số kiểm chứng | Hạn |
 |---|---|---|---|
 | 2.1 Nội dung riêng cho từng trang game: plan 20 giai đoạn A (**đã deploy 2027-01-01**), hướng dẫn nhập code riêng từng game và kênh chính thức (đang làm), mô tả dài hơn (plan 20 giai đoạn B) | 0 trang game có lượt hiển thị; 2 trang ở trạng thái "đã thu thập, chưa lập chỉ mục" | số trang `/games/` được lập chỉ mục | 100 trang trước 2027-01-31 |
-| 2.2 Title rõ từ khoá + số code (đang review, chưa nhập lên prod) | "codemoi" và "code hunt" đứng vị trí 4–8 nhưng 0 lượt nhấp | CTR của trang có vị trí ≤ 10 | ≥ 2% sau 4 tuần |
+| 2.2 Title rõ từ khoá + số code (đang review, chưa nhập lên prod) | "code hunt" (tên mình) đứng vị trí 4,3 nhưng 0 lượt nhấp; "codemoi" là tên đối thủ nên không tính | CTR của trang có vị trí ≤ 10 | ≥ 2% sau 4 tuần |
 | 2.3 Yêu cầu lập chỉ mục thủ công 10 trang game mỗi ngày (giới hạn của Google), ưu tiên game có code mới | trang game chưa được lập chỉ mục | như 2.1 | hằng ngày trong 2 tuần |
 
 ### Trụ 3 — Nguồn cung code mới và đúng (tuần 1–6). Quan trọng nhất về lâu dài
@@ -91,6 +91,8 @@ Không đo được thì mọi quyết định sau đều là đoán.
 | 5.3 Nhà tài trợ / affiliate: thẻ sponsor đã có | ≥ 1.000 lượt xem/ngày | CTR thẻ sponsor |
 
 ## 5. Không làm trong quý này (và vì sao)
+
+- **Crawl dữ liệu của site đối thủ (ví dụ codemoi.net):** robots.txt của họ ghi bảo lưu quyền (Content-Signal `use=reference`, chặn ClaudeBot/anthropic-ai). Chép cơ sở dữ liệu code của đối thủ là nội dung sao chép, rủi ro AdSense và pháp lý. Chỉ dùng danh sách **tên game** họ có (sự kiện, không phải nội dung) như tín hiệu nhu cầu, do người xem tay, rồi lấy code từ kênh chính thức.
 
 - **Đổi cấu trúc URL:** Google vừa lập chỉ mục URL hiện tại; đổi là mất thời gian mà không có bằng chứng lợi ích.
 - **Thêm hàng loạt game để đạt 500–700 game:** trang mỏng làm việc lập chỉ mục khó hơn (chẩn đoán 1). Chỉ thêm theo trụ 4.

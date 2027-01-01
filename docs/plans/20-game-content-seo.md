@@ -37,11 +37,11 @@ Dữ liệu trong DB (198 game đã xuất bản, mỗi game 2 ngôn ngữ):
 
 | Truy vấn | Hiển thị | Vị trí | Nhận xét |
 |---|---|---|---|
-| codemoi | 5 | 6,6 | "code mới" viết không dấu, liền. Truy vấn chung, đã gần trang 1 |
+| codemoi | 5 | 6,6 | **Tên thương hiệu của đối thủ codemoi.net** (sửa 2027-01-01; trước đó hiểu nhầm là "code mới"). Người tìm site đó, không phải tìm mình |
 | code hunt | 3 | 4,3 | Tên thương hiệu, nhưng title trang chủ không có chữ CodeHunt |
 | gamehag codes | 2 | 48,5 | Người tìm một site đối thủ (Gamehag) |
 | online game codes | 2 | 66 | Truy vấn chung tiếng Anh |
-| code moi | 1 | 8 | Như "codemoi" |
+| code moi | 1 | 8 | Có thể là "code mới" hoặc tên đối thủ; chưa đủ dữ liệu |
 | code katana simulator | 1 | 41 | Game Roblox **chưa có** trong DB |
 | hunter x hunter nen survivor code | 1 | 49 | Game **chưa có**. Game này không có chỗ nhập code ([BlueStacks](https://www.bluestacks.com/blog/redeem-codes/hunterxhunter-nenxsurvivor-redeem-codes-en.html)), nên không thêm |
 | code hero's ultimatum | 1 | 61 | Game **chưa có** |
