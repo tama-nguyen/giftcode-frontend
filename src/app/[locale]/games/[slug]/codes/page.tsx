@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { Card } from '@astryxdesign/core/Card';
-import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { AboutGame } from '@/features/game/about-game';
 import { OfficialChannels } from '@/features/game/official-channels';
@@ -19,7 +17,8 @@ import { categoriesIn, rewardsFirst } from '@/features/game/model/code-view';
 import { countFor, loadView } from '@/features/game/model/load-view';
 import { GameHero } from '@/features/game/game-hero';
 import { GameSummary } from '@/features/game/game-summary';
-import { RelatedGames } from '@/features/game/related-games';
+import { GamePanel } from '@/features/game/related-games';
+import { GameHubs } from '@/features/game/game-hubs';
 import { ListPager } from '@/features/site/list-pager';
 import { CODE_PAGE, codeQueryString, isVariant, parseCodeQuery } from '@/features/game/model/query';
 import { getAds, getGame, NO_ADS, resolveSlug } from '@/shared/api/public/catalog';
@@ -117,14 +116,8 @@ export default async function GameCodes({ params, searchParams }: Props) {
 
         {/* TapTap's right column: grey rounded panels, title inside */}
         <VStack as="aside" gap={4} className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-stretch">
-          {g.related.length > 0 && (
-            <Card variant="muted" padding={2}>
-              <VStack as="section" aria-labelledby="related" gap={1}>
-                <span className="block px-2 pt-2"><Text as="h2" id="related" size="lg" weight="bold">{m.related}</Text></span>
-                <RelatedGames games={g.related.slice(0, 8).map(toGameCardView)} locale={locale} m={m} />
-              </VStack>
-            </Card>
-          )}
+          {g.publisher && <GamePanel id="publisher" title={fill(m.morePublisher, { publisher: g.publisher })} games={g.samePublisher.map(toGameCardView)} locale={locale} m={m} />}
+          <GamePanel id="related" title={m.related} games={g.related.map(toGameCardView)} locale={locale} m={m} />
           <AdSlot ads={ads} slotKey="game-sidebar" m={m} variant="desktop" />
         </VStack>
 
@@ -134,6 +127,7 @@ export default async function GameCodes({ params, searchParams }: Props) {
           <RedeemSteps g={g} locale={locale} m={m} />
           <OfficialChannels channels={g.officialChannels} m={m} />
           <AboutGame g={g} locale={locale} m={m} />
+          <GameHubs g={g} locale={locale} m={m} />
           {g.description && <AdSlot ads={ads} slotKey="game-top" m={m} variant="stacked" />}
 
         </VStack>

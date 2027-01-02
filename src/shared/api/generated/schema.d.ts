@@ -2733,6 +2733,8 @@ export interface components {
             releasePattern: string;
             /** Requirements */
             requirements: string;
+            /** Samepublisher */
+            samePublisher: components["schemas"]["GameCardResponse"][];
             /** Screenshots */
             screenshots: string[];
             /** Seodescription */

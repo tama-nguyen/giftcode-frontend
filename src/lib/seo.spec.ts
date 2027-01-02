@@ -8,7 +8,7 @@ const game = {
   slug: 'genshin-impact', name: 'Genshin Impact', ecosystem: 'hoyoverse', coverUrl: null, coverAlt: null, platforms: ['pc'], activeCodeCount: 1, contentUpdatedAt: '2026-12-01T00:00:00Z', isTrending: false,
   iconUrl: null, developer: 'HoYoverse', categories: [], accentColor: null, tagline: null, guide: null, stats: { topRewards: [] }, publisher: null, releaseDate: null, officialUrl: null, store: {},
   description: '', redeemInstructions: '', officialRedeemUrl: null, faq: [{ q: 'Q?', a: 'A.' }], seoTitle: null, seoDescription: null, altNames: [],
-  codes: { live: [code({ publishedAt: '2026-12-20T00:00:00Z', lastVerifiedAt: '2026-12-21T00:00:00Z' })], expired: [] }, related: [], availableLocales: ['vi', 'en'], adsEnabled: true,
+  codes: { live: [code({ publishedAt: '2026-12-20T00:00:00Z', lastVerifiedAt: '2026-12-21T00:00:00Z' })], expired: [] }, related: [], samePublisher: [], availableLocales: ['vi', 'en'], adsEnabled: true,
 } as unknown as PublicGameDetail;
 
 describe('structured data', () => {

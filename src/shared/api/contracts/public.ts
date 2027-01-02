@@ -83,6 +83,7 @@ export interface PublicGameDetail extends PublicGameCard {
   stats: { liveCount: number; expiringSoonCount: number; newestPublishedAt: string | null; lastVerifiedAt: string | null; topRewards: { itemName: string; total: number | null; codes: number }[] };
   codes: { live: PublicCode[]; expired: PublicCode[] };
   related: PublicGameCard[];
+  samePublisher: PublicGameCard[];
   availableLocales: Locale[];
   adsEnabled: boolean;
   activity: GameActivity;

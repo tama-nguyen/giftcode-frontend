@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { AdSlot } from '@/features/site/ad-slot';
 import { PageHeader } from '@/features/site/section';
 import { isGamesVariant, parseGamesQuery } from '@/features/games/model/catalog';
+import { AllGamesIndex } from '@/features/games/all-games-index';
 import { GamesCatalog } from '@/features/games/games-catalog';
 import { getAds, getAllGames } from '@/shared/api/public/catalog';
 import { getSite } from '@/shared/api/public/site';
@@ -29,10 +30,12 @@ export default async function Games({ params, searchParams }: Props) {
   const m = t(locale);
   const [games, ads, sp, site] = await Promise.all([getAllGames(locale), getAds('game_list', locale), searchParams, getSite(locale)]);
   const page = site.pages.games;
+  const query = parseGamesQuery(sp);
   return (
     <div className="shell pb-16">
       <PageHeader title={page?.heading ?? m.gamesTitle} subtitle={page?.intro ?? m.gamesSub} />
-      <GamesCatalog games={games} query={parseGamesQuery(sp)} locale={locale} m={m} base={`/${locale}/games`} midSlot={<AdSlot ads={ads} slotKey="list-mid" m={m} />} />
+      <GamesCatalog games={games} query={query} locale={locale} m={m} base={`/${locale}/games`} midSlot={<AdSlot ads={ads} slotKey="list-mid" m={m} />} />
+      {!isGamesVariant(query) && <AllGamesIndex games={games} locale={locale} m={m} />}
     </div>
   );
 }

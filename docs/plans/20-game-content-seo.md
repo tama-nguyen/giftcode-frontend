@@ -155,7 +155,7 @@ Chuẩn tối thiểu cho mỗi game, ở cả hai ngôn ngữ:
 | A2 Lịch sử cập nhật, A4 tần suất | Xong 2027-01-01 | Code đăng và hết hạn trong cùng một ngày (nhập code cũ) không tính. Có thêm dòng "Trang cập nhật lần cuối", bằng `dateModified`. |
 | A3 Code theo phần thưởng | Xong 2027-01-01 | Bộ lọc `?q=` khớp chuỗi con, nên "EXP" cũng ra "X2 EXP". |
 | A6 Tên gọi khác, description | Xong 2027-01-01 | Chưa bổ sung `alt_names` en (dữ liệu, giai đoạn B). |
-| A7 Sitemap, `dateModified` | Xong 2027-01-01 | Sitemap đã lấy ngày theo từng game, không cần sửa. Chưa làm liên kết hub/nhà phát hành. |
+| A7 Sitemap, `dateModified` | Xong 2027-01-01 | Sitemap đã lấy ngày theo từng game, không cần sửa. Liên kết hub, cùng nhà phát hành, game liên quan theo thể loại và mục "Tất cả game A–Z" ở `/games` xong 2027-01-02 (chưa commit). |
 | B8 Mô tả 150–250 chữ, B9 `releasePattern`, `alt_names` en | Xong 2027-01-02 (cả 266 file) | AI soạn từ kết quả tìm kiếm và dữ liệu code, chưa mở trang nguồn. Bỏ câu hướng dẫn nhập code khỏi mô tả. `releasePattern` chỉ ghi khi có nguồn hoặc tên code có ngày. Cần owner soát các game ít thông tin (danh sách trong báo cáo phiên 2027-01-02) và các chỗ lệch nhà phát hành: X-Samkok, Thú Cưng Bão Đạn, Crystal of Atlan. Title en bỏ chữ "working". FAQ (B10) chưa làm. |
 | A5 Cách nhập code, kênh chính thức | Xong 2027-01-01 (chưa commit) | Chủ dự án duyệt: chỉ chữ của riêng game, thu gọn, dưới danh sách code; thêm khối kênh phát code chính thức. Không hiện FAQ, guide, nguồn của từng code. Dòng "phân biệt hoa thường" chưa làm. |
 

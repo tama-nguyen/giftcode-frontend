@@ -7,6 +7,7 @@ import { toGameCardView } from '@/entities/game/model/game-card';
 import { GameGrid } from '@/features/site/game-card';
 import { FeaturedGames } from '@/features/site/featured-games';
 import { visibleSections } from '@/features/site/home-sections';
+import { HubLinks } from '@/features/site/hub-links';
 import { HubTiles } from '@/features/site/hub-tiles';
 import { Section } from '@/features/site/section';
 import { MAX_SLIDES, Spotlight, withGameSlides } from '@/features/site/spotlight/spotlight';
@@ -86,6 +87,8 @@ export default async function Home({ params }: Props) {
         {hubs.length > 1 && (
           <Section id="browse" title={m.browseTitle} subtitle={m.browseSub} more={{ href: `/${locale}/games`, label: m.allGames }}>
             <HubTiles hubs={hubs.slice(0, limit)} games={games} locale={locale} m={m} />
+            {/* the tiles stop at the owner's limit; the rest still get a link from here */}
+            <HubLinks hubs={hubs.slice(limit)} locale={locale} m={m} counts />
           </Section>
         )}
       </>
