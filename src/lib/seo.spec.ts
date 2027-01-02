@@ -21,7 +21,7 @@ describe('structured data', () => {
 
   it('keeps an owner title without {month} as typed, and builds one when there is none', () => {
     expect(gamePageTitle({ ...game, seoTitle: 'My title' }, 'en', t('en'))).toBe('My title');
-    expect(gamePageTitle(game, 'en', t('en'))).toBe('Genshin Impact Codes (December 2026) – 1 working code');
+    expect(gamePageTitle(game, 'en', t('en'))).toBe('Genshin Impact Codes (December 2026) – 1 code');
     expect(gamePageTitle(game, 'vi', t('vi'))).toBe('Code Genshin Impact mới nhất tháng 12/2026 – 1 giftcode còn hạn');
   });
 
@@ -36,7 +36,7 @@ describe('structured data', () => {
   it('names up to three rewards in the description, unless the owner wrote one', () => {
     const topRewards = ['a', 'b', 'c', 'd'].map((itemName) => ({ itemName, total: null, codes: 1 }));
     const rich = { ...game, stats: { ...game.stats, topRewards } };
-    expect(gameDescription(rich, 'en', t('en'))).toBe('1 working Genshin Impact code, updated Dec 20, 2026: a, b, c. Copy in one tap.');
+    expect(gameDescription(rich, 'en', t('en'))).toBe('1 Genshin Impact code, updated Dec 20, 2026: a, b, c. Copy in one tap.');
     expect(gameDescription(game, 'vi', t('vi'))).toContain('Xem phần thưởng');
     expect(gameDescription({ ...rich, seoDescription: 'Mine' }, 'vi', t('vi'))).toBe('Mine');
   });

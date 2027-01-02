@@ -10,7 +10,7 @@ const game = (over: object = {}) => ({
 
 describe('summaryParts', () => {
   it('says how many codes work, the latest added day and the main rewards', () => {
-    expect(summaryParts(game(), 'en', t('en'))).toEqual(['2 working Blox Fruits codes', '3 new codes on Dec 29, 2026', 'Main rewards: X2 EXP, Beli']);
+    expect(summaryParts(game(), 'en', t('en'))).toEqual(['2 Blox Fruits codes', '3 new codes on Dec 29, 2026', 'Main rewards: X2 EXP, Beli']);
     expect(summaryParts(game(), 'vi', t('vi'))[0]).toBe('2 code Blox Fruits còn hạn');
   });
 
