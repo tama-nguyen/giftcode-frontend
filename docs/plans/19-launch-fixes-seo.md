@@ -82,7 +82,7 @@ Phần SEO đã ổn, giữ nguyên:
 - 34 game VN: dịch 898 dòng sang tiếng Anh. Chủ dự án duyệt file CSV `game, vi, en`, rồi script nhập vào.
 - API public trả `itemName` theo `locale`: ưu tiên `items.names[locale]`, sau đó `item_name` gốc. Admin sửa được tên hai ngôn ngữ ở màn vật phẩm (`item_locked` đã có).
 
-**2.3 Quy tắc locale nào được index** (B3), tính ở backend trong `getSitemap`. *Đã chuyển lên 5.1, làm trước khi nộp sitemap (rà SEO 2026-12-28).*
+**2.3 Quy tắc locale nào được index** (B3, đã bỏ — 2027-01-02: owner decision — every published game page is indexed, even with no live codes), tính ở backend trong `getSitemap`. *Đã chuyển lên 5.1, làm trước khi nộp sitemap (rà SEO 2026-12-28).*
 - Một locale của game được index khi có mô tả bằng locale đó **và** ít nhất 90% dòng thưởng của code còn dùng có tên bằng locale đó.
 - Không đạt thì trang locale đó có `robots: noindex, follow`; sitemap và hreflang bỏ locale đó; `x-default` trỏ về locale đạt.
 - Trang vẫn mở được cho người dùng.
@@ -156,6 +156,7 @@ Viết lại sau đợt rà SEO trên site thật ngày 2026-12-28 (agent chỉ 
 - Trang Quảng cáo của admin rung khi cuộn bản xem trước. Phần dính (sticky) giờ đi theo ngay trong sự kiện cuộn.
 
 ### 5.1 Trang EN của game Việt không được index (xong 2026-12-28)
+> 2027-01-02: owner decision — every published game page is indexed, even with no live codes. Quy tắc 2.3/5.1 (90% dòng thưởng) và noindex trang hết code đã bỏ.
 - **Bằng chứng:**
   - 12 trong 23 trang EN game VN lấy mẫu có chữ Việt mà không có `noindex`. Ví dụ `3q-thanh-chu-tieu-dao` ("Rương vàng"), `tien-nghich-mobile` ("Cống Hiến Tông Môn ×500").
   - Sitemap có đủ `en` và `vi` cho cả 179 game.
@@ -241,7 +242,7 @@ Viết lại sau đợt rà SEO trên site thật ngày 2026-12-28 (agent chỉ 
 - Canonical tự trỏ; hreflang vi/en/x-default đối ứng; một `h1`; `og:*`, twitter card; `og:site_name` CodeHunt.
 - Biến thể `status`, `q`, `page`, `sort=expiring` có `noindex, follow`.
 - http và www chuyển 301; dấu `/` cuối và `/games/{slug}` chuyển 308; `/` chuyển 307 theo ngôn ngữ (đúng, vì đích thay đổi theo người xem).
-- Ảnh og 200 cho cả game VN; feed RSS 200; game không có code còn hạn thì `noindex` và không có trong sitemap.
+- Ảnh og 200 cho cả game VN; feed RSS 200; game không có code còn hạn vẫn được index và có trong sitemap (2027-01-02: owner decision — every published game page is indexed, even with no live codes).
 
 ## 6. Thứ tự làm, commit, và lúc nộp sitemap
 

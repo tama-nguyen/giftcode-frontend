@@ -50,11 +50,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const description = gameDescription(g, locale, m);
   // our own card for every game: name, icon, accent and live-code count (app/og/game)
   const image = { url: `${env.siteUrl}/og/game/${locale}/${slug}`, width: 1200, height: 630, alt: title };
-  const hidden = (isVariant(query) && !later) || live === 0 || !g.availableLocales.includes(locale);
+  const hidden = (isVariant(query) && !later) || !g.availableLocales.includes(locale);
   return {
     title, description,
     alternates: alternates(locale, path, g.availableLocales),
-    // a page with no live codes or no real translation is kept out of the index to avoid thin content
+    // every published game page is indexed, live codes or not; only filtered views and untranslated languages are not
     robots: hidden ? { index: false, follow: true } : undefined,
     openGraph: { title, description, url: url(locale, `/games/${slug}/codes`), siteName, locale: locale === 'vi' ? 'vi_VN' : 'en_US', type: 'website', images: [image] },
     twitter: { card: 'summary_large_image', title, description, images: [image.url] },

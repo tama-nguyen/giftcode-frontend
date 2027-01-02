@@ -21,14 +21,14 @@ describe('hubIndex', () => {
   const games = [card('a', 'vn'), card('b', 'vn'), card('c', 'vn'), card('w', 'mobile')];
   const hub = { kind: 'ecosystem', slug: 'vn' } as const;
 
-  it('keeps only the languages at least half of its indexed games are in, and dates it by its newest game', () => {
+  it('keeps every language one of its games has, and dates it by its newest game', () => {
     const indexed = [
       { slug: 'a', lastModified: '2026-12-20T00:00:00Z', locales: ['vi'] as const },
       { slug: 'b', lastModified: '2026-12-27T00:00:00Z', locales: ['vi'] as const },
       { slug: 'c', lastModified: '2026-12-01T00:00:00Z', locales: ['vi', 'en'] as const },
       { slug: 'w', lastModified: '2026-12-28T00:00:00Z', locales: ['en'] as const },
     ];
-    expect(hubIndex(hub, games, indexed)).toEqual({ locales: ['vi'], lastModified: '2026-12-27T00:00:00Z' });
+    expect(hubIndex(hub, games, indexed)).toEqual({ locales: ['vi', 'en'], lastModified: '2026-12-27T00:00:00Z' });
   });
 
   it('keeps every language when none of its games is in the sitemap yet', () => {

@@ -12,9 +12,8 @@ export const dynamic = 'force-dynamic';
 const PAGES = ['/about', '/contact', '/disclaimer', '/privacy', '/terms'];
 
 /**
- * A failed API read is a 500, which crawlers retry, never a sitemap without its games. Only games that are
- * published, have a real translation and live codes come from the API, each with the languages its page is
- * indexed in (plan 19, 5.1). Every entry lists its language alternates and a real last change (5.4).
+ * A failed API read is a 500, which crawlers retry, never a sitemap without its games. Every published game
+ * comes from the API, live codes or not, with the languages it is translated into. Every entry lists its language alternates and a real last change (5.4).
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [data, games] = await Promise.all([getSitemap(), getAllGames(DEFAULT_LOCALE)]);

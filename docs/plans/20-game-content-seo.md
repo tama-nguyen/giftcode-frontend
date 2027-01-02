@@ -115,7 +115,7 @@ Mọi game đã đăng đều phải đạt chuẩn ở mục 8–10. Thứ tự
 |---|---|---|
 | 1 | `popularity_score` cao nhất hoặc có lượt hiển thị trong Search Console | 40 |
 | 2 | Còn ≥ 5 code còn hạn | khoảng 60 |
-| 3 | Các game còn lại, kể cả game đang tạm `noindex` vì hết code, để khi có code mới là trang đã sẵn nội dung | khoảng 98 |
+| 3 | Các game còn lại, kể cả game đang hết code, để khi có code mới là trang đã sẵn nội dung | khoảng 98 |
 
 Chuẩn tối thiểu cho mỗi game, ở cả hai ngôn ngữ:
 
@@ -133,7 +133,7 @@ Chuẩn tối thiểu cho mỗi game, ở cả hai ngôn ngữ:
 
 ### Giai đoạn C — Dọn trang mỏng và đo kết quả
 
-12. **Trang không có code còn hạn.** Chúng đã `noindex`. Cần kiểm tra lại: game có 1–2 code còn hạn và phần mô tả ngắn thì vẫn index, nhưng đưa vào danh sách ưu tiên viết ở giai đoạn B.
+12. **Trang không có code còn hạn.** 2027-01-02: owner decision — every published game page is indexed, even with no live codes. Game có ít code và mô tả ngắn thì đưa vào danh sách ưu tiên viết ở giai đoạn B.
 13. **Đo hằng tuần trong Search Console** (đánh giá lớn sau 3–4 tuần):
     - số trang được lập chỉ mục;
     - lượt hiển thị và truy vấn theo từng trang game;

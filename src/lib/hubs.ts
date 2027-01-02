@@ -53,15 +53,14 @@ export function hubGroups(hubs: Hub[], limit = 6): HubGroup[] {
 export interface IndexedGame { slug: string; lastModified: string; locales: readonly Locale[] }
 
 /**
- * What a hub may tell search engines (plan 19, 5.1 and 5.4): the languages at least half of its indexed games
- * are indexed in (the English "Vietnamese games" hub lists pages that are mostly in Vietnamese), and when its
- * newest game changed. Games without live codes are not in the sitemap and do not count.
+ * What a hub tells search engines: the languages any of its games is translated into, and when its newest
+ * game changed.
  */
 export function hubIndex(hub: Pick<Hub, 'kind' | 'slug'>, games: PublicGameCard[], indexed: readonly IndexedGame[]): { locales: Locale[]; lastModified?: string } {
   const bySlug = new Map(indexed.map((g) => [g.slug, g]));
   const members = games.filter((g) => inHub(g, hub)).flatMap((g) => bySlug.get(g.slug) ?? []);
   if (!members.length) return { locales: [...LOCALES] };
-  const locales = LOCALES.filter((l) => members.filter((g) => g.locales.includes(l)).length * 2 >= members.length);
+  const locales = LOCALES.filter((l) => members.some((g) => g.locales.includes(l)));
   const lastModified = members.reduce((max, g) => (g.lastModified > max ? g.lastModified : max), '');
   return { locales, lastModified };
 }
